@@ -7,7 +7,31 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1. Найти все DOM-элементы
     initDom();
 
-    // 1.1 Инициализация авторизации
+    // 1.1 Обработчики для элементов, у которых мы убрали inline onclick (для Discord CSP)
+    document.getElementById('dashboard-close-btn')?.addEventListener('click', () => {
+        document.getElementById('dashboard-modal').classList.add('hidden');
+    });
+    
+    document.getElementById('mobile-nav-home')?.addEventListener('click', () => {
+        window.history.pushState({}, '', '/'); 
+        handleRouting();
+    });
+    
+    document.getElementById('mobile-nav-search')?.addEventListener('click', () => {
+        document.getElementById('search-input').focus(); 
+        window.scrollTo(0,0);
+    });
+    
+    document.getElementById('mobile-nav-guess')?.addEventListener('click', () => {
+        window.history.pushState({}, '', '/guess'); 
+        handleRouting();
+    });
+    
+    document.getElementById('mobile-nav-profile')?.addEventListener('click', () => {
+        document.getElementById('auth-container').click();
+    });
+
+    // 1.2 Инициализация авторизации
     initAuth();
 
     // 1.5 Левая панель навигации
@@ -85,29 +109,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // ★ Подгружаем релизы из Supabase
         try {
-            const { data: dbReleases, error } = await window.supabaseClient
-                .from('releases')
-                .select('*, tracks(*)')
-                .order('created_at', { ascending: false });
-            
-            if (!error && dbReleases) {
-                const formattedDbAlbums = dbReleases.map(rel => ({
-                    title: rel.title,
-                    artist: rel.artist,
-                    cover: rel.cover_url,
-                    date: rel.release_date,
-                    label: rel.label,
-                    tracks: (rel.tracks || []).map(t => ({
-                        file: t.file_url,
-                        title: t.title,
-                        duration: t.duration,
-                        plays: "0",
-                        // ★ Сохраняем фиты из БД
-                        feat_artists: t.feat_artists || []
-                    }))
-                }));
+            if (window.supabaseClient) {
+                const { data: dbReleases, error } = await window.supabaseClient
+                    .from('releases')
+                    .select('*, tracks(*)')
+                    .order('created_at', { ascending: false });
                 
-                baseAlbums = [...formattedDbAlbums, ...albumsData];
+                if (!error && dbReleases) {
+                    const formattedDbAlbums = dbReleases.map(rel => ({
+                        title: rel.title,
+                        artist: rel.artist,
+                        cover: rel.cover_url,
+                        date: rel.release_date,
+                        label: rel.label,
+                        tracks: (rel.tracks || []).map(t => ({
+                            file: t.file_url,
+                            title: t.title,
+                            duration: t.duration,
+                            plays: "0",
+                            feat_artists: t.feat_artists || []
+                        }))
+                    }));
+                    
+                    baseAlbums = [...formattedDbAlbums, ...albumsData];
+                }
             }
         } catch (e) {
             console.warn("Не удалось загрузить релизы из БД:", e);

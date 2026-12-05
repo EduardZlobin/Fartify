@@ -13,6 +13,12 @@
     <link rel="stylesheet" href="css/theme.css">
     <script>
         (function() {
+            // Если мы внутри Discord, НЕ добавляем тег base, иначе сломаются пути
+            if (window.location.search.includes('frame_id') || (window.ancestorOrigins && window.ancestorOrigins[0]?.includes('discordsays.com'))) {
+                console.log("🎮 Запуск в Discord: тег base отключен.");
+                return;
+            }
+            
             var path = window.location.pathname;
             var base = '/';
             if (path.indexOf('/Fartify/') === 0) {
@@ -28,7 +34,7 @@
             var params = new URLSearchParams(window.location.search);
             var path = params.get('path');
             if (path) {
-                var base = document.querySelector('base').href.replace(/\/$/, '');
+                var base = document.querySelector('base')?.href.replace(/\/$/, '') || '';
                 window.history.replaceState({}, '', base + '/' + path.replace(/^\//, ''));
             }
         })();
@@ -590,7 +596,8 @@
 
         <div id="dashboard-modal" class="modal hidden">
             <div class="modal-content" style="max-width: 700px;">
-                <span class="close" onclick="document.getElementById('dashboard-modal').classList.add('hidden')">&times;</span>
+                <!-- Убрали onclick, добавили id -->
+                <span class="close" id="dashboard-close-btn">&times;</span>
                 <h2 style="margin-bottom: 20px; font-weight: 800; font-size: 24px;">Загрузка релиза</h2>
                 
                 <form id="upload-release-form" style="display: flex; flex-direction: column; gap: 15px;">
@@ -1030,28 +1037,29 @@
     </svg>
 
     <nav class="mobile-bottom-nav" id="mobile-nav">
-        <button class="mobile-nav-btn active" data-target="home" onclick="window.history.pushState({}, '', '/'); handleRouting();">
+        <!-- Убрали onclick, добавили id -->
+        <button class="mobile-nav-btn active" id="mobile-nav-home" data-target="home">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
             </svg>
             <span>Слушать</span>
         </button>
         
-        <button class="mobile-nav-btn" onclick="document.getElementById('search-input').focus(); window.scrollTo(0,0);">
+        <button class="mobile-nav-btn" id="mobile-nav-search">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
             <span>Поиск</span>
         </button>
 
-        <button class="mobile-nav-btn" data-target="guess" onclick="window.history.pushState({}, '', '/guess'); handleRouting();">
+        <button class="mobile-nav-btn" id="mobile-nav-guess" data-target="guess">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
             </svg>
             <span>Угадайка</span>
         </button>
 
-        <button class="mobile-nav-btn" onclick="document.getElementById('auth-container').click();">
+        <button class="mobile-nav-btn" id="mobile-nav-profile">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
             </svg>
@@ -1063,15 +1071,23 @@
     <!-- ПОДКЛЮЧЕНИЕ СКРИПТОВ                       -->
     <!-- ========================================== -->
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- 1. Локальный Supabase (скачай и положи в js/supabase-bundle.js) -->
+    <script src="js/supabase-bundle.js"></script>
 
+    <!-- 2. Discord SDK (ESM модуль, безопасно для CSP) -->
+    <script type="module">
+        import { DiscordSDK } from "https://esm.sh/@discord/embedded-app-sdk@2.4.0";
+        window.DiscordSDK = DiscordSDK;
+    </script>
+
+    <!-- 3. Твои скрипты -->
     <script src="js/supabase.js"></script>
-
     <script src="js/state.js"></script>
     <script src="js/utils.js"></script>
     <script src="js/router.js"></script>
     <script src="js/queue.js"></script>
     <script src="js/plays.js"></script>
+    <script src="js/discord.js"></script>
     <script src="js/player.js"></script>
     <script src="js/lyrics.js"></script>
     <script src="js/search.js"></script>
@@ -1088,11 +1104,9 @@
     <script src="js/equalizer.js"></script>
     <script src="js/visualizer.js"></script>
     <script src="js/guess.js"></script>
-
     <script src="js/auth.js"></script>
     <script src="js/dashboard.js"></script>
     <script src="js/admin-feats.js"></script>
-    <script src="js/discord.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

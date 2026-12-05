@@ -12,10 +12,15 @@ function addToRecent(album) {
     try {
         let recent = JSON.parse(localStorage.getItem(RECENT_KEY)) || [];
         recent = recent.filter(r => !(r.title === album.title && r.artist === album.artist));
+
+        const fallbackCover = (album.tracks && album.tracks[0])
+            ? resolveTrackCover(album.tracks[0], album)
+            : 'placeholder.jpg';
+
         recent.push({
             title: album.title,
             artist: album.artist,
-            cover: album.cover,
+            cover: album.cover || fallbackCover,
             date: album.date || '',
             timestamp: Date.now()
         });
@@ -61,7 +66,6 @@ function renderRecent() {
                 <span class="badge-new">Новое</span>
                 <span class="badge-type">${type}</span>
             </span>` : ''}
-            <!-- ★ ИСПОЛЬЗУЕМ resolveCoverUrl ВМЕСТО photo/ -->
             <img src="${resolveCoverUrl(item.cover)}" alt="${item.title}" onerror="this.src='photo/placeholder.jpg'">
             <button class="album-play-btn" title="Играть">${getPlaySvg(20)}</button>
             <div class="title">${item.title}</div>
@@ -82,11 +86,77 @@ function renderRecent() {
     updatePlaybackUI();
 }
 
-// ---------- Свежий релиз (hero-new-release) ----------
 // ---------- Свежие релизы (hero-new-release) — карусель ----------
 let __heroNewCarouselTimer = null;
 let __heroNewCarouselIndex = 0;
 let __heroNewCarouselCount = 0;
+
+// ★ Один объединённый промо-слайд
+function getPromoSlides() {
+    return [
+        {
+            id: 'update-2',
+            badge: 'Новое обновление',
+            brand: 'Fartify',
+            version: '2.0',
+            subtitle: 'Крупное обновление платформы. Статистика в реальном времени, переработанный дизайн и умный учёт прослушиваний.',
+            features: [
+                { icon: '📊', title: 'Статистика',   desc: 'в реальном времени' },
+                { icon: '⚡', title: 'Учёт желаний',  desc: 'запоминаем что вы слушаете' },
+                { icon: '✨', title: 'Новый дизайн', desc: 'чище и проще' }
+            ],
+            cta: 'Открыть обновление',
+            href: '/chart'
+        }
+    ];
+}
+
+function buildPromoSlideHTML(promo) {
+    return `
+        <div class="hero-new-slide hero-new-promo" data-promo-id="${promo.id}">
+            <div class="promo-hero">
+                <div class="promo-hero-bg"></div>
+                <div class="promo-hero-grid"></div>
+                <div class="promo-hero-vignette"></div>
+                <div class="promo-hero-noise"></div>
+
+                <div class="promo-hero-content">
+                    <div class="promo-hero-badge">
+                        <span class="promo-hero-badge-dot"></span>
+                        ${escapeHtml(promo.badge)}
+                    </div>
+
+                    <h1 class="promo-hero-title">
+                        <span class="promo-hero-brand">${escapeHtml(promo.brand)}</span>
+                        <span class="promo-hero-version">${escapeHtml(promo.version)}</span>
+                    </h1>
+
+                    <p class="promo-hero-subtitle">${escapeHtml(promo.subtitle)}</p>
+
+                    <div class="promo-hero-features">
+                        ${promo.features.map(f => `
+                            <div class="promo-feature">
+                                <div class="promo-feature-icon">${f.icon}</div>
+                                <div class="promo-feature-text">
+                                    <strong>${escapeHtml(f.title)}</strong>
+                                    <span>${escapeHtml(f.desc)}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <a href="${promo.href}" class="promo-hero-cta">
+                        <span>${escapeHtml(promo.cta)}</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    `;
+}
 
 function renderNewReleases() {
     const block = document.getElementById('hero-new-release');
@@ -97,8 +167,10 @@ function renderNewReleases() {
     const recentReleases = allAlbums.filter(album => isFreshRelease(album.date));
     recentReleases.sort((a, b) => new Date(b.date) - new Date(a.date));
 
-    // ── Заглушка, если новинок нет ──
-    if (recentReleases.length === 0) {
+    const PROMO_SLIDES = getPromoSlides();
+    const totalSlides = PROMO_SLIDES.length + recentReleases.length;
+
+    if (totalSlides === 0) {
         block.classList.add('is-empty');
         block.innerHTML = `
             <div class="hero-new-empty">
@@ -122,35 +194,47 @@ function renderNewReleases() {
 
     block.classList.remove('is-empty');
 
-    const slidesHTML = recentReleases.map(buildHeroNewSlideHTML).join('');
-    const dotsHTML = recentReleases.length > 1
+    const promoHTML = PROMO_SLIDES.map(buildPromoSlideHTML).join('');
+    const albumHTML = recentReleases.map(buildHeroNewSlideHTML).join('');
+
+    const dotsHTML = totalSlides > 1
         ? `<div class="hero-new-dots">${
-            recentReleases.map((_, i) => `
+            Array.from({ length: totalSlides }).map((_, i) => `
                 <button class="hero-new-dot ${i === 0 ? 'is-active' : ''}"
                         data-index="${i}" type="button"
-                        aria-label="Релиз ${i + 1}"></button>
+                        aria-label="Слайд ${i + 1}"></button>
           `).join('')
           }</div>`
         : '';
 
-    block.innerHTML = `
-        <div class="hero-new-badge">Свежие релизы</div>
+    // Бейдж «Свежие релизы» показываем, только если есть альбомы
+    const topBadge = recentReleases.length > 0
+        ? '<div class="hero-new-badge">Свежие релизы</div>'
+        : '';
 
+    block.innerHTML = `
+        ${topBadge}
         <div class="hero-new-carousel">
             <div class="hero-new-carousel-track" id="hero-new-carousel-track">
-                ${slidesHTML}
+                ${promoHTML}
+                ${albumHTML}
             </div>
         </div>
-
         ${dotsHTML}
     `;
 
-    // Привязка событий к каждому слайду
-    block.querySelectorAll('.hero-new-slide').forEach((slideEl, idx) => {
-        bindHeroNewSlideEvents(slideEl, recentReleases[idx]);
+    const allSlideEls = block.querySelectorAll('.hero-new-slide');
+    allSlideEls.forEach((slideEl, idx) => {
+        if (idx < PROMO_SLIDES.length) {
+            const cta = slideEl.querySelector('.promo-hero-cta');
+            if (cta) {
+                cta.addEventListener('click', (e) => e.stopPropagation());
+            }
+        } else {
+            bindHeroNewSlideEvents(slideEl, recentReleases[idx - PROMO_SLIDES.length]);
+        }
     });
 
-    // Клик по точкам
     block.querySelectorAll('.hero-new-dot').forEach(dot => {
         dot.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -162,14 +246,11 @@ function renderNewReleases() {
         });
     });
 
-    // Состояние карусели
-    __heroNewCarouselCount = recentReleases.length;
+    __heroNewCarouselCount = totalSlides;
     __heroNewCarouselIndex = 0;
 
-    // Автопрокрутка + пауза при hover/focus
-    if (recentReleases.length > 1) {
+    if (totalSlides > 1) {
         startHeroNewCarouselAuto();
-
         block.onmouseenter = () => stopHeroNewCarouselAuto();
         block.onmouseleave = () => startHeroNewCarouselAuto();
         block.onfocusin   = () => stopHeroNewCarouselAuto();
@@ -182,7 +263,7 @@ function renderNewReleases() {
     callFitAfterRender();
 }
 
-// ── Вёрстка одного слайда ──
+// ── Вёрстка слайда с релизом ──
 function buildHeroNewSlideHTML(album) {
     const total = album.tracks.length;
     const type = getAlbumType(total);
@@ -232,7 +313,7 @@ function buildHeroNewSlideHTML(album) {
     `;
 }
 
-// ── События слайда ──
+// ── События слайда с релизом ──
 function bindHeroNewSlideEvents(slideEl, album) {
     if (!slideEl || !album) return;
     const type = getAlbumType(album.tracks.length);
@@ -313,7 +394,7 @@ function stopHeroNewCarouselAuto() {
     }
 }
 
-// ---------- Артист месяца (hero-artist-of-month) ----------
+// ---------- Артист месяца ----------
 function renderArtistOfYear(data) {
     const block = document.getElementById('artist-of-year');
     if (!block) return;
@@ -335,8 +416,6 @@ function renderArtistOfYear(data) {
     const trackArtist = trackInfo.artist || (album && album.artist) || data.name;
     const photo       = data.photo       || 'placeholder.jpg';
 
-    // Обложка трека (для фона карточки)
-    // Приоритет: trackInfo.cover → resolveTrackCover (track-covers.json) → обложка альбома → фото артиста
     const trackCover = trackInfo.cover
         || (track && (typeof resolveTrackCover === 'function'
             ? resolveTrackCover(track, album)
@@ -348,7 +427,6 @@ function renderArtistOfYear(data) {
         <div class="hero-artist-label">Артист месяца</div>
 
         <div class="hero-artist-top">
-            <!-- ★ ИСПОЛЬЗУЕМ resolveCoverUrl -->
             <img class="hero-artist-photo" src="${resolveCoverUrl(photo)}" alt="${data.name}" onerror="this.src='photo/placeholder.jpg'">
             <div class="hero-artist-name" title="${data.name}">${data.name}</div>
         </div>
@@ -358,7 +436,6 @@ function renderArtistOfYear(data) {
             : ''}
 
         <div class="hero-artist-track" id="hero-artist-track" role="button" tabindex="0" data-file="${trackInfo.file || ''}">
-            <!-- ★ ИСПОЛЬЗУЕМ resolveCoverUrl -->
             <img class="hero-artist-bg" src="${resolveCoverUrl(trackCover)}" alt="" onerror="this.style.display='none'">
             <div class="hero-artist-track-play">
                 <svg class="hero-artist-track-play-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
@@ -426,7 +503,6 @@ function renderArtistOfYear(data) {
 function updateHeroPlayState() {
     const isPlaying = !audio.paused && !!audio.src;
 
-        // ── Кнопки в «Свежих релизах» (у каждого слайда своя) ──
     document.querySelectorAll('.hero-new-play').forEach(btn => {
         const albumTitle  = btn.dataset.albumTitle;
         const albumArtist = btn.dataset.albumArtist;
@@ -449,7 +525,6 @@ function updateHeroPlayState() {
         }
     });
 
-    // ── Кнопка в «Артисте месяца» ──
     const artistTrackEl = document.getElementById('hero-artist-track');
     if (artistTrackEl) {
         const file = artistTrackEl.dataset.file;
@@ -475,7 +550,7 @@ function updateHeroPlayState() {
     }
 }
 
-// ---------- Карусель (легаси, карусели больше нет в DOM) ----------
+// ---------- Карусель (легаси) ----------
 function goToSlide(index) {
     const allSlides = Array.from(document.querySelectorAll('.carousel-slide'));
     const visibleSlides = allSlides.filter(s => s.style.display !== 'none');
@@ -514,7 +589,7 @@ function goToSlide(index) {
 }
 
 function startCarouselAuto() {
-    if (!carouselTrack) return; // карусели нет — не запускаем интервал
+    if (!carouselTrack) return;
     clearInterval(carouselTimer);
     carouselTimer = setInterval(() => { goToSlide(currentSlide + 1); }, 25000);
 }

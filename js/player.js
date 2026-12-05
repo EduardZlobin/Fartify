@@ -158,37 +158,54 @@ function playTrackByIndex(index, options = {}) {
 
 let __bgActiveLayer = 1;
 
+// ★ ИСПРАВЛЕННАЯ ФУНКЦИЯ ФОНА (под стиль Оникс и фикс CORS)
 function updatePageBackground(coverFile) {
-    if (!coverFile || coverFile === 'placeholder.jpg') return;
-    if (typeof extractCoverColors !== 'function') return;
+    if (!coverFile) return;
+    const imgSrc = resolveCoverUrl(coverFile);
 
-    extractCoverColors(coverFile).then(colors => {
-        if (!colors || !Array.isArray(colors)) return;
+    const layer1 = document.getElementById('bg-layer1');
+    const layer2 = document.getElementById('bg-layer2');
+    if (!layer1 || !layer2) return;
 
-        const [c1, c2] = colors;
-        const c1str = `${c1[0]}, ${c1[1]}, ${c1[2]}`;
-        const c2str = `${c2[0]}, ${c2[1]}, ${c2[2]}`;
+    const nextLayer = __bgActiveLayer === 1 ? layer2 : layer1;
+    const prevLayer = __bgActiveLayer === 1 ? layer1 : layer2;
 
-        document.documentElement.style.setProperty('--accent-c1', c1str);
-        document.documentElement.style.setProperty('--accent-c2', c2str);
+    // 1. Ставим саму картинку на фон (работает всегда)
+    nextLayer.style.backgroundImage = `url("${imgSrc}")`;
+    nextLayer.classList.add('is-active');
+    prevLayer.classList.remove('is-active');
 
-        const layer1 = document.getElementById('bg-layer1');
-        const layer2 = document.getElementById('bg-layer2');
-        if (!layer1 || !layer2) return;
+    __bgActiveLayer = __bgActiveLayer === 1 ? 2 : 1;
 
-        const nextLayer = __bgActiveLayer === 1 ? layer2 : layer1;
-        const prevLayer = __bgActiveLayer === 1 ? layer1 : layer2;
-
-        nextLayer.style.backgroundImage = `
-            radial-gradient(ellipse 90% 70% at 22% 18%, rgba(${c1str}, 0.55), transparent 72%),
-            radial-gradient(ellipse 80% 70% at 82% 82%, rgba(${c2str}, 0.45), transparent 74%)
-        `;
-
-        nextLayer.classList.add('is-active');
-        prevLayer.classList.remove('is-active');
-
-        __bgActiveLayer = __bgActiveLayer === 1 ? 2 : 1;
-    });
+    // 2. Безопасно вытаскиваем цвет для прогресс-бара
+    const img = new Image();
+    img.crossOrigin = 'anonymous'; // Важно для Supabase!
+    
+    img.onload = () => {
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1;
+            canvas.height = 1;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, 1, 1);
+            const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+            
+            const c1str = `${r}, ${g}, ${b}`;
+            const c2str = `${Math.min(255, r + 50)}, ${Math.min(255, g + 50)}, ${Math.min(255, b + 50)}`;
+            
+            document.documentElement.style.setProperty('--accent-c1', c1str);
+            document.documentElement.style.setProperty('--accent-c2', c2str);
+        } catch (e) {
+            // Если браузер блокирует чтение пикселей — ставим монохром
+            document.documentElement.style.setProperty('--accent-c1', '255, 255, 255');
+            document.documentElement.style.setProperty('--accent-c2', '200, 200, 200');
+        }
+    };
+    img.onerror = () => {
+        document.documentElement.style.setProperty('--accent-c1', '255, 255, 255');
+        document.documentElement.style.setProperty('--accent-c2', '200, 200, 200');
+    };
+    img.src = imgSrc;
 }
 
 function loadAndPlay(track) {

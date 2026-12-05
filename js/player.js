@@ -255,6 +255,12 @@ playerCover.src = coverSrc;
     updateLyricsPanel(track);
     updateMediaSession(trackWithMeta);
     savePlayerState();
+
+    // ★ ОБНОВЛЯЕМ СТАТУС В DISCORD
+    if (typeof updateDiscordActivity === 'function') {
+        updateDiscordActivity(trackWithMeta);
+    }
+
     updatePlaybackUI();
 }
 

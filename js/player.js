@@ -158,7 +158,7 @@ function playTrackByIndex(index, options = {}) {
 
 let __bgActiveLayer = 1;
 
-// ★ ИСПРАВЛЕННАЯ ФУНКЦИЯ ФОНА (под стиль Оникс и фикс CORS)
+// ★ ИСПРАВЛЕННАЯ ФУНКЦИЯ ФОНА
 function updatePageBackground(coverFile) {
     if (!coverFile) return;
     const imgSrc = resolveCoverUrl(coverFile);
@@ -170,16 +170,14 @@ function updatePageBackground(coverFile) {
     const nextLayer = __bgActiveLayer === 1 ? layer2 : layer1;
     const prevLayer = __bgActiveLayer === 1 ? layer1 : layer2;
 
-    // 1. Ставим саму картинку на фон (работает всегда)
     nextLayer.style.backgroundImage = `url("${imgSrc}")`;
     nextLayer.classList.add('is-active');
     prevLayer.classList.remove('is-active');
 
     __bgActiveLayer = __bgActiveLayer === 1 ? 2 : 1;
 
-    // 2. Безопасно вытаскиваем цвет для прогресс-бара
     const img = new Image();
-    img.crossOrigin = 'anonymous'; // Важно для Supabase!
+    img.crossOrigin = 'anonymous';
     
     img.onload = () => {
         try {
@@ -196,7 +194,6 @@ function updatePageBackground(coverFile) {
             document.documentElement.style.setProperty('--accent-c1', c1str);
             document.documentElement.style.setProperty('--accent-c2', c2str);
         } catch (e) {
-            // Если браузер блокирует чтение пикселей — ставим монохром
             document.documentElement.style.setProperty('--accent-c1', '255, 255, 255');
             document.documentElement.style.setProperty('--accent-c2', '200, 200, 200');
         }
@@ -700,6 +697,10 @@ function setupPlayerEvents() {
         updatePlayPauseIcon(false);
         updatePlaybackUI();
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+        
+        // ★ Отпускаем блокировку, чтобы другие вкладки могли считать
+        if (typeof releasePlayLeader === 'function') releasePlayLeader();
+        
         savePlayerState();
     });
 

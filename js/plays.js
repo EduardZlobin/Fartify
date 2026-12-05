@@ -2,13 +2,16 @@
    plays.js — учёт прослушиваний Fartify (Supabase)
    - Общая статистика: секунды → public.track_plays (через RPC)
    - Личная статистика: public.user_track_stats (через RPC)
-   - Плюс кэш в localStorage (на случай оффлайна)
+   - Защита от дублирования: только 1 активная вкладка
+   - Динамический порог: аноним = 10с, админ = 0.7с, юзер = 30с
    ========================================================= */
 
 const PERSONAL_STORAGE_KEY = 'fartify_personal_stats_v1';
-const PLAY_THRESHOLD       = 30;            // сек до зачёта 1 личного прослушивания
 const FLUSH_INTERVAL_MS    = 30_000;        // как часто пушим в Supabase
 const MAX_TICK_DELTA       = 3;             // защита от seek-прыжков
+
+// ★ Текущий порог (будет меняться динамически)
+let currentPlayThreshold = 30;
 
 // ─── Состояние текущей сессии ─────────────────────────────
 const playsTracker = {
@@ -19,7 +22,90 @@ const playsTracker = {
     lastCurrentTime: null,
     playCounted: false,
     lastFlushAt: 0,
+    isLeader: false, // ★ Флаг: является ли эта вкладка главной
 };
+
+// ★ Функция определения порога
+async function updatePlayThreshold() {
+    try {
+        const { data: { user } } = await window.supabaseClient.auth.getUser();
+        
+        if (!user) {
+            currentPlayThreshold = 10; // Незарегистрированный
+            console.log('👤 [plays] Порог для анонима: 10 сек');
+            return;
+        }
+
+        const { data: profile } = await window.supabaseClient
+            .from('profiles')
+            .select('role')
+            .eq('id', user.id)
+            .single();
+
+        if (profile && profile.role === 'admin') {
+            currentPlayThreshold = 0.7; // Админ
+            console.log('👑 [plays] Порог для админа: 0.7 сек');
+        } else {
+            currentPlayThreshold = 30; // Обычный юзер/артист
+            console.log('🎵 [plays] Порог для юзера/артиста: 30 сек');
+        }
+    } catch (e) {
+        console.warn('[plays] Ошибка при определении порога:', e);
+        currentPlayThreshold = 10;
+    }
+}
+
+// Слушаем изменения авторизации
+window.supabaseClient.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'INITIAL_SESSION') {
+        updatePlayThreshold();
+    }
+});
+
+
+// ─── Web Locks — защита от нескольких вкладок ─────────────
+let __playLockReleaser = null;
+let __playLockAttemptInFlight = false;
+
+async function tryBecomePlayLeader() {
+    if (playsTracker.isLeader) return true;
+    
+    if (!navigator.locks || !navigator.locks.request) {
+        playsTracker.isLeader = true;
+        return true;
+    }
+    
+    if (__playLockAttemptInFlight) return false;
+    __playLockAttemptInFlight = true;
+    
+    try {
+        let acquired = false;
+        await new Promise((resolve) => {
+            navigator.locks.request('fartify-play-stats', { ifAvailable: true }, async (lock) => {
+                if (!lock) { resolve(); return; }
+                playsTracker.isLeader = true;
+                acquired = true;
+                console.log('👑 [plays] Эта вкладка теперь считает статистику');
+                resolve();
+                await new Promise(r => { __playLockReleaser = r; });
+                playsTracker.isLeader = false;
+                __playLockReleaser = null;
+            }).catch(() => resolve());
+        });
+        return acquired;
+    } finally {
+        __playLockAttemptInFlight = false;
+    }
+}
+
+function releasePlayLeader() {
+    if (__playLockReleaser) {
+        __playLockReleaser();
+        __playLockReleaser = null;
+        console.log('👋 [plays] Эта вкладка больше не лидер');
+    }
+    playsTracker.isLeader = false;
+}
 
 // ─── Старт новой сессии ───────────────────────────────────
 function startPlayTracking(file, meta = {}) {
@@ -43,6 +129,13 @@ function tickPlayTracking() {
     if (typeof audio === 'undefined' || !audio) return;
 
     if (audio.paused || audio.ended) {
+        if (playsTracker.isLeader) releasePlayLeader();
+        playsTracker.lastCurrentTime = audio.currentTime;
+        return;
+    }
+
+    if (!playsTracker.isLeader) {
+        tryBecomePlayLeader();
         playsTracker.lastCurrentTime = audio.currentTime;
         return;
     }
@@ -62,9 +155,11 @@ function tickPlayTracking() {
 
     playsTracker.lastCurrentTime = currentTime;
 
-    if (!playsTracker.playCounted && playsTracker.listenedSeconds >= PLAY_THRESHOLD) {
+    // ★ ИСПОЛЬЗУЕМ ДИНАМИЧЕСКИЙ ПОРОГ
+    if (!playsTracker.playCounted && playsTracker.listenedSeconds >= currentPlayThreshold) {
         playsTracker.playCounted = true;
         incrementPersonalPlay(playsTracker.file);
+        console.log(`[plays] Засчитано 1 прослушивание (порог ${currentPlayThreshold}с)`);
     }
 
     if (performance.now() - playsTracker.lastFlushAt >= FLUSH_INTERVAL_MS) {
@@ -72,13 +167,18 @@ function tickPlayTracking() {
     }
 }
 
-// ─── Отправка накопленного в Supabase ─────────────────────
+// ─── Отправка в БД ───────────────────────────────────────
 async function flushPlaySession(useBeacon = false) {
     if (!playsTracker.file) return;
     const seconds = playsTracker.listenedSeconds;
 
     if (seconds < 1) {
         playsTracker.lastFlushAt = performance.now();
+        return;
+    }
+
+    if (!playsTracker.isLeader) {
+        playsTracker.listenedSeconds = 0;
         return;
     }
 
@@ -135,13 +235,14 @@ async function flushPlaySession(useBeacon = false) {
 // ─── Завершение сессии ───────────────────────────────────
 function endPlayTracking(useBeacon = false) {
     flushPlaySession(useBeacon);
+    releasePlayLeader();
     playsTracker.file = null;
     playsTracker.listenedSeconds = 0;
     playsTracker.lastCurrentTime = null;
     playsTracker.playCounted = false;
 }
 
-// ─── Личная статистика (локальный кэш) ───────────────────
+// ─── Личная статистика (localStorage) ────────────────────
 function getPersonalStats() {
     try {
         return JSON.parse(localStorage.getItem(PERSONAL_STORAGE_KEY)) || {};
@@ -200,7 +301,6 @@ function patchPlayCounts() {
         tracks.forEach(t => {
             if (!t || !t.file) return;
             if (__playCounts[t.file] !== undefined) {
-                // ★ ВАЖНО: пишем строку, чтобы старый код с .replace() не падал
                 t.plays = String(__playCounts[t.file]);
             }
         });
@@ -226,3 +326,8 @@ window.getPersonalStats = getPersonalStats;
 window.getPlayCount = getPlayCount;
 window.loadPlayCounts = loadPlayCounts;
 window.getPlayTrackingState = () => ({ ...playsTracker });
+
+// Запуск проверки порога при загрузке страницы
+document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(updatePlayThreshold, 1000);
+});

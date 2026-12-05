@@ -9,7 +9,8 @@
     <link rel="stylesheet" href="css/sidebar.css">
     <link rel="stylesheet" href="css/reviews.css">
     <link rel="stylesheet" href="css/visualizer.css">
-    <!-- Динамический base -->
+    <link rel="stylesheet" href="css/mobile.css">
+    <link rel="stylesheet" href="css/theme.css">
     <script>
         (function() {
             var path = window.location.pathname;
@@ -22,7 +23,6 @@
             document.head.appendChild(baseTag);
         })();
     </script>
-    <!-- Восстановление URL из ?path= -->
     <script>
         (function() {
             var params = new URLSearchParams(window.location.search);
@@ -35,11 +35,9 @@
     </script>
 </head>
 <body>
-    <!-- Фоновые слои -->
     <div id="bg-layer1" class="bg-layer"></div>
     <div id="bg-layer2" class="bg-layer"></div>
 
-    <!-- Левая панель навигации -->
     <aside id="app-sidebar" class="app-sidebar" aria-label="Основная навигация">
         <div class="app-sidebar-brand">
             <span class="app-sidebar-brand-mark">
@@ -55,26 +53,6 @@
                 </svg>
                 <span class="app-sidebar-link-text">Слушать</span>
             </a>
-
-            <!-- Скрыто по просьбе (Рецензии) -->
-            <!--
-            <a href="/reviews" class="app-sidebar-link" data-nav="reviews" title="Рецензии">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2.5 15 9l7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>
-                </svg>
-                <span class="app-sidebar-link-text">Рецензии</span>
-            </a>
-            -->
-
-            <!-- Скрыто по просьбе (Тир-листы) -->
-            <!--
-            <a href="/tierlists" class="app-sidebar-link" data-nav="tierlists" title="Тир Листы">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
-                </svg>
-                <span class="app-sidebar-link-text">Тир Листы</span>
-            </a>
-            -->
 
             <a href="/guess" class="app-sidebar-link" data-nav="guess" title="Угадайка">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -111,19 +89,15 @@
             <div id="search-results" class="search-results hidden"></div>
         </div>
 
-        <!-- Контейнер для профиля / кнопки входа -->
         <div id="auth-container" class="auth-container"></div>
     </header>
 
     <main>
         <div id="main-content">
 
-            <!-- Split-hero: свежий релиз + боковые блоки -->
             <section class="hero-split">
-                <!-- Левая колонка: свежий релиз с треклистом -->
                 <div id="hero-new-release" class="hero-new-release"></div>
 
-                <!-- Правая колонка: стек блоков -->
                 <aside class="hero-aside">
                     <div id="artist-of-year" class="hero-aside-card hero-artist-of-month"></div>
 
@@ -151,25 +125,21 @@
                 </aside>
             </section>
 
-            <!-- Недавно прослушано -->
             <section id="recent-section" class="section scrollable-section" style="display: none;">
                 <h2 class="section-title">Недавно прослушано</h2>
                 <div id="recent-grid" class="albums-grid horizontal-grid"></div>
             </section>
 
-            <!-- Исполнители -->
             <section id="artists-section" class="section scrollable-section">
                 <h2 class="section-title">Исполнители</h2>
                 <div id="artists-grid" class="artists-grid horizontal-grid"></div>
             </section>
 
-            <!-- Плейлисты -->
             <section id="playlists-section" class="section scrollable-section">
                 <h2 class="section-title">Плейлисты</h2>
                 <div id="playlists-grid" class="playlists-grid horizontal-grid"></div>
             </section>
 
-            <!-- Для вас -->
             <section id="for-you-section" class="section">
                 <h2 class="section-title for-you-title">
                     <span class="for-you-title-text">Для вас</span>
@@ -282,7 +252,6 @@
                 <div id="albums-grid" class="albums-grid"></div>
             </section>
 
-            <!-- Спонсоры -->
             <section id="sponsors-strip" class="sponsors-strip" aria-label="Спонсоры и партнёры">
                 <div class="sponsors-title" id="sponsors-title">Наши партнёры</div>
                 <div class="sponsors-marquee">
@@ -290,9 +259,8 @@
                 </div>
             </section>
 
-        </div><!-- /#main-content -->
+        </div>
 
-        <!-- Страница рецензий -->
         <div id="reviews-page" class="reviews-page hidden">
             <header class="reviews-header">
                 <div class="reviews-header-top">
@@ -310,7 +278,6 @@
             <div id="reviews-empty" class="reviews-empty hidden">Ничего не найдено</div>
         </div>
 
-        <!-- Страница исполнителя -->
         <div id="artist-page" class="artist-page hidden">
             <button id="back-btn" class="back-btn">← На главную</button>
             <div class="artist-header">
@@ -391,7 +358,6 @@
             <div class="artist-page-bottom-spacer"></div>
         </div>
 
-                <!-- Страница Угадайка -->
         <div id="guess-page" class="guess-page hidden">
             <header class="guess-header">
                 <div class="guess-title">УГАДАЙКА</div>
@@ -404,7 +370,6 @@
             </header>
 
             <div class="guess-main">
-                <!-- Блок с обложкой и названием (скрыт до ответа) -->
                 <div class="guess-track-info" id="guess-track-info">
                     <div class="guess-cover" id="guess-cover"></div>
                     <div class="guess-text-info hidden" id="guess-text-info">
@@ -413,7 +378,6 @@
                     </div>
                 </div>
 
-                <!-- Сегментированный прогресс-бар -->
                 <div class="guess-progress-wrapper">
                     <div class="guess-progress-container">
                         <div class="guess-segment"><span>1с</span></div>
@@ -437,13 +401,11 @@
                     </button>
                 </div>
 
-                <!-- Поле ввода с автодополнением -->
                 <div class="guess-input-container">
                     <div class="guess-input-wrapper">
                         <input type="text" id="guess-input" class="guess-input" placeholder="Начните вводить название трека..." autocomplete="off">
                         <button id="guess-clear-btn" class="guess-clear-btn hidden">×</button>
                     </div>
-                    <!-- Выпадающий список -->
                     <div id="guess-autocomplete" class="guess-autocomplete hidden"></div>
                 </div>
                 
@@ -453,7 +415,6 @@
                 
                 <div id="guess-result-msg" class="guess-result-msg hidden"></div>
                 
-                <!-- Экран окончания игры -->
                 <div id="guess-end-screen" class="guess-end-screen hidden">
                     <h2>Игра окончена!</h2>
                     <p>Ваш результат: <strong id="guess-final-score">0</strong> очков</p>
@@ -469,7 +430,6 @@
             </div>
         </div>
 
-        <!-- Плеер -->
         <div id="player" class="player">
             <div class="player-left">
                 <img id="player-cover" src="" alt="Обложка" class="player-cover-img">
@@ -580,7 +540,6 @@
             <audio id="audio"></audio>
         </div>
 
-        <!-- Эквалайзер -->
         <div id="equalizer-panel" class="equalizer-panel hidden" role="dialog" aria-label="Эквалайзер" aria-hidden="true">
             <div class="eq-header">
                 <div class="eq-title">
@@ -629,7 +588,6 @@
             </div>
         </div>
 
-        <!-- Модалка личного кабинета артиста -->
         <div id="dashboard-modal" class="modal hidden">
             <div class="modal-content" style="max-width: 700px;">
                 <span class="close" onclick="document.getElementById('dashboard-modal').classList.add('hidden')">&times;</span>
@@ -666,9 +624,7 @@
                     <div style="border-top: 1px solid #333; margin: 10px 0;"></div>
                     <h3 style="font-size: 16px; font-weight: 700;">Треки</h3>
                     
-                    <div id="tracks-container" style="display: flex; flex-direction: column; gap: 10px;">
-                        <!-- Сюда будут добавляться поля для треков -->
-                    </div>
+                    <div id="tracks-container" style="display: flex; flex-direction: column; gap: 10px;"></div>
                     
                     <button type="button" id="add-track-btn" class="share-action-btn" style="align-self: flex-start;">+ Добавить трек</button>
 
@@ -680,20 +636,16 @@
         </div>
     </main>
 
-    <!-- Панель «Сейчас играет» -->
     <div id="lyrics-panel" class="lyrics-panel">
         <div id="lyrics-resizer" class="lyrics-resizer"></div>
         <button id="lyrics-close-btn" class="lyrics-close-btn">&times;</button>
         <div class="lyrics-background"></div>
         <div class="lyrics-content">
 
-            <!-- Контекст -->
             <div id="lyrics-context" class="lyrics-context">Сейчас играет</div>
 
-            <!-- Обложка -->
             <img id="lyrics-cover" src="" alt="Обложка" class="lyrics-cover">
 
-            <!-- Название, исполнитель и действия -->
             <div class="lyrics-now-row">
                 <div class="lyrics-now-text">
                     <div id="lyrics-now-title" class="lyrics-now-title">Название трека</div>
@@ -717,7 +669,6 @@
                 </div>
             </div>
 
-            <!-- Блок текста (превью) -->
             <div class="lyrics-text-section">
                 <div class="lyrics-section-head">
                     <div class="lyrics-section-title">Текст</div>
@@ -728,7 +679,6 @@
                 </div>
             </div>
 
-            <!-- Блок «О релизе» -->
             <div id="release-info-block" class="release-info-block hidden">
                 <div class="release-info-head">
                     <span class="release-info-title">О релизе</span>
@@ -739,7 +689,6 @@
                 </div>
             </div>
 
-            <!-- Очередь -->
             <div class="queue-section">
                 <div class="queue-header">
                     <span class="queue-section-title">Далее в очереди</span>
@@ -749,7 +698,6 @@
                 <div id="queue-full" class="queue-full hidden"></div>
             </div>
 
-            <!-- Оверлей полного текста -->
             <div id="lyrics-full-overlay" class="lyrics-full-overlay hidden">
                 <div id="lyrics-full-bg" class="lyrics-full-bg"></div>
                 <button id="lyrics-full-close" class="lyrics-full-close" type="button">
@@ -759,15 +707,12 @@
                     </svg>
                     Свернуть
                 </button>
-                <div id="lyrics-full-content" class="lyrics-full-content" data-lyrics-scroll>
-                    <!-- #lyrics-text будет перемещён сюда в JS -->
-                </div>
+                <div id="lyrics-full-content" class="lyrics-full-content" data-lyrics-scroll></div>
             </div>
 
         </div>
     </div>
 
-    <!-- Модальное окно альбома -->
     <div id="album-modal" class="modal hidden">
         <div class="modal-content">
             <span class="close">&times;</span>
@@ -820,7 +765,6 @@
         </div>
     </div>
 
-    <!-- Модальное окно плейлиста -->
     <div id="playlist-modal" class="modal hidden">
         <div class="modal-content playlist-modal-content">
             <span class="close">&times;</span>
@@ -852,7 +796,6 @@
         </div>
     </div>
 
-    <!-- Модальное окно для большой обложки -->
     <div id="image-modal" class="modal hidden">
         <div class="image-modal-content">
             <span class="close">&times;</span>
@@ -860,7 +803,6 @@
         </div>
     </div>
 
-    <!-- Контекстное меню для треков -->
     <div id="context-menu" class="context-menu hidden" role="menu">
         <button type="button" class="context-menu-item" data-action="share">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -895,7 +837,6 @@
         </button>
     </div>
 
-    <!-- Модалка генерации карточки -->
     <div id="share-modal" class="modal hidden">
         <div class="modal-content share-modal-content">
             <span class="close" id="share-modal-close">&times;</span>
@@ -949,7 +890,6 @@
         </div>
     </div>
 
-    <!-- Отдельный экран, который открывается при переходе по ссылке -->
     <div id="share-view" class="share-view hidden">
         <div class="share-view-bg"></div>
         <div class="share-view-grid"></div>
@@ -971,11 +911,8 @@
         </div>
     </div>
 
-    <!-- FULLSCREEN AUDIO VISUALIZER -->
     <div id="audio-visualizer" class="audio-visualizer" aria-hidden="true">
-
         <canvas id="visualizer-canvas" class="visualizer-canvas"></canvas>
-
         <div class="visualizer-vignette"></div>
         <div class="visualizer-ambient"></div>
 
@@ -1079,10 +1016,8 @@
                 <span>закрыть</span>
             </div>
         </div>
-
     </div>
 
-    <!-- SVG-фильтр для жидкого эффекта фона текста -->
     <svg style="position: absolute; width: 0; height: 0;">
         <filter id="liquidFilter" x="-50%" y="-50%" width="9900%" height="9900%">
             <feTurbulence id="turbulence" type="fractalNoise" baseFrequency="0.003 0.005" numOctaves="3" result="noise">
@@ -1094,21 +1029,49 @@
         </filter>
     </svg>
 
+    <nav class="mobile-bottom-nav" id="mobile-nav">
+        <button class="mobile-nav-btn active" data-target="home" onclick="window.history.pushState({}, '', '/'); handleRouting();">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+            </svg>
+            <span>Слушать</span>
+        </button>
+        
+        <button class="mobile-nav-btn" onclick="document.getElementById('search-input').focus(); window.scrollTo(0,0);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <span>Поиск</span>
+        </button>
+
+        <button class="mobile-nav-btn" data-target="guess" onclick="window.history.pushState({}, '', '/guess'); handleRouting();">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span>Угадайка</span>
+        </button>
+
+        <button class="mobile-nav-btn" onclick="document.getElementById('auth-container').click();">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span>Профиль</span>
+        </button>
+    </nav>
+
     <!-- ========================================== -->
     <!-- ПОДКЛЮЧЕНИЕ СКРИПТОВ                       -->
     <!-- ========================================== -->
-    
-    <!-- 1. Supabase CDN -->
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <!-- 2. Наш клиент Supabase (инициализация) -->
     <script src="js/supabase.js"></script>
 
-    <!-- 3. Базовые модули -->
     <script src="js/state.js"></script>
     <script src="js/utils.js"></script>
     <script src="js/router.js"></script>
     <script src="js/queue.js"></script>
+    <script src="js/plays.js"></script>
     <script src="js/player.js"></script>
     <script src="js/lyrics.js"></script>
     <script src="js/search.js"></script>
@@ -1125,12 +1088,10 @@
     <script src="js/equalizer.js"></script>
     <script src="js/visualizer.js"></script>
     <script src="js/guess.js"></script>
-    
-    <!-- 4. Модули авторизации и кабинета -->
+
     <script src="js/auth.js"></script>
     <script src="js/dashboard.js"></script>
-
-    <!-- 5. Точка входа (должна быть последней) -->
+    <script src="js/admin-feats.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

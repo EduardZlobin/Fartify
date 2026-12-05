@@ -115,7 +115,12 @@ async function generateAutoPlaylists() {
     }
 
     // Топ-50 по прослушиваниям
-    const parsePlays = (str) => parseInt(str.replace(/\s/g, '')) || 0;
+    // ★ Безопасный парсер (str может быть числом)
+    const parsePlays = (str) => {
+        if (typeof str === 'number') return str;
+        return parseInt(String(str || '').replace(/\s/g, '')) || 0;
+    };
+
     const uniqueMap = new Map();
     allTracks.forEach(track => {
         if (isBlocked(track.file)) return;
@@ -147,7 +152,7 @@ function renderAutoPlaylists() {
     document.querySelectorAll('.playlist-card.auto-playlist').forEach(c => c.remove());
 
     autoPlaylists.forEach(pl => {
-        if (pl.id === 'chart') return;   // ★ не показываем чарт в сетке плейлистов
+        if (pl.id === 'chart') return;
 
         const card = document.createElement('a');
         card.className = 'playlist-card auto-playlist';
@@ -359,7 +364,6 @@ function setupPlaylistEvents() {
 // CUSTOM PLAYLISTS — плейлисты из custom-playlists.json
 // ============================================================
 
-// Поиск трека по имени файла во всех альбомах
 function findTrackDataByFile(file) {
     if (!file) return null;
     for (const album of allAlbums) {
@@ -380,7 +384,6 @@ function findTrackDataByFile(file) {
     return null;
 }
 
-// Сборка customPlaylists из сырого JSON: резолвим файлы в треки
 function buildCustomPlaylists(rawData) {
     customPlaylists = [];
 
@@ -416,7 +419,6 @@ function buildCustomPlaylists(rawData) {
     renderCustomPlaylists();
 }
 
-// Отрисовка карточек кастомных плейлистов
 function renderCustomPlaylists() {
     if (!playlistsGrid) return;
 
@@ -451,7 +453,6 @@ function renderCustomPlaylists() {
 
         playlistsGrid.appendChild(card);
 
-        // ★ Асинхронно подгружаем сгенерированную обложку
         if (isAuto) {
             ensureGeneratedCover(pl).then(dataUrl => {
                 if (!dataUrl) return;
@@ -464,7 +465,6 @@ function renderCustomPlaylists() {
     updatePlaybackUI();
 }
 
-// Открытие модалки кастомного плейлиста
 async function openCustomPlaylistModal(playlist) {
     if (!playlist) return;
 
@@ -488,7 +488,6 @@ async function openCustomPlaylistModal(playlist) {
 // ГЕНЕРАЦИЯ КОЛЛАЖНОЙ ОБЛОЖКИ ДЛЯ КАСТОМНЫХ ПЛЕЙЛИСТОВ
 // ============================================================
 
-// Резолв пути к обложке (для явно указанных в JSON)
 function resolveCoverPath(path) {
     if (!path) return 'photo/placeholder.jpg';
     if (/^[a-z]+:/i.test(path)) return path;
@@ -497,7 +496,6 @@ function resolveCoverPath(path) {
     return BASE_PATH + path;
 }
 
-// Загрузка картинки для canvas
 function loadCoverImage(src) {
     return new Promise((resolve) => {
         const img = new Image();
@@ -508,7 +506,6 @@ function loadCoverImage(src) {
     });
 }
 
-// Выбрать N уникальных обложек (исключая placeholder)
 function pickUniqueCovers(tracks, count) {
     const seen = new Set();
     const result = [];
@@ -523,7 +520,6 @@ function pickUniqueCovers(tracks, count) {
     return result;
 }
 
-// Cover-fill: заполнить прямоугольник, сохранив пропорции
 function drawCoverFill(ctx, img, x, y, w, h) {
     const ir = img.width / img.height;
     const tr = w / h;
@@ -538,7 +534,6 @@ function drawCoverFill(ctx, img, x, y, w, h) {
     ctx.drawImage(img, dx, dy, dw, dh);
 }
 
-// Круглая маска
 function drawCircleCover(ctx, img, cx, cy, radius) {
     ctx.save();
     ctx.beginPath();
@@ -548,7 +543,6 @@ function drawCircleCover(ctx, img, cx, cy, radius) {
     ctx.restore();
 }
 
-// Извлечение доминирующих цветов из картинки
 function extractDominantColors(img, maxColors = 3) {
     try {
         const S = 32;
@@ -588,7 +582,6 @@ function extractDominantColors(img, maxColors = 3) {
     }
 }
 
-// Хэш от строки → стабильный integer (для выбора вариаций)
 function hashStringToInt(str) {
     let h = 0;
     for (let i = 0; i < str.length; i++) {
@@ -597,7 +590,6 @@ function hashStringToInt(str) {
     return Math.abs(h);
 }
 
-// ── Основной генератор ──
 async function generatePlaylistCollage(covers, seed = '') {
     const SIZE = 600;
     const canvas = document.createElement('canvas');
@@ -613,10 +605,9 @@ async function generatePlaylistCollage(covers, seed = '') {
 
     const centerImg = imgs[0];
 
-    // ★ Достаём доминирующие цвета из центральной обложки
-    let colorA = [139, 92, 246];   // fallback — фирменный фиолетовый
-    let colorB = [236, 72, 153];   // fallback — фирменный розовый
-    let colorC = [56, 189, 248];   // fallback — голубой
+    let colorA = [139, 92, 246];
+    let colorB = [236, 72, 153];
+    let colorC = [56, 189, 248];
 
     const colors = extractDominantColors(centerImg, 3);
     if (colors && colors.length >= 2) {
@@ -625,15 +616,12 @@ async function generatePlaylistCollage(covers, seed = '') {
         colorC = colors[2] || colors[0];
     }
 
-    // ★ Регулярный сдвиг градиента по seed — чтобы плейлисты визуально отличались
     const seedNum = hashStringToInt(seed || 'x');
     const angle = (seedNum % 360) * Math.PI / 180;
 
-    // ── 1. Тёмная база
     ctx.fillStyle = '#08080d';
     ctx.fillRect(0, 0, SIZE, SIZE);
 
-    // ── 2. Диагональный линейный градиент из двух доминирующих цветов
     const dx = Math.cos(angle), dy = Math.sin(angle);
     const gx1 = SIZE / 2 - dx * SIZE / 2;
     const gy1 = SIZE / 2 - dy * SIZE / 2;
@@ -647,7 +635,6 @@ async function generatePlaylistCollage(covers, seed = '') {
     ctx.fillStyle = linGrad;
     ctx.fillRect(0, 0, SIZE, SIZE);
 
-    // ── 3. Тёмное затемнение сверху и снизу, чтобы читались кружки
     const darken = ctx.createLinearGradient(0, 0, 0, SIZE);
     darken.addColorStop(0,    'rgba(0,0,0,0.55)');
     darken.addColorStop(0.35, 'rgba(0,0,0,0.15)');
@@ -656,7 +643,6 @@ async function generatePlaylistCollage(covers, seed = '') {
     ctx.fillStyle = darken;
     ctx.fillRect(0, 0, SIZE, SIZE);
 
-    // ── 4. Мягкое радиальное свечение в центре
     const glowRadius = SIZE * 0.55;
     const glow = ctx.createRadialGradient(SIZE/2, SIZE/2, 0, SIZE/2, SIZE/2, glowRadius);
     glow.addColorStop(0,   `rgba(${colorB[0]},${colorB[1]},${colorB[2]},0.28)`);
@@ -664,16 +650,12 @@ async function generatePlaylistCollage(covers, seed = '') {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, SIZE, SIZE);
 
-    // ── 5. Координаты кружков
-    //   центр — большая (r=175), по бокам меньшие (r=105),
-    //   левая чуть выше центра, правая чуть ниже — для динамики
     const centerR = 175;
     const sideR   = 105;
     const cX = SIZE / 2,       cY = SIZE / 2;
     const lX = 108,            lY = SIZE / 2 - 45;
     const rX = SIZE - 108,     rY = SIZE / 2 + 45;
 
-    // ── 6. Тень/свечение под каждым кружком
     function drawCircleShadow(cx, cy, r) {
         const shadow = ctx.createRadialGradient(cx, cy, r * 0.7, cx, cy, r * 1.6);
         shadow.addColorStop(0, 'rgba(0,0,0,0.55)');
@@ -688,7 +670,6 @@ async function generatePlaylistCollage(covers, seed = '') {
     drawCircleShadow(rX, rY, sideR);
     drawCircleShadow(cX, cY, centerR);
 
-    // ── 7. Сами кружки (сначала боковые, потом центральный поверх)
     if (imgs.length >= 3) {
         drawCircleCover(ctx, imgs[1], lX, lY, sideR);
         drawCircleCover(ctx, imgs[2], rX, rY, sideR);
@@ -699,7 +680,6 @@ async function generatePlaylistCollage(covers, seed = '') {
 
     drawCircleCover(ctx, centerImg, cX, cY, centerR);
 
-    // ── 8. Светлый rim на каждом круге (тонкий, полупрозрачный)
     function drawCircleRim(cx, cy, r, alpha) {
         ctx.save();
         ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
@@ -716,7 +696,6 @@ async function generatePlaylistCollage(covers, seed = '') {
     }
     drawCircleRim(cX, cY, centerR, 0.32);
 
-    // ── 9. Виньетка по краям
     const vignette = ctx.createRadialGradient(
         SIZE / 2, SIZE / 2, SIZE * 0.32,
         SIZE / 2, SIZE / 2, SIZE * 0.82
@@ -726,7 +705,6 @@ async function generatePlaylistCollage(covers, seed = '') {
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, SIZE, SIZE);
 
-    // ── 10. Верхний блик
     const sheen = ctx.createLinearGradient(0, 0, 0, SIZE * 0.4);
     sheen.addColorStop(0, 'rgba(255,255,255,0.09)');
     sheen.addColorStop(1, 'rgba(255,255,255,0)');
@@ -736,7 +714,6 @@ async function generatePlaylistCollage(covers, seed = '') {
     return canvas.toDataURL('image/jpeg', 0.9);
 }
 
-// ── Кэш: сгенерированная обложка живёт в памяти до перезагрузки ──
 function ensureGeneratedCover(pl) {
     if (pl._generatedCover) return Promise.resolve(pl._generatedCover);
     if (pl._coverPromise) return pl._coverPromise;

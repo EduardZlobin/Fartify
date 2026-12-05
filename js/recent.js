@@ -61,7 +61,8 @@ function renderRecent() {
                 <span class="badge-new">Новое</span>
                 <span class="badge-type">${type}</span>
             </span>` : ''}
-            <img src="photo/${item.cover}" alt="${item.title}" onerror="this.src='photo/placeholder.jpg'">
+            <!-- ★ ИСПОЛЬЗУЕМ resolveCoverUrl ВМЕСТО photo/ -->
+            <img src="${resolveCoverUrl(item.cover)}" alt="${item.title}" onerror="this.src='photo/placeholder.jpg'">
             <button class="album-play-btn" title="Играть">${getPlaySvg(20)}</button>
             <div class="title">${item.title}</div>
             <div class="artist">${item.artist}</div>
@@ -347,7 +348,8 @@ function renderArtistOfYear(data) {
         <div class="hero-artist-label">Артист месяца</div>
 
         <div class="hero-artist-top">
-            <img class="hero-artist-photo" src="photo/${photo}" alt="${data.name}" onerror="this.src='photo/placeholder.jpg'">
+            <!-- ★ ИСПОЛЬЗУЕМ resolveCoverUrl -->
+            <img class="hero-artist-photo" src="${resolveCoverUrl(photo)}" alt="${data.name}" onerror="this.src='photo/placeholder.jpg'">
             <div class="hero-artist-name" title="${data.name}">${data.name}</div>
         </div>
 
@@ -356,7 +358,8 @@ function renderArtistOfYear(data) {
             : ''}
 
         <div class="hero-artist-track" id="hero-artist-track" role="button" tabindex="0" data-file="${trackInfo.file || ''}">
-            <img class="hero-artist-bg" src="photo/${trackCover}" alt="" onerror="this.style.display='none'">
+            <!-- ★ ИСПОЛЬЗУЕМ resolveCoverUrl -->
+            <img class="hero-artist-bg" src="${resolveCoverUrl(trackCover)}" alt="" onerror="this.style.display='none'">
             <div class="hero-artist-track-play">
                 <svg class="hero-artist-track-play-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                     <polygon points="5,3 21,12 5,21"/>

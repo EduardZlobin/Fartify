@@ -2,6 +2,13 @@
 // js/data.js — обложки треков, избранное, дедупликация, фиты
 // ============================================================
 
+// ★ Безопасный парсер прослушиваний
+function parsePlaysVal(val) {
+    if (typeof val === 'number') return Math.floor(val);
+    if (!val) return 0;
+    return parseInt(String(val).replace(/\s/g, '')) || 0;
+}
+
 function pickFromMap(map, file) {
     if (!map || !file) return undefined;
     if (Object.prototype.hasOwnProperty.call(map, file)) return map[file];
@@ -29,31 +36,16 @@ function getTrackCover(file, artistAlbums) {
     });
     return latestCover || 'placeholder.jpg';
 }
-/**
- * ★ Единый резолвер обложки трека.
- * Приоритет:
- *   1. track-covers.json (trackCovers[file])
- *   2. обложка трека из data.json (track.cover)
- *   3. обложка альбома
- *   4. placeholder.jpg
- */
+
 function resolveTrackCover(track, album) {
     if (!track || !track.file) {
         return (track && track.cover) || (album && album.cover) || 'placeholder.jpg';
     }
-
-    // 1. Явная обложка трека из track-covers.json — всегда в приоритете
     if (typeof trackCovers !== 'undefined' && trackCovers && trackCovers[track.file]) {
         return trackCovers[track.file];
     }
-
-    // 2. Обложка трека из data.json
     if (track.cover) return track.cover;
-
-    // 3. Обложка альбома
     if (album && album.cover) return album.cover;
-
-    // 4. Поиск по всем альбомам (как делает getTrackCover)
     const artistName = track.artist || (album && album.artist);
     return getTrackCover(
         track.file,
@@ -152,7 +144,7 @@ function getArtistDeduplicatedStats(artistName) {
     artistAlbums.forEach(album => {
         album.tracks.forEach(track => {
             const file = track.file;
-            const plays = parseInt(track.plays?.replace(/\s/g, '')) || 0;
+            const plays = parsePlaysVal(track.plays);
             if (!trackMap.has(file)) {
                 trackMap.set(file, {
                     file,
@@ -249,17 +241,10 @@ function findTrackBySlug(slug) {
     return null;
 }
 
-// ---------- Открытие карточки трека (для роутера) ----------
 function openTrackShareView(slug) {
     const found = findTrackBySlug(slug);
-
-    if (!found) {
-        showMainContent();
-        return;
-    }
-
+    if (!found) { showMainContent(); return; }
     const { track, album } = found;
-
     if (window.fartifyShare && typeof window.fartifyShare.showTrack === 'function') {
         window.fartifyShare.showTrack(track, album);
     } else {
@@ -267,15 +252,9 @@ function openTrackShareView(slug) {
     }
 }
 
-// ---------- Открытие трека без карточки (легаси) ----------
 function openTrackBySlug(slug) {
     const found = findTrackBySlug(slug);
-
-    if (!found) {
-        showMainContent();
-        return;
-    }
-
+    if (!found) { showMainContent(); return; }
     const { track, album } = found;
     const idx = album.tracks.findIndex(t => t.file === track.file);
     if (idx === -1) { showMainContent(); return; }
@@ -301,28 +280,28 @@ function openTrackBySlug(slug) {
 // ФИТЫ — сбор всех исполнителей трека
 // ============================================================
 
-/**
- * Возвращает массив уникальных исполнителей для трека:
- *  1. Все артисты, у которых этот трек встречается в альбомах
- *  2. Плюс явные указания из feats.json
- *  3. Плюс fallback, если вообще ничего не нашлось
- *
- * Дубликаты удаляются.
- */
 function getTrackArtists(file, fallbackArtist) {
     const set = new Set();
 
-    // 1. Из всех альбомов, где встречается этот трек
+    // 1. Основной артист из альбомов
     if (file && Array.isArray(allAlbums)) {
         allAlbums.forEach(album => {
             if (!Array.isArray(album.tracks)) return;
-            if (album.tracks.some(t => t.file === file)) {
+            const track = album.tracks.find(t => t.file === file);
+            if (track) {
                 if (album.artist) set.add(album.artist);
+                
+                // ★ 2. Добавляем фитов из БД (если они есть)
+                if (Array.isArray(track.feat_artists)) {
+                    track.feat_artists.forEach(feat => {
+                        if (feat && typeof feat === 'string') set.add(feat.trim());
+                    });
+                }
             }
         });
     }
 
-    // 2. Из feats.json
+    // 3. Из feats.json (старая система)
     if (file && typeof featsData !== 'undefined' && featsData && Array.isArray(featsData[file])) {
         featsData[file].forEach(a => {
             if (a && typeof a === 'string' && a.trim()) {
@@ -331,7 +310,7 @@ function getTrackArtists(file, fallbackArtist) {
         });
     }
 
-    // 3. Fallback
+    // 4. Fallback
     if (set.size === 0 && fallbackArtist) {
         set.add(fallbackArtist);
     }
@@ -339,17 +318,10 @@ function getTrackArtists(file, fallbackArtist) {
     return Array.from(set);
 }
 
-/**
- * Строка вида "RadioGladoon, Deluxe" — для plain-text мест
- * (Media Session, title-атрибуты и т.п.)
- */
 function formatTrackArtists(file, fallbackArtist) {
     return getTrackArtists(file, fallbackArtist).join(', ');
 }
 
-/**
- * HTML-версия: каждый исполнитель — отдельная кликабельная ссылка.
- */
 function formatTrackArtistsHtml(file, fallbackArtist) {
     const artists = getTrackArtists(file, fallbackArtist);
     if (!artists.length) return '';
@@ -358,18 +330,10 @@ function formatTrackArtistsHtml(file, fallbackArtist) {
     ).join(', ');
 }
 
-/**
- * Глобальный делегированный обработчик клика по любой ссылке исполнителя.
- * Ставится один раз на document — работает везде: в очереди, треклистах,
- * модалках, правой панели, поиске.
- */
 function handleArtistLinkClick(e) {
     const link = e.target.closest('.artist-inline-link');
     if (!link) return;
 
-    // ★ Не обрабатываем клики внутри плеера и правой панели —
-    // там свои локальные обработчики (player.js и lyrics.js),
-    // иначе showArtistPage вызовется дважды.
     if (e.target.closest('#player')) return;
     if (e.target.closest('#lyrics-panel')) return;
 
@@ -379,7 +343,6 @@ function handleArtistLinkClick(e) {
     const name = link.dataset.artist;
     if (!name) return;
 
-    // Закрываем всё, что могло быть открыто
     if (typeof modal !== 'undefined' && modal) modal.classList.add('hidden');
     if (typeof openedModalAlbum !== 'undefined') openedModalAlbum = null;
     if (typeof playlistModal !== 'undefined' && playlistModal) playlistModal.classList.add('hidden');

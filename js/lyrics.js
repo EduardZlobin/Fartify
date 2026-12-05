@@ -635,4 +635,22 @@ function setupLyricsEvents() {
             __lyricsScrollPauseUntil = Date.now() + 8000;
         }, { passive: true });
     }
+        // ★ Мобильный интерфейс: клик по левой части плеера открывает текст
+    const playerLeft = document.querySelector('.player-left');
+    if (playerLeft) {
+        playerLeft.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768) {
+                if (e.target.closest('#player-favorite-btn')) return;
+
+                const willOpen = !lyricsPanel.classList.contains('open');
+                lyricsPanel.classList.toggle('open', willOpen);
+                document.body.classList.toggle('lyrics-open', willOpen);
+
+                if (willOpen) {
+                    queueExpanded = false;
+                    renderQueue();
+                }
+            }
+        });
+    }
 }

@@ -169,7 +169,6 @@ function updatePageBackground(coverFile) {
         const c1str = `${c1[0]}, ${c1[1]}, ${c1[2]}`;
         const c2str = `${c2[0]}, ${c2[1]}, ${c2[2]}`;
 
-        // ★ В CSS-переменные — для прогресса/громкости
         document.documentElement.style.setProperty('--accent-c1', c1str);
         document.documentElement.style.setProperty('--accent-c2', c2str);
 
@@ -180,7 +179,6 @@ function updatePageBackground(coverFile) {
         const nextLayer = __bgActiveLayer === 1 ? layer2 : layer1;
         const prevLayer = __bgActiveLayer === 1 ? layer1 : layer2;
 
-        // ★ Только два ореола — оба из основного цвета, второй чуть-чуть вторичным
         nextLayer.style.backgroundImage = `
             radial-gradient(ellipse 90% 70% at 22% 18%, rgba(${c1str}, 0.55), transparent 72%),
             radial-gradient(ellipse 80% 70% at 82% 82%, rgba(${c2str}, 0.45), transparent 74%)
@@ -196,26 +194,21 @@ function updatePageBackground(coverFile) {
 function loadAndPlay(track) {
     if (!track) return;
 
-    // ★ Если запускается обычный трек, останавливаем угадайку
     if (typeof stopGuessGame === 'function') {
         stopGuessGame();
     }
 
-    // ★ 1. Проверяем, откуда трек: из Supabase (http) или локальный
     const audioSrc = track.file.startsWith('http') 
         ? track.file 
         : `music/${track.file}`;
     audio.src = audioSrc;
 
-    // ★ 2. Проверяем обложку
     const trackCoverFile = resolveTrackCover(track, currentAlbum);
 const coverSrc = resolveCoverUrl(trackCoverFile);
 playerCover.src = coverSrc;
     
-    // Передаем правильный путь для смены фона страницы
     updatePageBackground(coverSrc);
 
-    // 3. Остальное без изменений
     playerTitle.textContent = track.title || '';
     playerArtist.innerHTML = formatTrackArtistsHtml(
         track.file,
@@ -230,7 +223,7 @@ playerCover.src = coverSrc;
         file: track.file, 
         title: track.title,
         artist: track.artist || (currentAlbum ? currentAlbum.artist : ''),
-        cover: trackCoverFile, // Сохраняем оригинальное имя/URL для избранного
+        cover: trackCoverFile,
         albumTitle: track.albumTitle || currentAlbum?.title,
         duration: track.duration, 
         plays: track.plays
@@ -384,10 +377,8 @@ function updatePlaybackUI() {
     if (currentTrackMeta) updateLyricsNowPlaying(currentTrackMeta);
     renderQueue();
 
-    // ★ Обновляем play/pause в hero-блоках
     if (typeof updateHeroPlayState === 'function') updateHeroPlayState();
 
-    // ★ Обновляем иконку и состояние у кнопки топ-трека на странице артиста
     const topTrackBtn = document.getElementById('top-track-play-btn');
     if (topTrackBtn) {
         const topFile = topTrackBtn.dataset.file;
@@ -604,7 +595,6 @@ function setupPlayerEvents() {
     playPauseBtn.addEventListener('click', togglePlay);
     nextBtn.addEventListener('click', nextTrack);
 
-    // ★ Обработчик клика по имени артиста в плеере
     if (playerArtist) {
         playerArtist.addEventListener('click', (e) => {
             e.preventDefault();
@@ -619,7 +609,6 @@ function setupPlayerEvents() {
                 return;
             }
 
-            // Клик по пустому месту — основной артист
             const artist = (currentTrackMeta && currentTrackMeta.artist)
                 || (currentAlbum && currentAlbum.artist);
             if (!artist) return;
@@ -636,9 +625,16 @@ function setupPlayerEvents() {
     // Прогресс
     audio.addEventListener('timeupdate', () => {
         if (!audio.duration) return;
+        
         const percent = (audio.currentTime / audio.duration) * 100;
         progressBar.value = percent;
         progressFill.style.width = percent + '%';
+        
+        const playerElement = document.getElementById('player');
+        if (playerElement) {
+            playerElement.style.setProperty('--player-progress', percent + '%');
+        }
+
         currentTimeEl.textContent = formatTime(audio.currentTime);
         updateKaraokeLines();
         clearTimeout(saveTimeTimeout);
@@ -684,8 +680,6 @@ function setupPlayerEvents() {
         savePlayerState();
     });
 
-    
-
     // Громкость
     volumeBar.addEventListener('input', () => {
         const vol = volumeBar.value / 100;
@@ -717,9 +711,49 @@ function setupPlayerEvents() {
         navigator.mediaSession.setActionHandler('nexttrack', () => nextTrack());
     }
 
+    // ★ ТРЕКИНГ — старт новой сессии при переключении на другой трек
+    audio.addEventListener('play', () => {
+        const track = (currentAlbum && currentAlbum.tracks)
+            ? currentAlbum.tracks[currentTrackIndex]
+            : null;
+        if (!track || !track.file) return;
+        if (playsTracker.file === track.file) return; // пауза/плей того же трека
+        startPlayTracking(track.file, {
+            artist: track.artist || (currentAlbum && currentAlbum.artist) || '',
+            title: track.title || '',
+        });
+    });
+
+    // ★ ТРЕКИНГ — сброс позиции при seek, чтобы прыжок не считался прослушиванием
+    audio.addEventListener('seeked', () => {
+        playsTracker.lastCurrentTime = audio.currentTime;
+    });
+
+    // ★ ТРЕКИНГ — пауза (не на ended) — сбрасываем накопленное на бэкенд
+    audio.addEventListener('pause', () => {
+        if (!audio.ended) flushPlaySession(false);
+    });
+
+    // ★ ТРЕКИНГ — трек закончился — сбрасываем накопленное
+    audio.addEventListener('ended', () => {
+        flushPlaySession(false);
+    });
+
+    // ★ ТРЕКИНГ — тикер (раз в секунду)
+    setInterval(tickPlayTracking, 1000);
+
+    // ★ ТРЕКИНГ — финальный сброс через beacon при уходе со страницы
+    window.addEventListener('pagehide', () => {
+        endPlayTracking(true);
+    });
+
     // Сохраняем состояние при уходе со страницы
     window.addEventListener('beforeunload', savePlayerState);
     document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') savePlayerState();
+        if (document.visibilityState === 'hidden') {
+            savePlayerState();
+            // ★ ТРЕКИНГ — тоже сбрасываем через beacon
+            flushPlaySession(true);
+        }
     });
 }

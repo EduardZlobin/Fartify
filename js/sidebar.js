@@ -38,6 +38,7 @@ function updateSidebarActive() {
 
     if (path === '/' || path === '') active = 'home';
     else if (path === '/reviews') active = 'reviews';
+    else if (path === '/guess') active = 'guess';
     else if (path === '/favorites') active = 'favorites';
     else if (path === '/chart') active = 'chart';
     else if (path.startsWith('/playlist/')) active = 'home';

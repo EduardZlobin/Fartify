@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ])
     .then(async ([albumsData, artistsData, textData, trackCoverData, critics, aoyData, liveData, releaseInfoData, customPlaylistsData, featsDataRaw]) => {
         
-        let baseAlbums = albumsData;
+        let baseAlbums = albumsData || [];
 
         // ★ Подгружаем релизы из Supabase
         try {
@@ -97,15 +97,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     cover: rel.cover_url,
                     date: rel.release_date,
                     label: rel.label,
-                    tracks: rel.tracks.map(t => ({
+                    tracks: (rel.tracks || []).map(t => ({
                         file: t.file_url,
                         title: t.title,
                         duration: t.duration,
-                        plays: "0"
+                        plays: "0",
+                        // ★ Сохраняем фиты из БД
+                        feat_artists: t.feat_artists || []
                     }))
                 }));
                 
-                // Объединяем локальные и новые релизы (новые идут первыми)
                 baseAlbums = [...formattedDbAlbums, ...albumsData];
             }
         } catch (e) {
@@ -115,55 +116,61 @@ document.addEventListener('DOMContentLoaded', () => {
         allAlbums = baseAlbums;
 
         artistsMap = {};
-        artistsData.forEach(a => { artistsMap[a.name] = a; });
+        if (Array.isArray(artistsData)) artistsData.forEach(a => { artistsMap[a.name] = a; });
 
         texts = {};
-        textData.forEach(t => { texts[t.file] = t.text; });
+        if (Array.isArray(textData)) textData.forEach(t => { texts[t.file] = t.text; });
 
         trackCovers = {};
-        trackCoverData.forEach(t => { trackCovers[t.file] = t.cover; });
+        if (Array.isArray(trackCoverData)) trackCoverData.forEach(t => { trackCovers[t.file] = t.cover; });
 
-        criticsData = critics;
+        criticsData = critics || [];
         liveTexts = liveData || {};
         releaseInfo = releaseInfoData || {};
         featsData = featsDataRaw || {};
-        buildCustomPlaylists(customPlaylistsData);
+
+        try {
+            buildCustomPlaylists(customPlaylistsData);
+        } catch (e) { console.error('Ошибка кастомных плейлистов:', e); }
+
+        try {
+            if (typeof loadPlayCounts === 'function') {
+                await loadPlayCounts();
+            }
+        } catch (e) { console.warn('Статистика не загрузилась:', e); }
 
         // Рендер секций
-        buildUniqueArtists(allAlbums);
-        buildPlaylists();
+        try { buildUniqueArtists(allAlbums); } catch (e) { console.error('buildUniqueArtists:', e); }
+        try { buildPlaylists(); } catch (e) { console.error('buildPlaylists:', e); }
 
-        // ★ «Для вас» — со своей сортировкой
-        setupForYouSort();
-        renderAlbums(sortAlbums(allAlbums, currentForYouSort));
+        try {
+            setupForYouSort();
+            renderAlbums(sortAlbums(allAlbums, currentForYouSort));
+        } catch (e) { console.error('renderAlbums (Для вас):', e); }
 
-        generateAutoPlaylists();
-        renderRecent();
-        renderArtistOfYear(aoyData);
-        renderNewReleases();
+        try { generateAutoPlaylists(); } catch (e) { console.error('generateAutoPlaylists:', e); }
+        try { renderRecent(); } catch (e) { console.error('renderRecent:', e); }
+        try { renderArtistOfYear(aoyData); } catch (e) { console.error('renderArtistOfYear:', e); }
+        try { renderNewReleases(); } catch (e) { console.error('renderNewReleases:', e); }
 
         callFitAfterRender();
 
         // Роутинг
-        handleRouting();
+        try {
+            handleRouting();
+            goToSlide(currentSlide);
+            startCarouselAuto();
+            updatePlaybackUI();
+        } catch (e) { console.error('Routing error:', e); }
 
-        goToSlide(currentSlide);
-        startCarouselAuto();
-        updatePlaybackUI();
-
-        // Восстановление плеера (только если мы на корне и не через share-параметры)
-        if (!initialPath &&
-            (getRelativePath() === '/' || getRelativePath() === BASE_PATH.replace(/\/$/, ''))) {
+        if (!initialPath && (getRelativePath() === '/' || getRelativePath() === BASE_PATH.replace(/\/$/, ''))) {
             restorePlayerFromState();
         }
 
-        // Обработка ?share=... (карточки релизов/треков/плейлистов)
-        tryHandleShareParams();
-
-        // Спонсоры
-        loadSponsorsFromJson();
+        try { tryHandleShareParams(); } catch (e) { console.error('share params:', e); }
+        try { loadSponsorsFromJson(); } catch (e) { console.error('sponsors:', e); }
     })
-    .catch(err => console.error('Ошибка загрузки данных:', err));
+    .catch(err => console.error('КРИТИЧЕСКАЯ ОШИБКА ЗАГРУЗКИ ДАННЫХ:', err));
 
     // 12. Клик по <a> — перехват внутренних ссылок
     document.addEventListener('click', function(e) {
@@ -208,7 +215,6 @@ document.addEventListener('DOMContentLoaded', () => {
         window.__popstateTimer = setTimeout(handleRouting, 0);
     });
 
-    // Обновление активного пункта сайдбара при каждом роутинге
     window.addEventListener('popstate', () => updateSidebarActive());
 
     // 14. Публичный API для внешнего кода
@@ -221,6 +227,5 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // 15. Глобальный перехватчик кликов по именам артистов
-    // ★ capture: true — срабатывает ПЕРВЫМ, до всех локальных обработчиков
     document.addEventListener('click', handleArtistLinkClick, true);
 });

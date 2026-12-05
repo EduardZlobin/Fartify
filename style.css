@@ -12143,3 +12143,108 @@ body.guessing-mode #player {
     border-radius: inherit;
     object-fit: cover;
 }
+
+/* ============================================================
+   Стили для Dashboard (проверка ролей + фиты)
+   ============================================================ */
+
+/* Плашка "Выпускаете как: [Имя]" у артистов */
+.artist-locked-label {
+    background: rgba(139, 92, 246, 0.12);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.artist-locked-label strong,
+.artist-locked-label .label-name {
+    color: #a78bfa;
+    margin-left: 6px;
+    font-weight: 700;
+}
+
+/* Панель управления фитами (внизу дашборда) */
+.admin-feats-panel {
+    display: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    margin-top: 24px;
+    padding-top: 20px;
+}
+
+.admin-feats-panel h3 {
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffd166;
+    margin-bottom: 12px;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Селектор с треками */
+#feat-track-select {
+    width: 100%;
+    margin-bottom: 10px;
+    background: #1a1a24;
+    color: #fff;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+#feat-track-select:hover,
+#feat-track-select:focus {
+    border-color: rgba(139, 92, 246, 0.6);
+}
+
+#feat-track-select option {
+    background: #1a1a24;
+    color: #fff;
+    padding: 8px;
+}
+
+/* Строка "инпут + кнопка" под селектором */
+.admin-feat-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.admin-feat-row .dash-input {
+    flex: 1;
+}
+
+.admin-feat-row .share-action-btn {
+    padding: 0 22px;
+    height: 42px;
+    white-space: nowrap;
+}
+
+/* Мобильный адаптив */
+@media (max-width: 600px) {
+    .admin-feat-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .admin-feat-row .share-action-btn {
+        width: 100%;
+    }
+    .artist-locked-label {
+        font-size: 13px;
+        padding: 0 10px;
+    }
+}

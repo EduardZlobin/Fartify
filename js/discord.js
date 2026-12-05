@@ -1,6 +1,6 @@
 // js/discord.js
 
-const DISCORD_CLIENT_ID = '1562086307180576388'; // Твой ID приложения
+const DISCORD_CLIENT_ID = '1562086307180576838'; // Твой ID приложения
 let discordSdk = null;
 
 // 1. Инициализация Discord SDK
@@ -25,31 +25,38 @@ async function authorizeDiscord() {
     if (!discordSdk) return;
     
     try {
+        console.log('Запрашиваем авторизацию в Discord...');
+        // SDK САМ обработает эту команду и покажет окно запроса прав
         const { code } = await discordSdk.commands.authorize({
-            client_id: DISCORD_CLIENT_ID,
+            client_id: DISCORD_CLIENT_ID, // Здесь должен быть 6388 или 6838 (как в твоем портале)
             response_type: 'code',
             state: '',
-            prompt: 'none',
-            scope: ['identify', 'rpc.activities.write'], // rpc.activities.write — право менять статус
+            prompt: 'consent', // 'consent' заставит показать окно, если первый раз
+            scope: ['identify', 'rpc.activities.write'], 
         });
 
-        // ВАЖНО: Здесь мы отправляем код на твой бэкенд (Edge Function в Supabase)
-        // Чтобы он обменял код на токен. Пока мы просто имитируем этот запрос.
+        console.log('Получен код авторизации, отправляем в Supabase...');
         
-        // ПРИМЕЧАНИЕ: Тебе нужно будет создать этот эндпоинт в Supabase
+        // Отправляем этот код на твой сервер Supabase
         const response = await fetch('https://pzcxolhvwopllmeaxvtb.supabase.co/functions/v1/discord-token', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ code })
         });
         
-        const { access_token } = await response.json();
+        const data = await response.json();
+        
+        if (data.error) {
+            throw new Error(data.error);
+        }
 
-        // Авторизуемся в SDK с полученным токеном
-        await discordSdk.commands.authenticate({ access_token });
-        console.log('✅ Авторизация в Discord прошла успешно!');
+        console.log('Токен получен! Авторизовываемся...');
+        await discordSdk.commands.authenticate({ access_token: data.access_token });
+        
+        console.log('✅ Успешная авторизация! Можно обновлять статус.');
+        
     } catch (error) {
-        console.error('Ошибка авторизации Discord:', error);
+        console.error('❌ Ошибка авторизации Discord:', error);
     }
 }
 

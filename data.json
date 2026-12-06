@@ -1170,5 +1170,57 @@
                 "plays": "0"
             }
         ]
+    },
+{
+        "title": "3Gladoon3 feat Deluxe",
+        "artist": "ГоzZаказ (ОПГ MUSIC)",
+        "cover": "13.png",
+        "date": "2026-12-06",
+        "label": "© 2026 Pi33MANIA⠀⠀⠀℗ 2026 Pi33MANIA",
+        "tracks": [
+            
+            {
+                "title": "Инвалид с детства",
+                "file": "108.mp3",
+                "duration": "1:40",
+                "plays": "76 544"
+            },
+            {
+                "title": "Повбивать",
+                "file": "110.mp3",
+                "duration": "2:00",
+                "plays": "78 342"
+            },
+            {
+                "title": "Подлая музыка на Батюка",
+                "file": "151.mp3",
+                "duration": "1:41",
+                "plays": "67 345"
+            },
+            {
+                "title": "Я люблю Бога",
+                "file": "152.MP3",
+                "duration": "0:42",
+                "plays": "84 435"
+            },
+            {
+                "title": "Дальнобой крутий! (PER. DEL REMIX)",
+                "file": "154.mp3",
+                "duration": "1:54",
+                "plays": "0"
+            },
+            {
+                "title": "Гладун толкин",
+                "file": "155.mp3",
+                "duration": "1:34",
+                "plays": "0"
+            },
+            {
+                "title": "Физрук на взводеы",
+                "file": "158.MP3",
+                "duration": "0:56",
+                "plays": "0"
+            }
+        ]
     }
 ]

@@ -2,29 +2,30 @@
 console.log("✅ dashboard.js загружен!");
 
 let dashboardUser = null;
-let allTracksForFeats = [];
 
-// Перехватываем клик по всему документу, чтобы поймать открытие модалки
-document.addEventListener('click', async (e) => {
-    // Если кликнули по кнопке "Загрузить релиз" (или где-то в auth.js)
-    // Проверяем, не открылась ли модалка через 50мс после клика
-    setTimeout(() => {
-        const modal = document.getElementById('dashboard-modal');
-        if (modal && !modal.classList.contains('hidden') && !modal.dataset.roleChecked) {
-            modal.dataset.roleChecked = 'true'; // Защита от повторных вызовов
-            initDashboardRole();
-        }
-    }, 50);
-});
+// ★ ВОЗВРАЩАЕМ ФУНКЦИЮ ОТКРЫТИЯ ОКНА
+function openDashboard() {
+    const modal = document.getElementById('dashboard-modal');
+    if (modal) modal.classList.remove('hidden');
+    
+    // Инициализируем проверку ролей при открытии
+    initDashboardRole();
+
+    // Если треков нет, добавляем один пустой
+    const container = document.getElementById('tracks-container');
+    if (container && container.children.length === 0) {
+        addTrackField();
+    }
+}
 
 async function initDashboardRole() {
     console.log("[dashboard] Проверка роли...");
     const form = document.getElementById('upload-release-form');
     const artistInput = document.getElementById('rel-artist');
-    const artistWrapper = artistInput.parentElement;
+    const artistWrapper = artistInput ? artistInput.parentElement : null;
     const adminFeatsPanel = document.getElementById('admin-feats-panel');
 
-    if (form) form.style.display = 'none'; // Прячем форму пока грузим
+    if (form) form.style.display = 'none';
 
     try {
         const { data: { user }, error: authError } = await window.supabaseClient.auth.getUser();
@@ -49,12 +50,13 @@ async function initDashboardRole() {
             return;
         }
 
-        // Создаём плашку для артиста
+        // Создаём плашку для артиста, если её нет
         let artistLockedLabel = document.getElementById('artist-locked-label');
-        if (!artistLockedLabel) {
+        if (!artistLockedLabel && artistWrapper) {
             artistLockedLabel = document.createElement('div');
             artistLockedLabel.id = 'artist-locked-label';
-            artistLockedLabel.style.cssText = 'background: rgba(139, 92, 246, 0.15); color: #fff; display: none; align-items: center; height: 42px; padding: 0 12px; border-radius: 8px; border: 1px solid rgba(139, 92, 246, 0.4); font-size: 14px; font-weight: 600;';
+            artistLockedLabel.className = 'artist-locked-label';
+            artistLockedLabel.style.display = 'none';
             artistWrapper.appendChild(artistLockedLabel);
         }
 
@@ -62,30 +64,41 @@ async function initDashboardRole() {
             console.log("[dashboard] Роль: Админ");
             if (form) form.style.display = 'flex';
             
-            artistInput.style.display = 'block';
-            artistInput.readOnly = false;
-            artistInput.value = '';
-            artistInput.placeholder = 'Имя артиста (Вы Админ)';
-            artistLockedLabel.style.display = 'none';
+            if (artistInput) {
+                artistInput.style.display = 'block';
+                artistInput.readOnly = false;
+                artistInput.value = '';
+                artistInput.placeholder = 'Имя артиста (Вы Админ)';
+                artistInput.setAttribute('required', 'true');
+            }
+            if (artistLockedLabel) artistLockedLabel.style.display = 'none';
             
             // Показываем панель фитов
             if (adminFeatsPanel) {
                 adminFeatsPanel.style.display = 'block';
-                loadTracksForFeats(); // Загружаем треки из БД
+                if (typeof loadTracksForFeats === 'function') loadTracksForFeats();
             }
         } 
         else if (profile.role === 'artist' && profile.artist_id) {
             console.log("[dashboard] Роль: Артист, псевдоним:", profile.artist_id);
             if (form) form.style.display = 'flex';
             
-            artistInput.style.display = 'none'; // Скрываем инпут
-            artistLockedLabel.style.display = 'flex'; // Показываем плашку
-            artistLockedLabel.innerHTML = `Выпускаете как: <span style="color:#a78bfa; margin-left: 6px;">${escapeHtml(profile.artist_id)}</span>`;
+            if (artistInput) {
+                artistInput.style.display = 'none'; 
+                artistInput.removeAttribute('required');
+                artistInput.value = profile.artist_id; 
+            }
+            
+            if (artistLockedLabel) {
+                artistLockedLabel.style.display = 'flex';
+                artistLockedLabel.innerHTML = `Выпускаете как: <span style="color:#a78bfa; margin-left: 6px;">${escapeHtml(profile.artist_id)}</span>`;
+            }
             
             if (adminFeatsPanel) adminFeatsPanel.style.display = 'none';
         } 
         else {
             console.log("[dashboard] Роль: Юзер (нет прав)");
+            if (form) form.style.display = 'none';
             alert("У вас нет прав на загрузку релизов.");
             document.getElementById('dashboard-modal').classList.add('hidden');
         }
@@ -96,6 +109,8 @@ async function initDashboardRole() {
 
 function addTrackField() {
     const container = document.getElementById('tracks-container');
+    if (!container) return;
+    
     const div = document.createElement('div');
     div.className = 'track-upload-row';
     div.style.display = 'flex';
@@ -190,109 +205,3 @@ function getAudioDuration(file) {
         audio.onerror = () => resolve('0:00');
     });
 }
-
-// ============================================================
-// АДМИН-ПАНЕЛЬ ФИТОВ (встроена прямо в дашборд)
-// ============================================================
-
-function injectFeatsPanel() {
-    if (document.getElementById('admin-feats-panel')) return;
-    const form = document.getElementById('upload-release-form');
-    if (!form) return;
-
-    const panel = document.createElement('div');
-    panel.id = 'admin-feats-panel';
-    panel.style.cssText = 'display: none; border-top: 1px solid #333; margin-top: 20px; padding-top: 20px;';
-    
-    panel.innerHTML = `
-        <h3 style="font-size: 16px; font-weight: 700; color: #ffd166; margin-bottom: 10px;">👑 Админ: Управление фитами</h3>
-        <select id="feat-track-select" class="dash-input" style="width: 100%; margin-bottom: 10px; background: #1a1a24; color: #fff;">
-            <option value="">Загрузка треков...</option>
-        </select>
-        <div style="display: flex; gap: 10px;">
-            <input type="text" id="feat-artist-name" placeholder="Имя фит-артиста" class="dash-input" style="flex: 1;">
-            <button type="button" id="add-feat-btn" class="share-action-btn" style="padding: 0 20px;">Добавить</button>
-        </div>
-    `;
-    
-    // Вставляем перед кнопкой отправки формы
-    const submitBlock = form.querySelector('button[type="submit"]').parentElement;
-    form.insertBefore(panel, submitBlock);
-    
-    document.getElementById('add-feat-btn').addEventListener('click', addFeatToTrack);
-}
-
-async function loadTracksForFeats() {
-    const select = document.getElementById('feat-track-select');
-    if (!select) return;
-
-    try {
-        const { data, error } = await window.supabaseClient
-            .from('tracks')
-            .select('id, title, feat_artists, releases(title, artist)')
-            .order('created_at', { ascending: false });
-
-        if (error) throw error;
-
-        allTracksForFeats = data || [];
-        select.innerHTML = '<option value="">— Выберите трек —</option>';
-        
-        allTracksForFeats.forEach(t => {
-            const opt = document.createElement('option');
-            opt.value = t.id;
-            const artistName = t.releases ? t.releases.artist : 'Неизвестен';
-            const featsStr = (t.feat_artists && t.feat_artists.length > 0) 
-                ? ` [фиты: ${t.feat_artists.join(', ')}]` 
-                : '';
-            opt.textContent = `${artistName} — ${t.title}${featsStr}`;
-            select.appendChild(opt);
-        });
-    } catch (err) {
-        console.error("Ошибка загрузки треков для фитов:", err);
-        select.innerHTML = '<option value="">Ошибка загрузки</option>';
-    }
-}
-
-async function addFeatToTrack() {
-    const select = document.getElementById('feat-track-select');
-    const input = document.getElementById('feat-artist-name');
-    const trackId = select.value;
-    const featName = input.value.trim();
-
-    if (!trackId) return alert('Выберите трек');
-    if (!featName) return alert('Введите имя артиста');
-
-    const track = allTracksForFeats.find(t => t.id === trackId);
-    if (!track) return;
-
-    const currentFeats = track.feat_artists || [];
-    if (currentFeats.includes(featName)) return alert('Этот артист уже есть на треке');
-
-    const newFeats = [...currentFeats, featName];
-
-    const { error } = await window.supabaseClient
-        .from('tracks')
-        .update({ feat_artists: newFeats })
-        .eq('id', trackId);
-
-    if (error) {
-        alert('Ошибка БД: ' + error.message);
-    } else {
-        alert('Фит успешно добавлен!');
-        input.value = '';
-        track.feat_artists = newFeats;
-        
-        // Обновляем текст в выпадающем списке
-        const opt = select.querySelector(`option[value="${trackId}"]`);
-        if (opt) {
-            const artistName = track.releases ? track.releases.artist : '';
-            opt.textContent = `${artistName} — ${track.title} [фиты: ${newFeats.join(', ')}]`;
-        }
-    }
-}
-
-// Вызываем внедрение панели при старте
-document.addEventListener('DOMContentLoaded', () => {
-    setTimeout(injectFeatsPanel, 100); 
-    setTimeout(addTrackField, 100);
-});

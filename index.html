@@ -1071,7 +1071,10 @@
 
     <!-- 1. Локальный Supabase (скачай и положи в js/supabase-bundle.js) -->
     <script src="js/supabase-bundle.js"></script>
-    <script src="js/discord-sdk.js"></script>
+    <script type="module">
+        import { DiscordSDK } from "./js/discord-sdk.js";
+        window.DiscordSDK = DiscordSDK;
+    </script>
 
     <!-- 2. Discord SDK (ESM модуль, безопасно для CSP) -->
     <script type="module">

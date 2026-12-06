@@ -2,7 +2,17 @@
 // js/main.js — точка входа: инициализация, загрузка данных, роутинг
 // ============================================================
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+
+    // ★ ДОБАВЛЕНО: Принудительное обновление сессии при загрузке страницы
+    // Это предотвращает ошибку "JWT expired" при запросах к базе данных
+    if (window.supabaseClient) {
+        try {
+            await window.supabaseClient.auth.refreshSession();
+        } catch (e) {
+            console.warn('Не удалось обновить сессию:', e.message);
+        }
+    }
 
     // 1. Найти все DOM-элементы
     initDom();

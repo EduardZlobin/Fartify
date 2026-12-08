@@ -10,6 +10,11 @@
     <link rel="stylesheet" href="css/reviews.css">
     <link rel="stylesheet" href="css/visualizer.css">
     <link rel="stylesheet" href="css/newyear.css">
+    
+    <!-- ★ ДОБАВЛЕНО: Библиотека для обрезки обложки -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+
     <script>
         (function() {
             // Если мы внутри Discord, НЕ добавляем тег base, иначе сломаются пути
@@ -593,50 +598,77 @@
             </div>
         </div>
 
+        <!-- ★ НОВАЯ МОДАЛКА ЗАГРУЗКИ РЕЛИЗА (В стиле Оникс) -->
         <div id="dashboard-modal" class="modal hidden">
-            <div class="modal-content" style="max-width: 700px;">
-                <span class="close" id="dashboard-close-btn">&times;</span>
-                <h2 style="margin-bottom: 20px; font-weight: 800; font-size: 24px;">Загрузка релиза</h2>
+            <div class="modal-content dash-modal-content">
+                <button class="close" id="dashboard-close-btn">&times;</button>
+                <h2 class="dash-title">Загрузка релиза</h2>
                 
-                <form id="upload-release-form" style="display: flex; flex-direction: column; gap: 15px;">
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                        <div>
-                            <label style="font-size: 12px; color: #888; margin-bottom: 5px; display: block;">Название релиза</label>
+                <form id="upload-release-form" class="dash-form">
+                    <div class="dash-grid">
+                        <div class="dash-group">
+                            <label>Название релиза</label>
                             <input type="text" id="rel-title" required class="dash-input" placeholder="Например: Мой новый альбом">
                         </div>
-                        <div>
-                            <label style="font-size: 12px; color: #888; margin-bottom: 5px; display: block;">Имя артиста</label>
+                        <div class="dash-group">
+                            <label>Имя артиста</label>
                             <input type="text" id="rel-artist" required class="dash-input" placeholder="Ваш псевдоним">
                         </div>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                        <div>
-                            <label style="font-size: 12px; color: #888; margin-bottom: 5px; display: block;">Дата выхода</label>
-                            <input type="date" id="rel-date" required class="dash-input">
+                    <div class="dash-grid">
+                        <div class="dash-group">
+                            <label>Лейбл</label>
+                            <select id="rel-label" class="dash-input">
+                                <option value="">Загрузка лейблов...</option>
+                            </select>
                         </div>
-                        <div>
-                            <label style="font-size: 12px; color: #888; margin-bottom: 5px; display: block;">Лейбл (необязательно)</label>
-                            <input type="text" id="rel-label" class="dash-input" placeholder="Fartify Records">
+                        <div class="dash-group">
+                            <label>Обложка (JPG/PNG)</label>
+                            <!-- Скрытый инпут для выбора файла -->
+                            <input type="file" id="rel-cover" accept="image/*" style="display: none;">
+                            
+                            <!-- Состояние 1: Файл не выбран -->
+                            <div id="cover-upload-area" class="dash-file-wrapper" onclick="document.getElementById('rel-cover').click()">
+                                <div class="dash-file-btn">Выбрать файл</div>
+                                <span id="rel-cover-name">Файл не выбран</span>
+                            </div>
+                            
+                            <!-- Состояние 2: Превью с кнопками -->
+                            <div id="cover-preview-area" style="display: none; align-items: center; gap: 16px; background: #111113; padding: 12px; border-radius: 12px; border: 1px solid #333;">
+                                <img id="cover-preview-img" src="" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #444;">
+                                <div style="display: flex; flex-direction: column; gap: 8px; flex: 1;">
+                                    <button type="button" id="btn-edit-cover" class="dash-file-btn" style="padding: 6px 12px; font-size: 12px; width: 100%; text-align: center;">Редактировать</button>
+                                    <button type="button" id="btn-replace-cover" class="dash-file-btn" style="padding: 6px 12px; font-size: 12px; width: 100%; text-align: center; background: transparent; border: 1px solid #444; color: #ccc;">Заменить</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div>
-                        <label style="font-size: 12px; color: #888; margin-bottom: 5px; display: block;">Обложка (JPG/PNG)</label>
-                        <input type="file" id="rel-cover" accept="image/*" required class="dash-file">
+                    <div class="dash-tracks-section">
+                        <div class="dash-tracks-head">
+                            <h3>Треки</h3>
+                        </div>
+                        <div id="tracks-container" class="dash-tracks-list"></div>
+                        <button type="button" id="add-track-btn" class="dash-add-track-btn">+ Добавить трек</button>
                     </div>
 
-                    <div style="border-top: 1px solid #333; margin: 10px 0;"></div>
-                    <h3 style="font-size: 16px; font-weight: 700;">Треки</h3>
-                    
-                    <div id="tracks-container" style="display: flex; flex-direction: column; gap: 10px;"></div>
-                    
-                    <button type="button" id="add-track-btn" class="share-action-btn" style="align-self: flex-start;">+ Добавить трек</button>
-
-                    <div style="margin-top: 20px;">
-                        <button type="submit" class="share-action-btn primary" style="width: 100%;">Опубликовать релиз</button>
-                    </div>
+                    <button type="submit" class="dash-submit-btn">Опубликовать релиз</button>
                 </form>
+            </div>
+        </div>
+
+        <!-- ★ МОДАЛКА ОБРЕЗКИ ОБЛОЖКИ -->
+        <div id="crop-modal" class="modal hidden">
+            <div class="modal-content crop-modal-content">
+                <h2 class="dash-title">Обрезка обложки</h2>
+                <div class="crop-container">
+                    <img id="crop-image" src="" alt="Crop">
+                </div>
+                <div class="crop-actions">
+                    <button type="button" id="crop-cancel" class="dash-cancel-btn">Отмена</button>
+                    <button type="button" id="crop-save" class="dash-submit-btn" style="margin-top: 0;">Применить</button>
+                </div>
             </div>
         </div>
     </main>

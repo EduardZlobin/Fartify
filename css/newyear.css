@@ -1,22 +1,21 @@
 /* ============================================================
-   NEW YEAR EFFECTS — V4 (Правильное расположение и гирлянда)
+   NEW YEAR EFFECTS — V6 (Идеальное центрирование гирлянды)
    ============================================================ */
 
-/* 1. Создаём контекст для снега, чтобы он был ЗА карточками */
+/* 1. СНЕГ (за карточками, на фоне) */
 #main-content {
     position: relative;
     z-index: 1;
 }
 
-/* 2. СНЕГ (только на фоне, за карточками) */
 #main-content::before {
     content: "";
     position: fixed;
     inset: 0;
-    z-index: -1; /* Прячет снег ЗА карточки, но НАД фоном */
+    z-index: -1; 
     pointer-events: none;
     
-    /* ★ Снежинки стали в 2-3 раза больше по размеру сетки, значит их в 2-3 раза меньше */
+    /* Снежинки */
     background-image: 
         radial-gradient(circle, rgba(255,255,255,0.9) 2px, transparent 3px),
         radial-gradient(circle, rgba(255,255,255,0.6) 1.5px, transparent 2px),
@@ -31,36 +30,44 @@
     to { background-position: 0px 400px, 100px 300px, 50px 500px; }
 }
 
-/* 3. ГИРЛЯНДА ПОД ШАПКОЙ (с ниткой) */
-#main-content::after {
-    content: "🎄      ❄️      🎅      🎁      ⭐";
-    position: fixed;
-    top: 72px; /* Чуть ниже шапки */
-    left: 0;
-    right: 0;
-    z-index: 10; /* Поверх карточек, но под модалками */
-    text-align: center;
-    font-size: 22px;
-    letter-spacing: 15px;
-    pointer-events: none;
-    padding: 12px 0;
+/* 2. ГИРЛЯНДА (Идеально по центру) */
+header::after {
+    content: "🎄    ❄️    🎅    🎁    ⭐";
+    position: absolute;
+    top: 100%;
     
-    /* Рисуем провисающую нитку (парабола через градиент) */
+    /* ★ Секрет идеального центра: сдвигаем на 50% и тянем назад на половину ширины */
+    left: 50%;
+    transform: translateX(-50%);
+    
+    /* ★ Ширина по содержимому, чтобы не растягивалась на весь экран */
+    width: max-content; 
+    z-index: 10;
+    
+    font-size: 18px;
+    letter-spacing: 15px;
+    
+    /* ★ Компенсируем лишний отступ от последней эмодзи */
+    padding-left: 15px; 
+    
+    pointer-events: none;
+    
+    /* Декоративная провисающая нитка */
     background: 
         radial-gradient(ellipse at center top, 
-            transparent 70%, 
-            transparent 71%, 
-            rgba(255, 255, 255, 0.2) 72%, 
-            transparent 73%
+            transparent 60%, 
+            transparent 61%, 
+            rgba(255, 255, 255, 0.2) 62%, 
+            transparent 63%
         );
-    background-size: 100% 20px;
+    background-size: 100% 15px;
     background-repeat: no-repeat;
     background-position: center top;
     
     animation: garlandGlow 3s ease-in-out infinite alternate;
     text-shadow: 
         0 0 10px rgba(255, 255, 255, 0.8),
-        0 0 20px rgba(255, 215, 0, 0.5); /* Золотистое свечение */
+        0 0 20px rgba(255, 215, 0, 0.6);
 }
 
 @keyframes garlandGlow {
@@ -68,10 +75,10 @@
     100% { opacity: 1; filter: drop-shadow(0 0 8px rgba(255,255,255,0.8)); }
 }
 
-/* 4. СНЕЖИНКА У ЗАГОЛОВКОВ СЕКЦИЙ */
+/* 3. СНЕЖИНКА У ЗАГОЛОВКОВ СЕКЦИЙ */
 .section-title::before {
     content: "❄️ ";
-    font-size: 20px;
+    font-size: 18px;
     animation: spinSnow 4s linear infinite;
     display: inline-block;
     margin-right: 8px;
@@ -83,7 +90,7 @@
     100% { transform: rotate(360deg); }
 }
 
-/* 5. РАЗНОЦВЕТНАЯ ПОЛОСКА У ПЛЕЕРА (Новогодняя гирлянда) */
+/* 4. РАЗНОЦВЕТНАЯ ПОЛОСКА У ПЛЕЕРА */
 #player::after {
     content: "";
     position: absolute;
@@ -99,4 +106,14 @@
 @keyframes newYearBar {
     0% { background-position: 0% 0; }
     100% { background-position: 200% 0; }
+}
+
+/* Кнопки превью обложки */
+#btn-edit-cover:hover {
+    background: #333 !important;
+}
+#btn-replace-cover:hover {
+    background: #222 !important;
+    border-color: #666 !important;
+    color: #fff !important;
 }

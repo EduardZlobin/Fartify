@@ -9,9 +9,20 @@
     <link rel="stylesheet" href="css/sidebar.css">
     <link rel="stylesheet" href="css/reviews.css">
     <link rel="stylesheet" href="css/visualizer.css">
-    <!-- Динамический base -->
+    <link rel="stylesheet" href="css/newyear.css">
+    
+    <!-- ★ ДОБАВЛЕНО: Библиотека для обрезки обложки -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+
     <script>
         (function() {
+            // Если мы внутри Discord, НЕ добавляем тег base, иначе сломаются пути
+            if (window.location.search.includes('frame_id') || (window.ancestorOrigins && window.ancestorOrigins[0]?.includes('discordsays.com'))) {
+                console.log("🎮 Запуск в Discord: тег base отключен.");
+                return;
+            }
+            
             var path = window.location.pathname;
             var base = '/';
             if (path.indexOf('/Fartify/') === 0) {
@@ -22,24 +33,21 @@
             document.head.appendChild(baseTag);
         })();
     </script>
-    <!-- Восстановление URL из ?path= -->
     <script>
         (function() {
             var params = new URLSearchParams(window.location.search);
             var path = params.get('path');
             if (path) {
-                var base = document.querySelector('base').href.replace(/\/$/, '');
+                var base = document.querySelector('base')?.href.replace(/\/$/, '') || '';
                 window.history.replaceState({}, '', base + '/' + path.replace(/^\//, ''));
             }
         })();
     </script>
 </head>
 <body>
-    <!-- Фоновые слои -->
     <div id="bg-layer1" class="bg-layer"></div>
     <div id="bg-layer2" class="bg-layer"></div>
 
-    <!-- Левая панель навигации -->
     <aside id="app-sidebar" class="app-sidebar" aria-label="Основная навигация">
         <div class="app-sidebar-brand">
             <span class="app-sidebar-brand-mark">
@@ -55,26 +63,6 @@
                 </svg>
                 <span class="app-sidebar-link-text">Слушать</span>
             </a>
-
-            <!-- Скрыто по просьбе (Рецензии) -->
-            <!--
-            <a href="/reviews" class="app-sidebar-link" data-nav="reviews" title="Рецензии">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2.5 15 9l7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>
-                </svg>
-                <span class="app-sidebar-link-text">Рецензии</span>
-            </a>
-            -->
-
-            <!-- Скрыто по просьбе (Тир-листы) -->
-            <!--
-            <a href="/tierlists" class="app-sidebar-link" data-nav="tierlists" title="Тир Листы">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
-                </svg>
-                <span class="app-sidebar-link-text">Тир Листы</span>
-            </a>
-            -->
 
             <a href="/guess" class="app-sidebar-link" data-nav="guess" title="Угадайка">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -111,24 +99,20 @@
             <div id="search-results" class="search-results hidden"></div>
         </div>
 
-        <!-- Контейнер для профиля / кнопки входа -->
         <div id="auth-container" class="auth-container"></div>
     </header>
 
     <main>
         <div id="main-content">
 
-            <!-- Split-hero: свежий релиз + боковые блоки -->
             <section class="hero-split">
-                <!-- Левая колонка: свежий релиз с треклистом -->
                 <div id="hero-new-release" class="hero-new-release"></div>
 
-                <!-- Правая колонка: стек блоков -->
                 <aside class="hero-aside">
                     <div id="artist-of-year" class="hero-aside-card hero-artist-of-month"></div>
 
                     <div id="recommendation-banner" class="hero-aside-card hero-recommend">
-                        <img src="photo/banner.png" alt="" class="hero-recommend-bg" onerror="this.style.display='none'">
+                        <img src="photo/banner.png" alt="" class="hero-recommend-bg">
                         <button id="recommend-play-btn" class="hero-recommend-play" title="Играть">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
                                 <polygon points="6,3 20,12 6,21"/>
@@ -141,7 +125,7 @@
                     </div>
 
                     <a href="/chart" class="hero-aside-card hero-chart" id="hero-chart">
-                        <img src="photo/chart.png" alt="" class="hero-chart-bg" onerror="this.style.display='none'">
+                        <img src="photo/chart.png" alt="" class="hero-chart-bg">
                         <div class="hero-chart-body">
                             <div class="hero-chart-label">Чарт</div>
                             <div class="hero-chart-title">Fartify топ-50</div>
@@ -151,25 +135,21 @@
                 </aside>
             </section>
 
-            <!-- Недавно прослушано -->
             <section id="recent-section" class="section scrollable-section" style="display: none;">
                 <h2 class="section-title">Недавно прослушано</h2>
                 <div id="recent-grid" class="albums-grid horizontal-grid"></div>
             </section>
 
-            <!-- Исполнители -->
             <section id="artists-section" class="section scrollable-section">
                 <h2 class="section-title">Исполнители</h2>
                 <div id="artists-grid" class="artists-grid horizontal-grid"></div>
             </section>
 
-            <!-- Плейлисты -->
             <section id="playlists-section" class="section scrollable-section">
                 <h2 class="section-title">Плейлисты</h2>
                 <div id="playlists-grid" class="playlists-grid horizontal-grid"></div>
             </section>
 
-            <!-- Для вас -->
             <section id="for-you-section" class="section">
                 <h2 class="section-title for-you-title">
                     <span class="for-you-title-text">Для вас</span>
@@ -282,7 +262,6 @@
                 <div id="albums-grid" class="albums-grid"></div>
             </section>
 
-            <!-- Спонсоры -->
             <section id="sponsors-strip" class="sponsors-strip" aria-label="Спонсоры и партнёры">
                 <div class="sponsors-title" id="sponsors-title">Наши партнёры</div>
                 <div class="sponsors-marquee">
@@ -290,9 +269,8 @@
                 </div>
             </section>
 
-        </div><!-- /#main-content -->
+        </div>
 
-        <!-- Страница рецензий -->
         <div id="reviews-page" class="reviews-page hidden">
             <header class="reviews-header">
                 <div class="reviews-header-top">
@@ -310,7 +288,6 @@
             <div id="reviews-empty" class="reviews-empty hidden">Ничего не найдено</div>
         </div>
 
-        <!-- Страница исполнителя -->
         <div id="artist-page" class="artist-page hidden">
             <button id="back-btn" class="back-btn">← На главную</button>
             <div class="artist-header">
@@ -391,7 +368,6 @@
             <div class="artist-page-bottom-spacer"></div>
         </div>
 
-                <!-- Страница Угадайка -->
         <div id="guess-page" class="guess-page hidden">
             <header class="guess-header">
                 <div class="guess-title">УГАДАЙКА</div>
@@ -404,7 +380,6 @@
             </header>
 
             <div class="guess-main">
-                <!-- Блок с обложкой и названием (скрыт до ответа) -->
                 <div class="guess-track-info" id="guess-track-info">
                     <div class="guess-cover" id="guess-cover"></div>
                     <div class="guess-text-info hidden" id="guess-text-info">
@@ -413,7 +388,6 @@
                     </div>
                 </div>
 
-                <!-- Сегментированный прогресс-бар -->
                 <div class="guess-progress-wrapper">
                     <div class="guess-progress-container">
                         <div class="guess-segment"><span>1с</span></div>
@@ -437,13 +411,11 @@
                     </button>
                 </div>
 
-                <!-- Поле ввода с автодополнением -->
                 <div class="guess-input-container">
                     <div class="guess-input-wrapper">
                         <input type="text" id="guess-input" class="guess-input" placeholder="Начните вводить название трека..." autocomplete="off">
                         <button id="guess-clear-btn" class="guess-clear-btn hidden">×</button>
                     </div>
-                    <!-- Выпадающий список -->
                     <div id="guess-autocomplete" class="guess-autocomplete hidden"></div>
                 </div>
                 
@@ -453,7 +425,6 @@
                 
                 <div id="guess-result-msg" class="guess-result-msg hidden"></div>
                 
-                <!-- Экран окончания игры -->
                 <div id="guess-end-screen" class="guess-end-screen hidden">
                     <h2>Игра окончена!</h2>
                     <p>Ваш результат: <strong id="guess-final-score">0</strong> очков</p>
@@ -469,7 +440,6 @@
             </div>
         </div>
 
-        <!-- Плеер -->
         <div id="player" class="player">
             <div class="player-left">
                 <img id="player-cover" src="" alt="Обложка" class="player-cover-img">
@@ -580,7 +550,6 @@
             <audio id="audio"></audio>
         </div>
 
-        <!-- Эквалайзер -->
         <div id="equalizer-panel" class="equalizer-panel hidden" role="dialog" aria-label="Эквалайзер" aria-hidden="true">
             <div class="eq-header">
                 <div class="eq-title">
@@ -629,71 +598,91 @@
             </div>
         </div>
 
-        <!-- Модалка личного кабинета артиста -->
+        <!-- ★ НОВАЯ МОДАЛКА ЗАГРУЗКИ РЕЛИЗА (В стиле Оникс) -->
         <div id="dashboard-modal" class="modal hidden">
-            <div class="modal-content" style="max-width: 700px;">
-                <span class="close" onclick="document.getElementById('dashboard-modal').classList.add('hidden')">&times;</span>
-                <h2 style="margin-bottom: 20px; font-weight: 800; font-size: 24px;">Загрузка релиза</h2>
+            <div class="modal-content dash-modal-content">
+                <button class="close" id="dashboard-close-btn">&times;</button>
+                <h2 class="dash-title">Загрузка релиза</h2>
                 
-                <form id="upload-release-form" style="display: flex; flex-direction: column; gap: 15px;">
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                        <div>
-                            <label style="font-size: 12px; color: #888; margin-bottom: 5px; display: block;">Название релиза</label>
+                <form id="upload-release-form" class="dash-form">
+                    <div class="dash-grid">
+                        <div class="dash-group">
+                            <label>Название релиза</label>
                             <input type="text" id="rel-title" required class="dash-input" placeholder="Например: Мой новый альбом">
                         </div>
-                        <div>
-                            <label style="font-size: 12px; color: #888; margin-bottom: 5px; display: block;">Имя артиста</label>
+                        <div class="dash-group">
+                            <label>Имя артиста</label>
                             <input type="text" id="rel-artist" required class="dash-input" placeholder="Ваш псевдоним">
                         </div>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                        <div>
-                            <label style="font-size: 12px; color: #888; margin-bottom: 5px; display: block;">Дата выхода</label>
-                            <input type="date" id="rel-date" required class="dash-input">
+                    <div class="dash-grid">
+                        <div class="dash-group">
+                            <label>Лейбл</label>
+                            <select id="rel-label" class="dash-input">
+                                <option value="">Загрузка лейблов...</option>
+                            </select>
                         </div>
-                        <div>
-                            <label style="font-size: 12px; color: #888; margin-bottom: 5px; display: block;">Лейбл (необязательно)</label>
-                            <input type="text" id="rel-label" class="dash-input" placeholder="Fartify Records">
+                        <div class="dash-group">
+                            <label>Обложка (JPG/PNG)</label>
+                            <!-- Скрытый инпут для выбора файла -->
+                            <input type="file" id="rel-cover" accept="image/*" style="display: none;">
+                            
+                            <!-- Состояние 1: Файл не выбран -->
+                            <div id="cover-upload-area" class="dash-file-wrapper" onclick="document.getElementById('rel-cover').click()">
+                                <div class="dash-file-btn">Выбрать файл</div>
+                                <span id="rel-cover-name">Файл не выбран</span>
+                            </div>
+                            
+                            <!-- Состояние 2: Превью с кнопками -->
+                            <div id="cover-preview-area" style="display: none; align-items: center; gap: 16px; background: #111113; padding: 12px; border-radius: 12px; border: 1px solid #333;">
+                                <img id="cover-preview-img" src="" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #444;">
+                                <div style="display: flex; flex-direction: column; gap: 8px; flex: 1;">
+                                    <button type="button" id="btn-edit-cover" class="dash-file-btn" style="padding: 6px 12px; font-size: 12px; width: 100%; text-align: center;">Редактировать</button>
+                                    <button type="button" id="btn-replace-cover" class="dash-file-btn" style="padding: 6px 12px; font-size: 12px; width: 100%; text-align: center; background: transparent; border: 1px solid #444; color: #ccc;">Заменить</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div>
-                        <label style="font-size: 12px; color: #888; margin-bottom: 5px; display: block;">Обложка (JPG/PNG)</label>
-                        <input type="file" id="rel-cover" accept="image/*" required class="dash-file">
+                    <div class="dash-tracks-section">
+                        <div class="dash-tracks-head">
+                            <h3>Треки</h3>
+                        </div>
+                        <div id="tracks-container" class="dash-tracks-list"></div>
+                        <button type="button" id="add-track-btn" class="dash-add-track-btn">+ Добавить трек</button>
                     </div>
 
-                    <div style="border-top: 1px solid #333; margin: 10px 0;"></div>
-                    <h3 style="font-size: 16px; font-weight: 700;">Треки</h3>
-                    
-                    <div id="tracks-container" style="display: flex; flex-direction: column; gap: 10px;">
-                        <!-- Сюда будут добавляться поля для треков -->
-                    </div>
-                    
-                    <button type="button" id="add-track-btn" class="share-action-btn" style="align-self: flex-start;">+ Добавить трек</button>
-
-                    <div style="margin-top: 20px;">
-                        <button type="submit" class="share-action-btn primary" style="width: 100%;">Опубликовать релиз</button>
-                    </div>
+                    <button type="submit" class="dash-submit-btn">Опубликовать релиз</button>
                 </form>
+            </div>
+        </div>
+
+        <!-- ★ МОДАЛКА ОБРЕЗКИ ОБЛОЖКИ -->
+        <div id="crop-modal" class="modal hidden">
+            <div class="modal-content crop-modal-content">
+                <h2 class="dash-title">Обрезка обложки</h2>
+                <div class="crop-container">
+                    <img id="crop-image" src="" alt="Crop">
+                </div>
+                <div class="crop-actions">
+                    <button type="button" id="crop-cancel" class="dash-cancel-btn">Отмена</button>
+                    <button type="button" id="crop-save" class="dash-submit-btn" style="margin-top: 0;">Применить</button>
+                </div>
             </div>
         </div>
     </main>
 
-    <!-- Панель «Сейчас играет» -->
     <div id="lyrics-panel" class="lyrics-panel">
         <div id="lyrics-resizer" class="lyrics-resizer"></div>
         <button id="lyrics-close-btn" class="lyrics-close-btn">&times;</button>
         <div class="lyrics-background"></div>
         <div class="lyrics-content">
 
-            <!-- Контекст -->
             <div id="lyrics-context" class="lyrics-context">Сейчас играет</div>
 
-            <!-- Обложка -->
             <img id="lyrics-cover" src="" alt="Обложка" class="lyrics-cover">
 
-            <!-- Название, исполнитель и действия -->
             <div class="lyrics-now-row">
                 <div class="lyrics-now-text">
                     <div id="lyrics-now-title" class="lyrics-now-title">Название трека</div>
@@ -717,7 +706,6 @@
                 </div>
             </div>
 
-            <!-- Блок текста (превью) -->
             <div class="lyrics-text-section">
                 <div class="lyrics-section-head">
                     <div class="lyrics-section-title">Текст</div>
@@ -728,18 +716,16 @@
                 </div>
             </div>
 
-            <!-- Блок «О релизе» -->
             <div id="release-info-block" class="release-info-block hidden">
                 <div class="release-info-head">
                     <span class="release-info-title">О релизе</span>
                 </div>
                 <div class="release-info-body">
-                    <img id="release-info-image" class="release-info-image" src="" alt="" onerror="this.style.display='none'">
+                    <img id="release-info-image" class="release-info-image" src="" alt="">
                     <div id="release-info-text" class="release-info-text"></div>
                 </div>
             </div>
 
-            <!-- Очередь -->
             <div class="queue-section">
                 <div class="queue-header">
                     <span class="queue-section-title">Далее в очереди</span>
@@ -749,7 +735,6 @@
                 <div id="queue-full" class="queue-full hidden"></div>
             </div>
 
-            <!-- Оверлей полного текста -->
             <div id="lyrics-full-overlay" class="lyrics-full-overlay hidden">
                 <div id="lyrics-full-bg" class="lyrics-full-bg"></div>
                 <button id="lyrics-full-close" class="lyrics-full-close" type="button">
@@ -759,15 +744,12 @@
                     </svg>
                     Свернуть
                 </button>
-                <div id="lyrics-full-content" class="lyrics-full-content" data-lyrics-scroll>
-                    <!-- #lyrics-text будет перемещён сюда в JS -->
-                </div>
+                <div id="lyrics-full-content" class="lyrics-full-content" data-lyrics-scroll></div>
             </div>
 
         </div>
     </div>
 
-    <!-- Модальное окно альбома -->
     <div id="album-modal" class="modal hidden">
         <div class="modal-content">
             <span class="close">&times;</span>
@@ -820,7 +802,6 @@
         </div>
     </div>
 
-    <!-- Модальное окно плейлиста -->
     <div id="playlist-modal" class="modal hidden">
         <div class="modal-content playlist-modal-content">
             <span class="close">&times;</span>
@@ -852,7 +833,6 @@
         </div>
     </div>
 
-    <!-- Модальное окно для большой обложки -->
     <div id="image-modal" class="modal hidden">
         <div class="image-modal-content">
             <span class="close">&times;</span>
@@ -860,7 +840,6 @@
         </div>
     </div>
 
-    <!-- Контекстное меню для треков -->
     <div id="context-menu" class="context-menu hidden" role="menu">
         <button type="button" class="context-menu-item" data-action="share">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -895,7 +874,6 @@
         </button>
     </div>
 
-    <!-- Модалка генерации карточки -->
     <div id="share-modal" class="modal hidden">
         <div class="modal-content share-modal-content">
             <span class="close" id="share-modal-close">&times;</span>
@@ -949,7 +927,6 @@
         </div>
     </div>
 
-    <!-- Отдельный экран, который открывается при переходе по ссылке -->
     <div id="share-view" class="share-view hidden">
         <div class="share-view-bg"></div>
         <div class="share-view-grid"></div>
@@ -971,11 +948,8 @@
         </div>
     </div>
 
-    <!-- FULLSCREEN AUDIO VISUALIZER -->
     <div id="audio-visualizer" class="audio-visualizer" aria-hidden="true">
-
         <canvas id="visualizer-canvas" class="visualizer-canvas"></canvas>
-
         <div class="visualizer-vignette"></div>
         <div class="visualizer-ambient"></div>
 
@@ -1079,10 +1053,8 @@
                 <span>закрыть</span>
             </div>
         </div>
-
     </div>
 
-    <!-- SVG-фильтр для жидкого эффекта фона текста -->
     <svg style="position: absolute; width: 0; height: 0;">
         <filter id="liquidFilter" x="-50%" y="-50%" width="9900%" height="9900%">
             <feTurbulence id="turbulence" type="fractalNoise" baseFrequency="0.003 0.005" numOctaves="3" result="noise">
@@ -1094,21 +1066,57 @@
         </filter>
     </svg>
 
+    <nav class="mobile-bottom-nav" id="mobile-nav">
+        <button class="mobile-nav-btn active" id="mobile-nav-home" data-target="home">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+            </svg>
+            <span>Слушать</span>
+        </button>
+        
+        <button class="mobile-nav-btn" id="mobile-nav-search">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <span>Поиск</span>
+        </button>
+
+        <button class="mobile-nav-btn" id="mobile-nav-guess" data-target="guess">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span>Угадайка</span>
+        </button>
+
+        <button class="mobile-nav-btn" id="mobile-nav-profile">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span>Профиль</span>
+        </button>
+    </nav>
+
     <!-- ========================================== -->
     <!-- ПОДКЛЮЧЕНИЕ СКРИПТОВ                       -->
     <!-- ========================================== -->
+
+    <!-- 1. Локальный Supabase -->
+    <script src="js/supabase-bundle.js"></script>
     
-    <!-- 1. Supabase CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- 2. Discord SDK (ТОЛЬКО ЛОКАЛЬНЫЙ, чтобы не было ошибки CSP) -->
+    <script type="module">
+        import { DiscordSDK } from "./js/discord-sdk.js";
+        window.DiscordSDK = DiscordSDK;
+    </script>
 
-    <!-- 2. Наш клиент Supabase (инициализация) -->
+    <!-- 3. Твои скрипты -->
     <script src="js/supabase.js"></script>
-
-    <!-- 3. Базовые модули -->
     <script src="js/state.js"></script>
     <script src="js/utils.js"></script>
     <script src="js/router.js"></script>
     <script src="js/queue.js"></script>
+    <script src="js/plays.js"></script>
+    <script src="js/discord.js"></script>
     <script src="js/player.js"></script>
     <script src="js/lyrics.js"></script>
     <script src="js/search.js"></script>
@@ -1125,12 +1133,9 @@
     <script src="js/equalizer.js"></script>
     <script src="js/visualizer.js"></script>
     <script src="js/guess.js"></script>
-    
-    <!-- 4. Модули авторизации и кабинета -->
     <script src="js/auth.js"></script>
     <script src="js/dashboard.js"></script>
-
-    <!-- 5. Точка входа (должна быть последней) -->
+    <script src="js/admin-feats.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

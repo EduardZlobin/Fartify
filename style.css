@@ -14223,3 +14223,307 @@ header {
     color: rgba(255, 255, 255, 0.2);
     letter-spacing: 0.5px;
 }
+
+/* ============================================================
+   DASHBOARD MODAL — ONYX STYLE
+   ============================================================ */
+
+.dash-modal-content {
+    background: #040405 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 24px !important;
+    padding: 32px 40px !important;
+    max-width: 800px !important;
+    width: 95vw !important;
+}
+
+.dash-title {
+    font-size: 26px;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 24px;
+    letter-spacing: -0.5px;
+}
+
+.dash-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.dash-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.dash-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dash-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #888;
+    letter-spacing: 0.5px;
+}
+
+.dash-input {
+    background: #111113;
+    border: 1px solid #222;
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.dash-input:focus {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+}
+
+/* Кастомный инпут файла */
+.dash-file-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #111113;
+    border: 1px dashed #333;
+    border-radius: 12px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.dash-file-wrapper:hover {
+    border-color: #8b5cf6;
+}
+
+.dash-file-wrapper input[type="file"] {
+    display: none;
+}
+
+.dash-file-btn {
+    background: #222;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.dash-file-wrapper:hover .dash-file-btn {
+    background: #333;
+}
+
+#rel-cover-name {
+    font-size: 12px;
+    color: #666;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Секция треков */
+.dash-tracks-section {
+    border-top: 1px solid #222;
+    padding-top: 20px;
+    margin-top: 10px;
+}
+
+.dash-tracks-head h3 {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 16px;
+}
+
+.dash-tracks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.dash-add-track-btn {
+    background: transparent;
+    border: 1px solid #333;
+    color: #ccc;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+    align-self: flex-start;
+}
+
+.dash-add-track-btn:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    border-color: #555;
+}
+
+.dash-submit-btn {
+    background: #fff;
+    color: #000;
+    border: none;
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 10px;
+}
+
+.dash-submit-btn:hover {
+    background: #e0e0e0;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255, 255, 255, 0.15);
+}
+
+/* Модалка кроппера */
+.crop-modal-content {
+    background: #040405 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 24px !important;
+    padding: 24px !important;
+    max-width: 600px !important;
+}
+
+.crop-container {
+    width: 100%;
+    height: 400px;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.crop-container img {
+    display: block;
+    max-width: 100%;
+}
+
+.crop-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.dash-cancel-btn {
+    background: transparent;
+    border: 1px solid #333;
+    color: #888;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.dash-cancel-btn:hover {
+    color: #fff;
+    border-color: #fff;
+}
+
+/* Мобильная адаптация */
+@media (max-width: 600px) {
+    .dash-grid {
+        grid-template-columns: 1fr;
+    }
+    .dash-modal-content {
+        padding: 24px 20px !important;
+    }
+}
+
+/* Стили для строк с треками */
+.track-upload-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.02);
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.track-upload-row .dash-input {
+    flex: 1;
+}
+
+/* Красивая кнопка файла для трека */
+.track-audio-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #111113;
+    border: 1px dashed #333;
+    border-radius: 12px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: 0.3s;
+    overflow: hidden;
+}
+
+.track-audio-wrap:hover {
+    border-color: #8b5cf6;
+}
+
+.track-audio-wrap input[type="file"] {
+    display: none;
+}
+
+.track-audio-name {
+    font-size: 12px;
+    color: #666;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Кнопка удаления трека */
+.remove-track-btn {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #ef4444;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.remove-track-btn:hover {
+    background: #ef4444;
+    color: #fff;
+}
+
+.remove-track-btn.hidden {
+    display: none !important;
+}
+
+/* Счётчик треков (1, 2, 3...) */
+.track-counter {
+    font-size: 16px;
+    font-weight: 800;
+    color: #a78bfa; /* Фиолетовый акцент */
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+    font-family: monospace; /* Чтобы цифры ровно стояли */
+}

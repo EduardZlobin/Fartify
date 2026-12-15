@@ -14826,3 +14826,75 @@ header {
         height: 36px;
     }
 }
+
+/* ============================================================
+   Dashboard — Play-кнопка у трека + Архив-кнопка
+   ============================================================ */
+
+.track-play-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(139, 92, 246, 0.15);
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    color: #a78bfa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+
+.track-play-btn:hover {
+    background: #8b5cf6;
+    color: #fff;
+    box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+}
+
+.track-play-btn.is-playing {
+    background: #ec4899;
+    border-color: #ec4899;
+    color: #fff;
+    box-shadow: 0 0 15px rgba(236, 72, 153, 0.5);
+}
+
+/* Архив-кнопка */
+#dash-archive-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #aaa;
+    padding: 16px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+#dash-archive-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+.dash-footer-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.dash-footer-actions .dash-submit-btn {
+    flex: 1;
+    margin-top: 0;
+}
+
+.dash-footer-actions #dash-archive-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    margin-top: 0;
+}

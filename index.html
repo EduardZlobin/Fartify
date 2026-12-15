@@ -10,24 +10,20 @@
     <link rel="stylesheet" href="css/reviews.css">
     <link rel="stylesheet" href="css/visualizer.css">
     <link rel="stylesheet" href="css/newyear.css">
-    
-    <!-- ★ ДОБАВЛЕНО: Библиотека для обрезки обложки -->
+    <link rel="stylesheet" href="css/profile.css">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
 
     <script>
         (function() {
-            // Если мы внутри Discord, НЕ добавляем тег base, иначе сломаются пути
             if (window.location.search.includes('frame_id') || (window.ancestorOrigins && window.ancestorOrigins[0]?.includes('discordsays.com'))) {
                 console.log("🎮 Запуск в Discord: тег base отключен.");
                 return;
             }
-            
             var path = window.location.pathname;
             var base = '/';
-            if (path.indexOf('/Fartify/') === 0) {
-                base = '/Fartify/';
-            }
+            if (path.indexOf('/Fartify/') === 0) base = '/Fartify/';
             var baseTag = document.createElement('base');
             baseTag.href = base;
             document.head.appendChild(baseTag);
@@ -167,94 +163,66 @@
                             <button type="button" class="for-you-sort-option is-active" data-value="random" role="option">
                                 <span class="for-you-sort-icon">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="16 3 21 3 21 8"/>
-                                        <line x1="4" y1="20" x2="21" y2="3"/>
-                                        <polyline points="21 16 21 21 16 21"/>
-                                        <line x1="15" y1="15" x2="21" y2="21"/>
-                                        <line x1="4" y1="4" x2="9" y2="9"/>
+                                        <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>
                                     </svg>
                                 </span>
                                 <span class="for-you-sort-option-text">
                                     <span class="for-you-sort-option-title">Случайно</span>
                                     <span class="for-you-sort-option-desc">Перемешать релизы каждый раз</span>
                                 </span>
-                                <svg class="for-you-sort-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"/>
-                                </svg>
+                                <svg class="for-you-sort-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                             </button>
 
                             <button type="button" class="for-you-sort-option" data-value="alpha" role="option">
                                 <span class="for-you-sort-icon">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M4 19 9 5l5 14"/>
-                                        <line x1="5.5" y1="15" x2="12.5" y2="15"/>
-                                        <line x1="17" y1="7" x2="17" y2="19"/>
-                                        <line x1="14" y1="7" x2="20" y2="7"/>
+                                        <path d="M4 19 9 5l5 14"/><line x1="5.5" y1="15" x2="12.5" y2="15"/><line x1="17" y1="7" x2="17" y2="19"/><line x1="14" y1="7" x2="20" y2="7"/>
                                     </svg>
                                 </span>
                                 <span class="for-you-sort-option-text">
                                     <span class="for-you-sort-option-title">По алфавиту</span>
                                     <span class="for-you-sort-option-desc">От «А» до «Я»</span>
                                 </span>
-                                <svg class="for-you-sort-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"/>
-                                </svg>
+                                <svg class="for-you-sort-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                             </button>
 
                             <button type="button" class="for-you-sort-option" data-value="newest" role="option">
                                 <span class="for-you-sort-icon">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M21 15V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9"/>
-                                        <polyline points="3 9 8 4 13 9"/>
-                                        <line x1="8" y1="4" x2="8" y2="12"/>
-                                        <polyline points="11 15 16 10 21 15"/>
-                                        <line x1="16" y1="10" x2="16" y2="18"/>
+                                        <path d="M21 15V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9"/><polyline points="3 9 8 4 13 9"/><line x1="8" y1="4" x2="8" y2="12"/><polyline points="11 15 16 10 21 15"/><line x1="16" y1="10" x2="16" y2="18"/>
                                     </svg>
                                 </span>
                                 <span class="for-you-sort-option-text">
                                     <span class="for-you-sort-option-title">Сначала новое</span>
                                     <span class="for-you-sort-option-desc">Свежие релизы сверху</span>
                                 </span>
-                                <svg class="for-you-sort-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"/>
-                                </svg>
+                                <svg class="for-you-sort-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                             </button>
 
                             <button type="button" class="for-you-sort-option" data-value="oldest" role="option">
                                 <span class="for-you-sort-icon">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M21 15V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9"/>
-                                        <polyline points="3 15 8 20 13 15"/>
-                                        <line x1="8" y1="20" x2="8" y2="12"/>
-                                        <polyline points="11 9 16 14 21 9"/>
-                                        <line x1="16" y1="14" x2="16" y2="6"/>
+                                        <path d="M21 15V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9"/><polyline points="3 15 8 20 13 15"/><line x1="8" y1="20" x2="8" y2="12"/><polyline points="11 9 16 14 21 9"/><line x1="16" y1="14" x2="16" y2="6"/>
                                     </svg>
                                 </span>
                                 <span class="for-you-sort-option-text">
                                     <span class="for-you-sort-option-title">Сначала старое</span>
                                     <span class="for-you-sort-option-desc">Ранние релизы вперёд</span>
                                 </span>
-                                <svg class="for-you-sort-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"/>
-                                </svg>
+                                <svg class="for-you-sort-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                             </button>
 
                             <button type="button" class="for-you-sort-option" data-value="popular" role="option">
                                 <span class="for-you-sort-icon">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <line x1="4" y1="20" x2="4" y2="12"/>
-                                        <line x1="10" y1="20" x2="10" y2="6"/>
-                                        <line x1="16" y1="20" x2="16" y2="14"/>
-                                        <line x1="22" y1="20" x2="22" y2="9"/>
+                                        <line x1="4" y1="20" x2="4" y2="12"/><line x1="10" y1="20" x2="10" y2="6"/><line x1="16" y1="20" x2="16" y2="14"/><line x1="22" y1="20" x2="22" y2="9"/>
                                     </svg>
                                 </span>
                                 <span class="for-you-sort-option-text">
                                     <span class="for-you-sort-option-title">Сначала популярные</span>
                                     <span class="for-you-sort-option-desc">Больше прослушиваний — выше</span>
                                 </span>
-                                <svg class="for-you-sort-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"/>
-                                </svg>
+                                <svg class="for-you-sort-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                             </button>
                         </div>
                     </div>
@@ -277,13 +245,11 @@
                     <h1 class="reviews-title">Рецензии</h1>
                     <div class="reviews-stats" id="reviews-stats"></div>
                 </div>
-
                 <div class="reviews-tabs" role="tablist">
                     <button class="reviews-tab is-active" data-tab="albums" role="tab">Альбомы</button>
                     <button class="reviews-tab" data-tab="tracks" role="tab">Треки</button>
                 </div>
             </header>
-
             <div id="reviews-grid" class="reviews-grid"></div>
             <div id="reviews-empty" class="reviews-empty hidden">Ничего не найдено</div>
         </div>
@@ -311,11 +277,7 @@
                     <div class="popular-tracks-inner">
                         <h3>Популярные треки</h3>
                         <div class="tracks-header">
-                            <span>#</span>
-                            <span></span>
-                            <span>Название</span>
-                            <span>Прослушивания</span>
-                            <span>Длительность</span>
+                            <span>#</span><span></span><span>Название</span><span>Прослушивания</span><span>Длительность</span>
                         </div>
                         <ul id="popular-tracks-list" class="tracks-list"></ul>
                         <div class="popular-tracks-actions">
@@ -326,7 +288,6 @@
 
                 <div class="top-track-card-section" id="top-track-card-section" style="display:none;">
                     <h3 class="top-track-card-title">Самый популярный трек</h3>
-
                     <div class="top-track-card-wrap">
                         <div class="top-track-card-loader" id="top-track-card-loader">
                             <div class="top-track-card-spinner"></div>
@@ -334,21 +295,14 @@
                         </div>
                         <img id="top-track-card-img" class="top-track-card-img" alt="" loading="lazy">
                     </div>
-
                     <div class="top-track-card-actions">
                         <button id="top-track-play-btn" class="top-track-play-btn" type="button" title="Слушать" data-file="">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                                <polygon points="5,3 21,12 5,21"/>
-                            </svg>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 21,12 5,21"/></svg>
                         </button>
-
                         <button id="top-track-share-btn" class="top-track-share-btn" type="button" title="Поделиться">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="18" cy="5" r="3"/>
-                                <circle cx="6" cy="12" r="3"/>
-                                <circle cx="18" cy="19" r="3"/>
-                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
-                                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
                             </svg>
                         </button>
                     </div>
@@ -368,17 +322,17 @@
             <div class="artist-page-bottom-spacer"></div>
         </div>
 
+        <!-- ★ Страница личного кабинета -->
+        <div id="profile-page" class="profile-page hidden"></div>
+
         <div id="guess-page" class="guess-page hidden">
             <header class="guess-header">
                 <div class="guess-title">УГАДАЙКА</div>
                 <div class="guess-stats">
-                    <div class="guess-score-box">
-                        <span id="guess-score">0</span> очков
-                    </div>
+                    <div class="guess-score-box"><span id="guess-score">0</span> очков</div>
                     <div class="guess-round" id="guess-round">Раунд 1 / 10</div>
                 </div>
             </header>
-
             <div class="guess-main">
                 <div class="guess-track-info" id="guess-track-info">
                     <div class="guess-cover" id="guess-cover"></div>
@@ -387,7 +341,6 @@
                         <div class="guess-track-artist" id="guess-track-artist">Исполнитель</div>
                     </div>
                 </div>
-
                 <div class="guess-progress-wrapper">
                     <div class="guess-progress-container">
                         <div class="guess-segment"><span>1с</span></div>
@@ -398,19 +351,12 @@
                         <div class="guess-progress-fill" id="guess-progress-fill"></div>
                     </div>
                 </div>
-                
-                <div class="guess-time-display">
-                    <span id="guess-current-time">0:00</span> / <span id="guess-total-time">0:01</span>
-                </div>
-
+                <div class="guess-time-display"><span id="guess-current-time">0:00</span> / <span id="guess-total-time">0:01</span></div>
                 <div class="guess-controls">
                     <button id="guess-play-btn" class="guess-play-btn" title="Слушать отрывок">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
-                            <polygon points="5,3 21,12 5,21"/>
-                        </svg>
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 21,12 5,21"/></svg>
                     </button>
                 </div>
-
                 <div class="guess-input-container">
                     <div class="guess-input-wrapper">
                         <input type="text" id="guess-input" class="guess-input" placeholder="Начните вводить название трека..." autocomplete="off">
@@ -418,23 +364,16 @@
                     </div>
                     <div id="guess-autocomplete" class="guess-autocomplete hidden"></div>
                 </div>
-                
-                <div class="guess-skip-row">
-                    <button id="guess-skip-btn" class="guess-skip-btn">Пропустить трек</button>
-                </div>
-                
+                <div class="guess-skip-row"><button id="guess-skip-btn" class="guess-skip-btn">Пропустить трек</button></div>
                 <div id="guess-result-msg" class="guess-result-msg hidden"></div>
-                
                 <div id="guess-end-screen" class="guess-end-screen hidden">
                     <h2>Игра окончена!</h2>
                     <p>Ваш результат: <strong id="guess-final-score">0</strong> очков</p>
                     <p>Лучший результат за месяц: <strong id="guess-best-score">0</strong></p>
-                    
                     <div class="guess-results-list-wrapper">
                         <h3>Детали раундов:</h3>
                         <ul id="guess-results-list" class="guess-results-list"></ul>
                     </div>
-
                     <button id="guess-restart-btn" class="guess-submit-btn" style="margin-top: 20px;">Играть снова</button>
                 </div>
             </div>
@@ -458,9 +397,7 @@
                 <div class="player-controls">
                     <button id="shuffle-btn" class="control-btn" title="Перемешать">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
-                            <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
-                            <line x1="4" y1="4" x2="9" y2="9"/>
+                            <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>
                         </svg>
                     </button>
                     <button id="prev-btn" class="control-btn" title="Предыдущий трек">
@@ -469,9 +406,7 @@
                         </svg>
                     </button>
                     <button id="play-pause-btn" class="control-btn play-btn" title="Плей / Пауза">
-                        <svg id="play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                            <polygon points="5,3 21,12 5,21"/>
-                        </svg>
+                        <svg id="play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 21,12 5,21"/></svg>
                         <svg id="pause-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
                             <rect x="4" y="3" width="6" height="18" rx="0.5"/><rect x="14" y="3" width="6" height="18" rx="0.5"/>
                         </svg>
@@ -483,12 +418,10 @@
                     </button>
                     <button id="repeat-btn" class="control-btn" title="Повтор">
                         <svg id="repeat-all-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
-                            <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                            <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
                         </svg>
                         <svg id="repeat-one-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
-                            <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
-                            <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                            <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
                             <text x="10" y="15" font-size="8" font-weight="bold" fill="currentColor" stroke="none">1</text>
                         </svg>
                     </button>
@@ -511,19 +444,14 @@
                 </button>
                 <button id="share-btn" class="control-btn" title="Поделиться">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="18" cy="5" r="3"/>
-                        <circle cx="6" cy="12" r="3"/>
-                        <circle cx="18" cy="19" r="3"/>
-                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
-                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
                     </svg>
                 </button>
                 <button id="eq-btn" class="control-btn eq-btn" title="Эквалайзер" aria-expanded="false" aria-controls="equalizer-panel">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                        <line x1="4"  y1="10" x2="4"  y2="14"/>
-                        <line x1="8"  y1="6"  x2="8"  y2="18"/>
-                        <line x1="12" y1="3"  x2="12" y2="21"/>
-                        <line x1="16" y1="6"  x2="16" y2="18"/>
+                        <line x1="4" y1="10" x2="4" y2="14"/><line x1="8" y1="6" x2="8" y2="18"/>
+                        <line x1="12" y1="3" x2="12" y2="21"/><line x1="16" y1="6" x2="16" y2="18"/>
                         <line x1="20" y1="10" x2="20" y2="14"/>
                     </svg>
                 </button>
@@ -554,12 +482,9 @@
             <div class="eq-header">
                 <div class="eq-title">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                        <line x1="4"  y1="6"  x2="10" y2="6"/>
-                        <line x1="14" y1="6"  x2="20" y2="6"/>
-                        <line x1="4"  y1="12" x2="8"  y2="12"/>
-                        <line x1="12" y1="12" x2="20" y2="12"/>
-                        <line x1="4"  y1="18" x2="14" y2="18"/>
-                        <line x1="18" y1="18" x2="20" y2="18"/>
+                        <line x1="4" y1="6" x2="10" y2="6"/><line x1="14" y1="6" x2="20" y2="6"/>
+                        <line x1="4" y1="12" x2="8" y2="12"/><line x1="12" y1="12" x2="20" y2="12"/>
+                        <line x1="4" y1="18" x2="14" y2="18"/><line x1="18" y1="18" x2="20" y2="18"/>
                     </svg>
                     Эквалайзер
                 </div>
@@ -567,30 +492,22 @@
                     <span id="eq-gain-info" class="eq-gain-info">Выкл</span>
                     <button id="eq-power" class="eq-power" type="button" aria-pressed="false" title="Включить эквалайзер">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                            <path d="M12 2v10"/>
-                            <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
+                            <path d="M12 2v10"/><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
                         </svg>
                     </button>
                     <button id="eq-close" class="eq-close" type="button" aria-label="Закрыть">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                            <line x1="18" y1="6" x2="6" y2="18"/>
-                            <line x1="6" y1="6" x2="18" y2="18"/>
+                            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                         </svg>
                     </button>
                 </div>
             </div>
-
             <div id="eq-presets" class="eq-presets"></div>
-
-            <div class="eq-bands-wrap">
-                <div id="eq-bands" class="eq-bands"></div>
-            </div>
-
+            <div class="eq-bands-wrap"><div id="eq-bands" class="eq-bands"></div></div>
             <div class="eq-footer">
                 <button id="eq-reset" class="eq-reset" type="button">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                        <path d="M3 12a9 9 0 1 0 3-6.7"/>
-                        <polyline points="3 4 3 9 8 9"/>
+                        <path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 9 8 9"/>
                     </svg>
                     Сбросить
                 </button>
@@ -598,12 +515,12 @@
             </div>
         </div>
 
-        <!-- ★ НОВАЯ МОДАЛКА ЗАГРУЗКИ РЕЛИЗА (В стиле Оникс) -->
+        <!-- ★ МОДАЛКА ЗАГРУЗКИ РЕЛИЗА -->
         <div id="dashboard-modal" class="modal hidden">
             <div class="modal-content dash-modal-content">
                 <button class="close" id="dashboard-close-btn">&times;</button>
-                <h2 class="dash-title">Загрузка релиза</h2>
-                
+                <h2 class="dash-title" id="dash-title">Загрузка релиза</h2>
+
                 <form id="upload-release-form" class="dash-form">
                     <div class="dash-grid">
                         <div class="dash-group">
@@ -625,16 +542,13 @@
                         </div>
                         <div class="dash-group">
                             <label>Обложка (JPG/PNG)</label>
-                            <!-- Скрытый инпут для выбора файла -->
                             <input type="file" id="rel-cover" accept="image/*" style="display: none;">
-                            
-                            <!-- Состояние 1: Файл не выбран -->
+
                             <div id="cover-upload-area" class="dash-file-wrapper" onclick="document.getElementById('rel-cover').click()">
                                 <div class="dash-file-btn">Выбрать файл</div>
                                 <span id="rel-cover-name">Файл не выбран</span>
                             </div>
-                            
-                            <!-- Состояние 2: Превью с кнопками -->
+
                             <div id="cover-preview-area" style="display: none; align-items: center; gap: 16px; background: #111113; padding: 12px; border-radius: 12px; border: 1px solid #333;">
                                 <img id="cover-preview-img" src="" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #444;">
                                 <div style="display: flex; flex-direction: column; gap: 8px; flex: 1;">
@@ -646,14 +560,15 @@
                     </div>
 
                     <div class="dash-tracks-section">
-                        <div class="dash-tracks-head">
-                            <h3>Треки</h3>
-                        </div>
+                        <div class="dash-tracks-head"><h3>Треки</h3></div>
                         <div id="tracks-container" class="dash-tracks-list"></div>
                         <button type="button" id="add-track-btn" class="dash-add-track-btn">+ Добавить трек</button>
                     </div>
 
-                    <button type="submit" class="dash-submit-btn">Опубликовать релиз</button>
+                    <div class="dash-footer-actions">
+                        <button type="button" id="dash-archive-btn">В архив</button>
+                        <button type="submit" class="dash-submit-btn">Опубликовать релиз</button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -680,7 +595,6 @@
         <div class="lyrics-content">
 
             <div id="lyrics-context" class="lyrics-context">Сейчас играет</div>
-
             <img id="lyrics-cover" src="" alt="Обложка" class="lyrics-cover">
 
             <div class="lyrics-now-row">
@@ -696,11 +610,8 @@
                     </button>
                     <button id="lyrics-share-btn" class="lyrics-action-btn" type="button" title="Поделиться" aria-label="Поделиться">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="18" cy="5" r="3"/>
-                            <circle cx="6" cy="12" r="3"/>
-                            <circle cx="18" cy="19" r="3"/>
-                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
-                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
                         </svg>
                     </button>
                 </div>
@@ -717,9 +628,7 @@
             </div>
 
             <div id="release-info-block" class="release-info-block hidden">
-                <div class="release-info-head">
-                    <span class="release-info-title">О релизе</span>
-                </div>
+                <div class="release-info-head"><span class="release-info-title">О релизе</span></div>
                 <div class="release-info-body">
                     <img id="release-info-image" class="release-info-image" src="" alt="">
                     <div id="release-info-text" class="release-info-text"></div>
@@ -739,8 +648,7 @@
                 <div id="lyrics-full-bg" class="lyrics-full-bg"></div>
                 <button id="lyrics-full-close" class="lyrics-full-close" type="button">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                        <line x1="18" y1="6" x2="6" y2="18"/>
-                        <line x1="6" y1="6" x2="18" y2="18"/>
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                     </svg>
                     Свернуть
                 </button>
@@ -762,17 +670,12 @@
                         <div id="modal-meta" class="modal-meta"></div>
                         <div class="modal-actions">
                             <button id="modal-play-btn" class="modal-play-btn">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                                    <polygon points="6,3 20,12 6,21"/>
-                                </svg>
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg>
                             </button>
                             <button id="modal-share-btn" class="modal-share-btn" title="Поделиться релизом" aria-label="Поделиться релизом">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="18" cy="5" r="3"/>
-                                    <circle cx="6" cy="12" r="3"/>
-                                    <circle cx="18" cy="19" r="3"/>
-                                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
-                                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                                    <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
                                 </svg>
                             </button>
                         </div>
@@ -781,11 +684,7 @@
                 </div>
                 <div class="modal-tracks-table">
                     <div class="tracks-header">
-                        <span>#</span>
-                        <span>Название</span>
-                        <span>Прослушивания</span>
-                        <span>Длительность</span>
-                        <span></span>
+                        <span>#</span><span>Название</span><span>Прослушивания</span><span>Длительность</span><span></span>
                     </div>
                     <ul id="modal-tracks" class="tracks-list"></ul>
                 </div>
@@ -794,7 +693,6 @@
                     <span id="modal-footer-label"></span>
                 </div>
             </div>
-
             <div id="modal-critics" class="modal-critics hidden">
                 <h3>Отзывы лицензированных критиков</h3>
                 <ul id="modal-critics-list"></ul>
@@ -812,21 +710,13 @@
                     <h2 id="playlist-modal-title">Избранное</h2>
                     <div id="playlist-modal-meta" class="playlist-meta"></div>
                     <button id="playlist-play-btn" class="modal-play-btn">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                            <polygon points="6,3 20,12 6,21"/>
-                        </svg>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg>
                     </button>
                 </div>
             </div>
             <div class="playlist-tracks-table">
                 <div class="tracks-header">
-                    <span>#</span>
-                    <span></span>
-                    <span>Название</span>
-                    <span>Альбом</span>
-                    <span>Дата добавления</span>
-                    <span>Длительность</span>
-                    <span></span>
+                    <span>#</span><span></span><span>Название</span><span>Альбом</span><span>Дата добавления</span><span>Длительность</span><span></span>
                 </div>
                 <ul id="playlist-tracks" class="tracks-list"></ul>
             </div>
@@ -843,32 +733,26 @@
     <div id="context-menu" class="context-menu hidden" role="menu">
         <button type="button" class="context-menu-item" data-action="share">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="18" cy="5" r="3"/>
-                <circle cx="6" cy="12" r="3"/>
-                <circle cx="18" cy="19" r="3"/>
-                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
-                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
             </svg>
             <span>Поделиться</span>
         </button>
         <button type="button" class="context-menu-item" data-action="add-queue">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                <line x1="12" y1="5" x2="12" y2="19"/>
-                <line x1="5" y1="12" x2="19" y2="12"/>
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
             </svg>
             <span>Добавить в очередь</span>
         </button>
         <button type="button" class="context-menu-item" data-action="block">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+                <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
             </svg>
             <span class="ctx-block-label">Заблокировать</span>
         </button>
         <button type="button" class="context-menu-item" data-action="remove-queue">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                <line x1="18" y1="6" x2="6" y2="18"/>
-                <line x1="6" y1="6" x2="18" y2="18"/>
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
             </svg>
             <span>Убрать из очереди</span>
         </button>
@@ -894,20 +778,15 @@
             <div class="share-actions">
                 <button class="share-action-btn primary" id="share-download-btn" type="button">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                        <polyline points="7 10 12 15 17 10"/>
-                        <line x1="12" y1="15" x2="12" y2="3"/>
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
                     </svg>
                     Скачать картинку
                 </button>
 
                 <button class="share-action-btn" id="share-native-btn" type="button">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="18" cy="5" r="3"/>
-                        <circle cx="6" cy="12" r="3"/>
-                        <circle cx="18" cy="19" r="3"/>
-                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
-                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
                     </svg>
                     Поделиться
                 </button>
@@ -931,19 +810,11 @@
         <div class="share-view-bg"></div>
         <div class="share-view-grid"></div>
         <div class="share-view-inner">
-            <div class="share-view-top">
-                <span class="share-view-brand">FARTIFY</span>
-            </div>
-            <div class="share-view-card-wrap">
-                <img id="share-view-card" class="share-view-card" alt="Карточка">
-            </div>
+            <div class="share-view-top"><span class="share-view-brand">FARTIFY</span></div>
+            <div class="share-view-card-wrap"><img id="share-view-card" class="share-view-card" alt="Карточка"></div>
             <div class="share-view-actions">
-                <button class="share-view-btn primary" id="share-view-listen" type="button">
-                    ▶  Слушать в Fartify
-                </button>
-                <button class="share-view-btn" id="share-view-download" type="button">
-                    Скачать карточку
-                </button>
+                <button class="share-view-btn primary" id="share-view-listen" type="button">▶  Слушать в Fartify</button>
+                <button class="share-view-btn" id="share-view-download" type="button">Скачать карточку</button>
             </div>
         </div>
     </div>
@@ -959,24 +830,16 @@
                 <span>FARTIFY</span>
                 <span class="visualizer-brand-sub">VISUALIZER</span>
             </div>
-
             <div class="visualizer-top-actions">
                 <button id="visualizer-fullscreen" class="visualizer-icon-btn" type="button" title="Полноэкранный режим" aria-label="Полноэкранный режим">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-                        <path d="M8 3H3v5"/>
-                        <path d="M3 3l6 6"/>
-                        <path d="M16 3h5v5"/>
-                        <path d="M21 3l-6 6"/>
-                        <path d="M8 21H3v-5"/>
-                        <path d="M3 21l6-6"/>
-                        <path d="M16 21h5v-5"/>
-                        <path d="M21 21l-6-6"/>
+                        <path d="M8 3H3v5"/><path d="M3 3l6 6"/><path d="M16 3h5v5"/><path d="M21 3l-6 6"/>
+                        <path d="M8 21H3v-5"/><path d="M3 21l6-6"/><path d="M16 21h5v-5"/><path d="M21 21l-6-6"/>
                     </svg>
                 </button>
                 <button id="visualizer-close" class="visualizer-icon-btn visualizer-close-btn" type="button" title="Закрыть" aria-label="Закрыть визуализатор">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-                        <path d="M6 6l12 12"/>
-                        <path d="M18 6L6 18"/>
+                        <path d="M6 6l12 12"/><path d="M18 6L6 18"/>
                     </svg>
                 </button>
             </div>
@@ -985,14 +848,12 @@
         <div class="visualizer-stage">
             <div class="visualizer-ring visualizer-ring-outer"></div>
             <div class="visualizer-ring visualizer-ring-inner"></div>
-
             <div class="visualizer-cover-wrap">
                 <div class="visualizer-cover-glow"></div>
                 <div class="visualizer-cover-frame">
                     <img id="visualizer-cover" class="visualizer-cover" src="photo/placeholder.jpg" alt="">
                 </div>
             </div>
-
             <div class="visualizer-orbit orbit-one"><span></span></div>
             <div class="visualizer-orbit orbit-two"><span></span></div>
         </div>
@@ -1026,31 +887,21 @@
 
             <div class="visualizer-controls">
                 <button id="visualizer-prev" class="visualizer-control-btn" type="button" title="Предыдущий">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                        <rect x="2" y="4" width="4" height="16" rx="1"/>
-                        <polygon points="10,4 22,12 10,20"/>
-                    </svg>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="4" width="4" height="16" rx="1"/><polygon points="10,4 22,12 10,20"/></svg>
                 </button>
                 <button id="visualizer-play" class="visualizer-play-btn" type="button" title="Пауза">
-                    <svg id="visualizer-play-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                        <polygon points="6,3 21,12 6,21"/>
-                    </svg>
+                    <svg id="visualizer-play-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 21,12 6,21"/></svg>
                     <svg id="visualizer-pause-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="display:none">
-                        <rect x="5" y="4" width="5" height="16" rx="1"/>
-                        <rect x="14" y="4" width="5" height="16" rx="1"/>
+                        <rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/>
                     </svg>
                 </button>
                 <button id="visualizer-next" class="visualizer-control-btn" type="button" title="Следующий">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                        <polygon points="2,4 14,12 2,20"/>
-                        <rect x="18" y="4" width="4" height="16" rx="1"/>
-                    </svg>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="2,4 14,12 2,20"/><rect x="18" y="4" width="4" height="16" rx="1"/></svg>
                 </button>
             </div>
 
             <div class="visualizer-hint">
-                <span>ESC</span>
-                <span>закрыть</span>
+                <span>ESC</span><span>закрыть</span>
             </div>
         </div>
     </div>
@@ -1073,21 +924,18 @@
             </svg>
             <span>Слушать</span>
         </button>
-        
         <button class="mobile-nav-btn" id="mobile-nav-search">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
             <span>Поиск</span>
         </button>
-
         <button class="mobile-nav-btn" id="mobile-nav-guess" data-target="guess">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
             </svg>
             <span>Угадайка</span>
         </button>
-
         <button class="mobile-nav-btn" id="mobile-nav-profile">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
@@ -1096,20 +944,11 @@
         </button>
     </nav>
 
-    <!-- ========================================== -->
-    <!-- ПОДКЛЮЧЕНИЕ СКРИПТОВ                       -->
-    <!-- ========================================== -->
-
-    <!-- 1. Локальный Supabase -->
     <script src="js/supabase-bundle.js"></script>
-    
-    <!-- 2. Discord SDK (ТОЛЬКО ЛОКАЛЬНЫЙ, чтобы не было ошибки CSP) -->
     <script type="module">
         import { DiscordSDK } from "./js/discord-sdk.js";
         window.DiscordSDK = DiscordSDK;
     </script>
-
-    <!-- 3. Твои скрипты -->
     <script src="js/supabase.js"></script>
     <script src="js/state.js"></script>
     <script src="js/utils.js"></script>
@@ -1136,6 +975,7 @@
     <script src="js/auth.js"></script>
     <script src="js/dashboard.js"></script>
     <script src="js/admin-feats.js"></script>
+    <script src="js/profile-page.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

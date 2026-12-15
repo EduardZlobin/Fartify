@@ -1,0 +1,491 @@
+/* ============================================================
+   FARTIFY — PROFILE PAGE (Личный кабинет)
+   ============================================================ */
+
+.profile-page {
+    position: fixed;
+    inset: 0;
+    z-index: 350;
+    overflow-y: auto;
+    background:
+        radial-gradient(ellipse 60% 45% at 12% 0%, rgba(139, 92, 246, 0.14), transparent 55%),
+        radial-gradient(ellipse 55% 40% at 90% 100%, rgba(236, 72, 153, 0.10), transparent 55%),
+        #040405;
+    color: #fff;
+    padding: 28px clamp(18px, 4vw, 56px) 120px;
+    animation: profileFadeIn 0.35s ease-out;
+}
+
+@keyframes profileFadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.profile-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.profile-back-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #ccc;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.profile-back-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+/* ─── HEADER ─── */
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 24px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, rgba(25, 22, 36, 0.8), rgba(12, 12, 18, 0.9));
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+}
+
+.profile-header::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(196, 181, 253, 0.6), transparent);
+}
+
+.profile-avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.profile-avatar {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+}
+
+.profile-avatar-editable {
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.profile-avatar-editable:hover {
+    transform: scale(1.04);
+    box-shadow: 0 14px 36px rgba(139, 92, 246, 0.35);
+}
+
+.profile-avatar-edit-hint {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 30px;
+    height: 30px;
+    background: #8b5cf6;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    border: 2px solid #040405;
+}
+
+.profile-user-avatar-small {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #040405;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.profile-names {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-name-main {
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.profile-name-sub {
+    font-size: 13px;
+    color: #888;
+    margin-top: 4px;
+}
+
+.profile-role-badge {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    text-transform: uppercase;
+}
+
+.profile-role-badge.artist { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.35); }
+.profile-role-badge.admin { background: rgba(236, 72, 153, 0.18); color: #f9a8d4; border: 1px solid rgba(236, 72, 153, 0.35); }
+
+.profile-header-actions {
+    display: flex;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.profile-add-release-btn {
+    background: linear-gradient(135deg, #8b5cf6, #ec4899);
+    color: #fff;
+    border: 0;
+    padding: 14px 26px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(139, 92, 246, 0.4);
+    transition: all 0.25s ease;
+    white-space: nowrap;
+}
+
+.profile-add-release-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 34px rgba(236, 72, 153, 0.5);
+    filter: brightness(1.08);
+}
+
+.profile-artist-select {
+    background: #111113;
+    border: 1px solid #333;
+    border-radius: 12px;
+    padding: 10px 16px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+    min-width: 220px;
+}
+
+.profile-artist-select:focus { border-color: #8b5cf6; }
+
+/* ─── SECTIONS ─── */
+.profile-section {
+    margin-bottom: 40px;
+}
+
+.profile-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 18px;
+    color: #fff;
+}
+
+.profile-section-title::before {
+    content: "";
+    width: 4px;
+    height: 18px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #8b5cf6, #ec4899);
+}
+
+.profile-section-toggle {
+    margin-left: auto;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ccc;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.profile-section-toggle:hover {
+    background: rgba(139, 92, 246, 0.15);
+    border-color: rgba(139, 92, 246, 0.4);
+    color: #fff;
+}
+
+/* ─── TOP TRACKS ─── */
+.profile-tracks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profile-track-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 14px;
+    transition: all 0.2s ease;
+}
+
+.profile-track-row:hover {
+    background: rgba(139, 92, 246, 0.07);
+    border-color: rgba(139, 92, 246, 0.25);
+}
+
+.profile-track-num {
+    width: 24px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 800;
+    color: #666;
+    font-variant-numeric: tabular-nums;
+}
+
+.profile-track-row:nth-child(1) .profile-track-num { color: #ffd166; }
+.profile-track-row:nth-child(2) .profile-track-num { color: #d1d5db; }
+.profile-track-row:nth-child(3) .profile-track-num { color: #f6ad55; }
+
+.profile-track-cover {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.profile-track-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-track-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.profile-track-artist {
+    font-size: 12px;
+    color: #888;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.profile-track-stat {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.profile-track-time {
+    font-size: 13px;
+    font-weight: 800;
+    color: #a78bfa;
+    font-variant-numeric: tabular-nums;
+}
+
+.profile-track-plays {
+    font-size: 11px;
+    color: #666;
+}
+
+/* ─── FAVORITES GRADIENT ─── */
+.profile-favorites {
+    position: relative;
+    border-radius: 20px;
+    padding: 24px;
+    background:
+        radial-gradient(ellipse 60% 100% at 0% 0%, rgba(139, 92, 246, 0.35), transparent 55%),
+        radial-gradient(ellipse 60% 100% at 100% 100%, rgba(236, 72, 153, 0.28), transparent 55%),
+        linear-gradient(135deg, rgba(24, 18, 40, 0.9), rgba(12, 12, 18, 0.95));
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.profile-favorites::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 8%; right: 8%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(196, 181, 253, 0.8), rgba(244, 114, 182, 0.8), transparent);
+}
+
+.profile-favorites-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 18px;
+    color: #fff;
+}
+
+.profile-favorites-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+}
+
+.profile-favorites-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-decoration: none;
+    color: inherit;
+}
+
+.profile-favorites-item:hover {
+    transform: translateY(-4px);
+    background: rgba(139, 92, 246, 0.12);
+    border-color: rgba(139, 92, 246, 0.4);
+    box-shadow: 0 12px 28px rgba(139, 92, 246, 0.2);
+}
+
+.profile-favorites-item img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.profile-favorites-item .title {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.profile-favorites-item .artist {
+    font-size: 11px;
+    color: #999;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.profile-favorites-empty {
+    text-align: center;
+    color: #777;
+    padding: 24px;
+    font-size: 13px;
+}
+
+/* ─── TOTAL TIME CARD ─── */
+.profile-total-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 28px;
+    border-radius: 20px;
+    background:
+        radial-gradient(circle at 0% 50%, rgba(139, 92, 246, 0.16), transparent 50%),
+        linear-gradient(135deg, rgba(22, 18, 34, 0.9), rgba(12, 12, 18, 0.95));
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.profile-total-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #8b5cf6, #ec4899);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
+}
+
+.profile-total-value {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+}
+
+.profile-total-label {
+    font-size: 12px;
+    color: #888;
+    margin-top: 2px;
+}
+
+/* ─── ARCHIVE ─── */
+.profile-archive-empty {
+    text-align: center;
+    color: #666;
+    padding: 20px;
+    border: 1px dashed rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    font-size: 13px;
+}
+
+.profile-archive-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+/* ─── FULL TRACKS MODAL (топ-50) ─── */
+.profile-all-tracks-list {
+    max-height: 60vh;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
+.profile-all-tracks-list::-webkit-scrollbar { width: 6px; }
+.profile-all-tracks-list::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
+.profile-all-tracks-list::-webkit-scrollbar-thumb:hover { background: #8b5cf6; }
+
+/* ─── MOBILE ─── */
+@media (max-width: 700px) {
+    .profile-header {
+        flex-direction: column;
+        text-align: center;
+        padding: 20px;
+    }
+    .profile-names { text-align: center; }
+    .profile-name-main { justify-content: center; flex-wrap: wrap; }
+    .profile-header-actions { width: 100%; }
+    .profile-add-release-btn { width: 100%; }
+    .profile-avatar { width: 90px; height: 90px; }
+    .profile-favorites-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+    .profile-total-value { font-size: 24px; }
+}

@@ -14898,3 +14898,99 @@ header {
     display: inline-flex;
     margin-top: 0;
 }
+
+.player-album-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    min-width: 0;
+}
+
+.player-album-link {
+    color: #8b8b95;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 140px;
+}
+
+.player-album-link:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.player-album-sep {
+    color: #4a4a55;
+    flex-shrink: 0;
+}
+
+.player-album-line .player-artist-clickable {
+    font-size: 12px;
+}
+
+.player-album-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    min-width: 0;
+}
+.player-album-link {
+    color: #8b8b95;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 140px;
+}
+.player-album-link:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+.player-album-sep {
+    color: #4a4a55;
+    flex-shrink: 0;
+}
+
+/* ★ Дропдаун профиля поверх сайдбара */
+#auth-container .auth-dropdown {
+    position: absolute;
+    z-index: 5000 !important;
+}
+
+/* Сам хедер поднимаем, чтобы контейнер не обрезал дропдаун */
+header {
+    z-index: 600 !important;
+}
+
+/* ★ Drag&drop треков в дашборде */
+.track-drag-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 32px;
+    color: #666;
+    cursor: grab;
+    flex-shrink: 0;
+    transition: color 0.2s ease;
+}
+
+.track-drag-handle:hover { color: #fff; }
+.track-drag-handle:active { cursor: grabbing; }
+
+.track-upload-row.is-dragging {
+    opacity: 0.45;
+    background: rgba(139, 92, 246, 0.14);
+    border-color: rgba(139, 92, 246, 0.4);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+/* Чтобы handle не вызывал фокус инпутов при клике */
+.track-drag-handle svg {
+    pointer-events: none;
+}

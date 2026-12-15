@@ -214,7 +214,12 @@ function renderUserHeader() {
 function renderStaffHeader() {
     const artistName = __profileViewArtist || currentProfile.artist_id || 'Артист';
     const artistData = artistsMap[artistName] || {};
-    const artistPhoto = artistData.photo || 'placeholder.jpg';
+    const artistPhoto =
+        currentProfile.artist_avatar_url ||
+        artistData.photo ||
+        artistData.avatar ||
+        artistData.image ||
+        'placeholder.jpg';
 
     const artistOptions = Object.values(artistsMap)
         .map(a => a.name)
@@ -226,6 +231,12 @@ function renderStaffHeader() {
             ${artistOptions.map(n => `<option value="${escapeHtml(n)}" ${n === artistName ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}
         </select>
     ` : '';
+
+    const roleBadgeHTML = `
+        <span class="profile-role-badge ${currentProfile.role === 'admin' ? 'admin' : 'artist'}">
+            ${currentProfile.role === 'admin' ? 'АДМИН' : 'АРТИСТ'}
+        </span>
+    `;
 
     return `
         <header class="profile-header">
@@ -244,11 +255,11 @@ function renderStaffHeader() {
             <div class="profile-names">
                 <div class="profile-name-main">
                     ${escapeHtml(artistName)}
-                    <span class="profile-role-badge ${currentProfile.role === 'admin' ? 'admin' : 'artist'}">
-                        ${currentProfile.role === 'admin' ? 'АДМИН' : 'АРТИСТ'}
-                    </span>
                 </div>
-                <div class="profile-name-sub">${escapeHtml(currentProfile.username || '')}</div>
+                <div class="profile-name-sub">
+                    ${escapeHtml(currentProfile.username || '')}
+                    ${roleBadgeHTML}
+                </div>
             </div>
             <div class="profile-header-actions">
                 ${selectHTML}

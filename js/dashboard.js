@@ -19,11 +19,10 @@ async function openDashboard(opts = {}) {
     await loadLabels();
     await setupDashboardTracks();
 
-    // Настраиваем кнопки «Опубликовать» / «В архив»
     const submitBtn = document.querySelector('#upload-release-form button[type="submit"]');
     const archiveBtn = document.getElementById('dash-archive-btn');
 
-    if (archiveBtn) archiveBtn.style.display = editingReleaseId ? 'inline-flex' : 'inline-flex';
+    if (archiveBtn) archiveBtn.style.display = 'inline-flex';
 
     if (editingReleaseId) {
         submitBtn.textContent = 'Опубликовать окончательно';
@@ -36,7 +35,6 @@ async function openDashboard(opts = {}) {
 async function initDashboardRole() {
     const form = document.getElementById('upload-release-form');
     const artistInput = document.getElementById('rel-artist');
-    const artistWrapper = artistInput ? artistInput.parentElement : null;
 
     if (form) form.style.display = 'none';
 
@@ -90,7 +88,6 @@ async function loadLabels() {
             select.innerHTML += `<option value="${escapeHtml(l.name)}">${escapeHtml(l.name)}</option>`;
         });
 
-        // Применяем значение при редактировании
         if (editingReleaseData && editingReleaseData.label) {
             select.value = editingReleaseData.label;
         }
@@ -112,7 +109,6 @@ async function setupDashboardTracks() {
     editingReleaseData = null;
 
     if (editingReleaseId) {
-        // ★ Редактирование — загружаем релиз
         const { data, error } = await window.supabaseClient
             .from('releases')
             .select('*, tracks(*)')
@@ -129,15 +125,13 @@ async function setupDashboardTracks() {
         if (titleInput) titleInput.value = data.title || '';
         if (artistInput) artistInput.value = data.artist || '';
 
-        // Обложка
         if (data.cover_url && coverPreviewImg) {
             coverPreviewImg.src = resolveCoverUrl(data.cover_url);
             coverUploadArea.style.display = 'none';
             coverPreviewArea.style.display = 'flex';
-            croppedBlob = null; // Пока не меняли — оставляем как есть
+            croppedBlob = null;
         }
 
-        // Треки
         (data.tracks || []).sort((a, b) => (a.track_number || 0) - (b.track_number || 0)).forEach(t => {
             addTrackField({
                 title: t.title,
@@ -151,7 +145,6 @@ async function setupDashboardTracks() {
             addTrackField();
         }
     } else {
-        // ★ Новый релиз
         if (titleInput) titleInput.value = '';
         if (artistInput && currentProfile?.role === 'admin') artistInput.value = '';
         coverPreviewArea.style.display = 'none';
@@ -275,7 +268,6 @@ function addTrackField(initial = null) {
     const fileNameSpan = div.querySelector('.track-audio-name');
     const playBtn = div.querySelector('.track-play-btn');
 
-    // Если редактирование — заполняем
     if (initial) {
         if (initial.title) titleInput.value = initial.title;
         if (initial.file_url) {
@@ -293,11 +285,10 @@ function addTrackField(initial = null) {
         if (e.target.files.length > 0) {
             fileNameSpan.textContent = e.target.files[0].name;
             fileNameSpan.style.color = '#fff';
-            delete div.dataset.existingFileUrl; // новое — значит старый URL не нужен
+            delete div.dataset.existingFileUrl;
         }
     });
 
-    // ★ Play / Pause у трека
     let isPlayingThis = false;
     playBtn.addEventListener('click', () => {
         const url = div.dataset.existingFileUrl
@@ -308,15 +299,14 @@ function addTrackField(initial = null) {
             audio.pause();
             isPlayingThis = false;
             playBtn.classList.remove('is-playing');
+            playBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 21,12 5,21"/></svg>`;
             return;
         }
 
-        // Останавливаем всё
         audio.pause();
         audio.src = url;
         audio.play().catch(() => {});
 
-        // Сбрасываем подсветку у всех
         document.querySelectorAll('.track-play-btn').forEach(b => {
             b.classList.remove('is-playing');
             b.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 21,12 5,21"/></svg>`;
@@ -329,10 +319,7 @@ function addTrackField(initial = null) {
 
     const removeBtn = div.querySelector('.remove-track-btn');
     removeBtn.addEventListener('click', () => {
-        // Если играет этот трек — остановить
-        if (isPlayingThis) {
-            audio.pause();
-        }
+        if (isPlayingThis) audio.pause();
         div.remove();
         updateTrackCounters();
     });
@@ -343,7 +330,6 @@ function addTrackField(initial = null) {
 
 document.getElementById('add-track-btn')?.addEventListener('click', () => addTrackField());
 
-// ★ При закрытии окна останавливаем воспроизведение из дашборда
 document.getElementById('dashboard-close-btn')?.addEventListener('click', () => {
     audio.pause();
     document.querySelectorAll('.track-play-btn').forEach(b => {
@@ -352,25 +338,35 @@ document.getElementById('dashboard-close-btn')?.addEventListener('click', () => 
     });
 });
 
-// ---------- Отправка формы ----------
-document.getElementById('upload-release-form')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const submitBtn = e.target.querySelector('button[type="submit"]');
+// ---------- Общая функция сохранения релиза ----------
+async function saveReleaseToDb(mode) {
+    // mode: 'publish' | 'archive'
+    const submitBtn = document.querySelector('#upload-release-form button[type="submit"]');
     const archiveBtn = document.getElementById('dash-archive-btn');
 
+    const title = document.getElementById('rel-title').value.trim();
+    const artist = document.getElementById('rel-artist').value.trim();
+    const label = document.getElementById('rel-label').value;
+
+    if (!title || !artist) {
+        alert('Заполните название релиза и имя артиста');
+        return;
+    }
     if (!croppedBlob && !editingReleaseData?.cover_url) {
         alert('Пожалуйста, загрузите обложку!');
         return;
     }
 
-    submitBtn.textContent = 'Загрузка...';
     submitBtn.disabled = true;
     if (archiveBtn) archiveBtn.disabled = true;
 
+    const originalSubmitText = submitBtn.textContent;
+    const originalArchiveText = archiveBtn ? archiveBtn.textContent : '';
+
+    if (mode === 'publish') submitBtn.textContent = 'Загрузка...';
+    else if (archiveBtn) archiveBtn.textContent = 'Сохранение...';
+
     try {
-        const title = document.getElementById('rel-title').value;
-        const artist = document.getElementById('rel-artist').value;
-        const label = document.getElementById('rel-label').value;
         const todayDate = new Date().toISOString().split('T')[0];
 
         // 1. Обложка
@@ -386,31 +382,36 @@ document.getElementById('upload-release-form')?.addEventListener('submit', async
         // 2. Релиз
         let release;
         if (editingReleaseId) {
-            // ★ Редактирование — финалим публикацию
+            const updateData = {
+                title, artist,
+                cover_url: coverUrl,
+                label,
+                is_archived: mode === 'archive',
+            };
+            // Если публикуем окончательно — ставим сегодняшнюю дату.
+            // Если в архив — дату не трогаем (уже null или прежняя).
+            if (mode === 'publish') updateData.release_date = todayDate;
+
             const { data: updated, error: relErr } = await window.supabaseClient
                 .from('releases')
-                .update({
-                    title, artist,
-                    cover_url: coverUrl,
-                    release_date: todayDate,
-                    label,
-                    is_archived: false,
-                })
+                .update(updateData)
                 .eq('id', editingReleaseId)
                 .select().single();
             if (relErr) throw relErr;
             release = updated;
         } else {
+            // Новый релиз
+            const insertData = {
+                user_id: dashboardUser.id,
+                title, artist,
+                cover_url: coverUrl,
+                label,
+                is_archived: mode === 'archive',
+                release_date: mode === 'archive' ? null : todayDate,
+            };
             const { data: created, error: relErr } = await window.supabaseClient
                 .from('releases')
-                .insert({
-                    user_id: dashboardUser.id,
-                    title, artist,
-                    cover_url: coverUrl,
-                    release_date: todayDate,
-                    label,
-                    is_archived: false,
-                })
+                .insert(insertData)
                 .select().single();
             if (relErr) throw relErr;
             release = created;
@@ -441,7 +442,7 @@ document.getElementById('upload-release-form')?.addEventListener('submit', async
                 duration = await getAudioDuration(trackFile);
             }
 
-            if (!audioUrl) continue; // новый трек без файла — пропускаем
+            if (!audioUrl) continue;
 
             if (existingId) {
                 await window.supabaseClient.from('tracks').update({
@@ -463,43 +464,36 @@ document.getElementById('upload-release-form')?.addEventListener('submit', async
             trackIndex++;
         }
 
-        alert('Релиз опубликован!');
+        alert(mode === 'archive' ? 'Релиз сохранён в архив' : 'Релиз опубликован!');
         document.getElementById('dashboard-modal').classList.add('hidden');
         audio.pause();
         window.location.reload();
     } catch (err) {
         alert('Ошибка: ' + (err.message || JSON.stringify(err)));
     } finally {
-        submitBtn.textContent = editingReleaseId ? 'Опубликовать окончательно' : 'Опубликовать релиз';
+        submitBtn.textContent = originalSubmitText;
         submitBtn.disabled = false;
-        if (archiveBtn) archiveBtn.disabled = false;
+        if (archiveBtn) {
+            archiveBtn.disabled = false;
+            archiveBtn.textContent = originalArchiveText || 'В архив';
+        }
     }
+}
+
+// ---------- Отправка формы (Опубликовать) ----------
+document.getElementById('upload-release-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await saveReleaseToDb('publish');
 });
 
 // ---------- Кнопка «В архив» ----------
 document.getElementById('dash-archive-btn')?.addEventListener('click', async () => {
-    if (!editingReleaseId) {
-        alert('Сначала сохраните релиз как черновик, потом можно отправить в архив');
-        return;
-    }
+    const msg = editingReleaseId
+        ? 'Отправить релиз в архив? Он будет виден только в вашем профиле.'
+        : 'Сохранить релиз сразу в архив? Он будет виден только в вашем профиле.';
 
-    if (!confirm('Отправить релиз в архив? Он будет виден только в вашем профиле.')) return;
-
-    try {
-        const { error } = await window.supabaseClient
-            .from('releases')
-            .update({ is_archived: true })
-            .eq('id', editingReleaseId);
-
-        if (error) throw error;
-
-        alert('Релиз отправлен в архив');
-        document.getElementById('dashboard-modal').classList.add('hidden');
-        audio.pause();
-        window.location.reload();
-    } catch (err) {
-        alert('Ошибка: ' + err.message);
-    }
+    if (!confirm(msg)) return;
+    await saveReleaseToDb('archive');
 });
 
 function getAudioDuration(file) {

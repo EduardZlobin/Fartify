@@ -6,9 +6,7 @@ async function loginWithDiscord() {
     console.log("Нажата кнопка входа в Discord...");
     const { error } = await window.supabaseClient.auth.signInWithOAuth({
         provider: 'discord',
-        options: {
-            redirectTo: window.location.origin
-        }
+        options: { redirectTo: window.location.origin }
     });
     if (error) console.error('Ошибка входа:', error.message);
 }
@@ -22,14 +20,8 @@ async function logout() {
 
 async function fetchProfile(userId) {
     const { data, error } = await window.supabaseClient
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .single();
-    
-    if (!error && data) {
-        currentProfile = data;
-    }
+        .from('profiles').select('*').eq('id', userId).single();
+    if (!error && data) currentProfile = data;
     return currentProfile;
 }
 
@@ -38,15 +30,15 @@ function updateAuthUI() {
     if (!authContainer) return;
 
     if (currentUser && currentProfile) {
-        const roleBadge = currentProfile.role === 'artist' 
-            ? '<span class="auth-role-badge artist">Артист</span>' 
-            : currentProfile.role === 'admin' 
-                ? '<span class="auth-role-badge admin">Админ</span>' 
+        const roleBadge = currentProfile.role === 'artist'
+            ? '<span class="auth-role-badge artist">Артист</span>'
+            : currentProfile.role === 'admin'
+                ? '<span class="auth-role-badge admin">Админ</span>'
                 : '';
 
-        // ★ УБРАЛИ onclick, ДОБАВИЛИ id
-        const dashboardBtn = (currentProfile.role === 'artist' || currentProfile.role === 'admin')
-            ? `<button class="auth-dropdown-btn" id="btn-open-dashboard">Личный кабинет</button>`
+        const isStaff = currentProfile.role === 'artist' || currentProfile.role === 'admin';
+        const profileBtn = isStaff
+            ? `<button class="auth-dropdown-btn" id="btn-open-profile">Личный кабинет</button>`
             : '';
 
         authContainer.innerHTML = `
@@ -57,32 +49,26 @@ function updateAuthUI() {
                     ${roleBadge}
                 </div>
                 <div class="auth-dropdown hidden" id="auth-dropdown">
-                    ${dashboardBtn}
+                    ${profileBtn}
                     <button class="auth-dropdown-btn" id="btn-logout">Выйти</button>
                 </div>
             </div>
         `;
 
-        // ★ НАВЕШИВАЕМ СОБЫТИЯ ЧЕРЕЗ JS
-        const dashboardBtnEl = document.getElementById('btn-open-dashboard');
-        if (dashboardBtnEl) {
-            dashboardBtnEl.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (typeof openDashboard === 'function') {
-                    openDashboard();
-                } else {
-                    console.error('Функция openDashboard не найдена!');
-                }
-            });
-        }
+        document.getElementById('btn-open-profile')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.getElementById('auth-dropdown').classList.add('hidden');
+            if (typeof openProfilePage === 'function') {
+                openProfilePage();
+            } else {
+                console.error('openProfilePage не найдена');
+            }
+        });
 
-        const logoutBtnEl = document.getElementById('btn-logout');
-        if (logoutBtnEl) {
-            logoutBtnEl.addEventListener('click', (e) => {
-                e.stopPropagation();
-                logout();
-            });
-        }
+        document.getElementById('btn-logout')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            logout();
+        });
 
         document.getElementById('auth-user-menu').addEventListener('click', (e) => {
             e.stopPropagation();
@@ -106,37 +92,25 @@ function updateAuthUI() {
             </button>
         `;
 
-        // ★ НАВЕШИВАЕМ СОБЫТИЕ НА КНОПКУ ВХОДА
-        const loginBtnEl = document.getElementById('btn-login-discord');
-        if (loginBtnEl) {
-            loginBtnEl.addEventListener('click', loginWithDiscord);
-        }
+        document.getElementById('btn-login-discord')?.addEventListener('click', loginWithDiscord);
     }
 }
 
 async function initAuth() {
     console.log("Запуск initAuth...");
-    
     try {
-        // 1. Сначала получаем текущую сессию (если она уже была в памяти)
         const { data: { session } } = await window.supabaseClient.auth.getSession();
-        
         if (session) {
             currentUser = session.user;
             await fetchProfile(currentUser.id);
         }
-        
         updateAuthUI();
 
-        // 2. Слушаем события входа/выхода
         window.supabaseClient.auth.onAuthStateChange(async (event, session) => {
             console.log("Auth state changed:", event);
-
-            // Если вход успешен, а в URL есть ?code=, чистим его
             if (event === 'SIGNED_IN' && window.location.search.includes('code=')) {
                 window.history.replaceState(null, '', window.location.pathname);
             }
-
             if (event === 'SIGNED_IN' && session) {
                 currentUser = session.user;
                 await fetchProfile(currentUser.id);

@@ -2,17 +2,7 @@
 // js/main.js — точка входа: инициализация, загрузка данных, роутинг
 // ============================================================
 
-document.addEventListener('DOMContentLoaded', async () => {
-
-    // ★ ДОБАВЛЕНО: Принудительное обновление сессии при загрузке страницы
-    // Это предотвращает ошибку "JWT expired" при запросах к базе данных
-    if (window.supabaseClient) {
-        try {
-            await window.supabaseClient.auth.refreshSession();
-        } catch (e) {
-            console.warn('Не удалось обновить сессию:', e.message);
-        }
-    }
+document.addEventListener('DOMContentLoaded', () => {
 
     // 1. Найти все DOM-элементы
     initDom();
@@ -21,22 +11,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('dashboard-close-btn')?.addEventListener('click', () => {
         document.getElementById('dashboard-modal').classList.add('hidden');
     });
-    
+
     document.getElementById('mobile-nav-home')?.addEventListener('click', () => {
-        window.history.pushState({}, '', '/'); 
+        window.history.pushState({}, '', '/');
         handleRouting();
     });
-    
+
     document.getElementById('mobile-nav-search')?.addEventListener('click', () => {
-        document.getElementById('search-input').focus(); 
-        window.scrollTo(0,0);
+        document.getElementById('search-input').focus();
+        window.scrollTo(0, 0);
     });
-    
+
     document.getElementById('mobile-nav-guess')?.addEventListener('click', () => {
-        window.history.pushState({}, '', '/guess'); 
+        window.history.pushState({}, '', '/guess');
         handleRouting();
     });
-    
+
     document.getElementById('mobile-nav-profile')?.addEventListener('click', () => {
         document.getElementById('auth-container').click();
     });
@@ -114,17 +104,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         fetch('feats.json').then(r => r.json()).catch(() => ({}))
     ])
     .then(async ([albumsData, artistsData, textData, trackCoverData, critics, aoyData, liveData, releaseInfoData, customPlaylistsData, featsDataRaw]) => {
-        
+
         let baseAlbums = albumsData || [];
 
-        // ★ Подгружаем релизы из Supabase
+        // ★ Подгружаем релизы из Supabase (ТОЛЬКО НЕ АРХИВНЫЕ)
         try {
             if (window.supabaseClient) {
                 const { data: dbReleases, error } = await window.supabaseClient
                     .from('releases')
                     .select('*, tracks(*)')
+                    .eq('is_archived', false)
                     .order('created_at', { ascending: false });
-                
+
                 if (!error && dbReleases) {
                     const formattedDbAlbums = dbReleases.map(rel => ({
                         title: rel.title,
@@ -140,7 +131,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                             feat_artists: t.feat_artists || []
                         }))
                     }));
-                    
+
                     baseAlbums = [...formattedDbAlbums, ...albumsData];
                 }
             }

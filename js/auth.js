@@ -36,11 +36,7 @@ function updateAuthUI() {
                 ? '<span class="auth-role-badge admin">Админ</span>'
                 : '';
 
-        const isStaff = currentProfile.role === 'artist' || currentProfile.role === 'admin';
-        const profileBtn = isStaff
-            ? `<button class="auth-dropdown-btn" id="btn-open-profile">Личный кабинет</button>`
-            : '';
-
+        // ★ Теперь у всех залогиненных есть кнопка «Личный кабинет»
         authContainer.innerHTML = `
             <div class="auth-user-profile" id="auth-user-menu">
                 <img src="${currentProfile.avatar_url || 'photo/placeholder.jpg'}" class="auth-avatar" alt="">
@@ -49,7 +45,7 @@ function updateAuthUI() {
                     ${roleBadge}
                 </div>
                 <div class="auth-dropdown hidden" id="auth-dropdown">
-                    ${profileBtn}
+                    <button class="auth-dropdown-btn" id="btn-open-profile">Личный кабинет</button>
                     <button class="auth-dropdown-btn" id="btn-logout">Выйти</button>
                 </div>
             </div>

@@ -159,6 +159,43 @@ document.addEventListener('DOMContentLoaded', () => {
             buildCustomPlaylists(customPlaylistsData);
         } catch (e) { console.error('Ошибка кастомных плейлистов:', e); }
 
+                // ★ Подгружаем плейлисты, созданные через админку
+        try {
+            const { data: dbPlaylists, error: plErr } = await window.supabaseClient
+                .from('playlists')
+                .select('*, playlist_tracks(*)')
+                .order('created_at', { ascending: false });
+
+            if (!plErr && Array.isArray(dbPlaylists)) {
+                dbPlaylists.forEach(pl => {
+                    const tracks = (pl.playlist_tracks || [])
+                        .sort((a, b) => (a.position || 0) - (b.position || 0))
+                        .map(t => {
+                            const info = findTrackDataByFile(t.track_file);
+                            return {
+                                file: t.track_file,
+                                title: t.track_title || (info && info.title) || t.track_file,
+                                artist: t.track_artist || (info && info.artist) || '',
+                                cover: t.track_cover || (info && info.cover) || 'placeholder.jpg',
+                                albumTitle: (info && info.albumTitle) || '',
+                                duration: (info && info.duration) || '0:00',
+                                plays: '',
+                            };
+                        });
+                    customPlaylists.push({
+                        id: pl.id,
+                        title: pl.title,
+                        cover: pl.cover_url || 'photo/placeholder.jpg',
+                        description: pl.description || '',
+                        tracks,
+                    });
+                });
+                if (typeof renderCustomPlaylists === 'function') renderCustomPlaylists();
+            }
+        } catch (e) {
+            console.warn('Не удалось загрузить плейлисты из БД:', e);
+        }
+
         try {
             if (typeof loadPlayCounts === 'function') {
                 await loadPlayCounts();

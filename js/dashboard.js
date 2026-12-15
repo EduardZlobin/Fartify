@@ -218,7 +218,7 @@ document.getElementById('crop-save')?.addEventListener('click', () => {
     }, 'image/jpeg', 0.9);
 });
 
-// ---------- Треки (с play-кнопкой) ----------
+// ---------- Треки (drag&drop + play-кнопка) ----------
 function updateTrackCounters() {
     const rows = document.querySelectorAll('.track-upload-row');
     rows.forEach((row, index) => {
@@ -227,6 +227,7 @@ function updateTrackCounters() {
 
         const removeBtn = row.querySelector('.remove-track-btn');
         if (removeBtn) {
+            // Первую строку удалить нельзя. У всех остальных — можно.
             if (index === 0) removeBtn.classList.add('hidden');
             else removeBtn.classList.remove('hidden');
         }
@@ -239,11 +240,19 @@ function addTrackField(initial = null) {
 
     const div = document.createElement('div');
     div.className = 'track-upload-row';
+    div.draggable = true;
     if (initial && initial.id) div.dataset.trackId = initial.id;
 
     const fileId = 'audio-' + Date.now() + Math.random().toString(36).substr(2, 5);
 
     div.innerHTML = `
+        <span class="track-drag-handle" title="Перетащить" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/>
+                <circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/>
+                <circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/>
+            </svg>
+        </span>
         <span class="track-counter"></span>
         <button type="button" class="track-play-btn" title="Слушать">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
@@ -330,6 +339,56 @@ function addTrackField(initial = null) {
 
 document.getElementById('add-track-btn')?.addEventListener('click', () => addTrackField());
 
+// ---------- Drag&drop треков ----------
+(function initTrackDragAndDrop() {
+    const container = document.getElementById('tracks-container');
+    if (!container) return;
+
+    let dragEl = null;
+
+    container.addEventListener('dragstart', (e) => {
+        const row = e.target.closest('.track-upload-row');
+        if (!row) return;
+        dragEl = row;
+        row.classList.add('is-dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        // firefox требует хоть какие-то данные
+        try { e.dataTransfer.setData('text/plain', ''); } catch {}
+    });
+
+    container.addEventListener('dragover', (e) => {
+        if (!dragEl) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+
+        const afterEl = getDragAfterElement(container, e.clientY);
+        if (afterEl == null) container.appendChild(dragEl);
+        else if (afterEl !== dragEl) container.insertBefore(dragEl, afterEl);
+    });
+
+    container.addEventListener('drop', (e) => {
+        e.preventDefault();
+    });
+
+    container.addEventListener('dragend', () => {
+        if (dragEl) dragEl.classList.remove('is-dragging');
+        dragEl = null;
+        updateTrackCounters();
+    });
+
+    function getDragAfterElement(containerEl, y) {
+        const draggableEls = [...containerEl.querySelectorAll('.track-upload-row:not(.is-dragging)')];
+        return draggableEls.reduce((closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = y - box.top - box.height / 2;
+            if (offset < 0 && offset > closest.offset) {
+                return { offset, element: child };
+            }
+            return closest;
+        }, { offset: Number.NEGATIVE_INFINITY, element: null }).element;
+    }
+})();
+
 document.getElementById('dashboard-close-btn')?.addEventListener('click', () => {
     audio.pause();
     document.querySelectorAll('.track-play-btn').forEach(b => {
@@ -340,7 +399,6 @@ document.getElementById('dashboard-close-btn')?.addEventListener('click', () => 
 
 // ---------- Общая функция сохранения релиза ----------
 async function saveReleaseToDb(mode) {
-    // mode: 'publish' | 'archive'
     const submitBtn = document.querySelector('#upload-release-form button[type="submit"]');
     const archiveBtn = document.getElementById('dash-archive-btn');
 
@@ -369,7 +427,6 @@ async function saveReleaseToDb(mode) {
     try {
         const todayDate = new Date().toISOString().split('T')[0];
 
-        // 1. Обложка
         let coverUrl = editingReleaseData?.cover_url || '';
         if (croppedBlob) {
             const coverName = `${Date.now()}_${Math.random().toString(36).substring(7)}.jpg`;
@@ -379,7 +436,6 @@ async function saveReleaseToDb(mode) {
             coverUrl = window.supabaseClient.storage.from('covers').getPublicUrl(coverName).data.publicUrl;
         }
 
-        // 2. Релиз
         let release;
         if (editingReleaseId) {
             const updateData = {
@@ -388,8 +444,6 @@ async function saveReleaseToDb(mode) {
                 label,
                 is_archived: mode === 'archive',
             };
-            // Если публикуем окончательно — ставим сегодняшнюю дату.
-            // Если в архив — дату не трогаем (уже null или прежняя).
             if (mode === 'publish') updateData.release_date = todayDate;
 
             const { data: updated, error: relErr } = await window.supabaseClient
@@ -400,7 +454,6 @@ async function saveReleaseToDb(mode) {
             if (relErr) throw relErr;
             release = updated;
         } else {
-            // Новый релиз
             const insertData = {
                 user_id: dashboardUser.id,
                 title, artist,
@@ -417,7 +470,6 @@ async function saveReleaseToDb(mode) {
             release = created;
         }
 
-        // 3. Треки
         const trackRows = document.querySelectorAll('.track-upload-row');
         let trackIndex = 1;
 
@@ -480,13 +532,11 @@ async function saveReleaseToDb(mode) {
     }
 }
 
-// ---------- Отправка формы (Опубликовать) ----------
 document.getElementById('upload-release-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     await saveReleaseToDb('publish');
 });
 
-// ---------- Кнопка «В архив» ----------
 document.getElementById('dash-archive-btn')?.addEventListener('click', async () => {
     const msg = editingReleaseId
         ? 'Отправить релиз в архив? Он будет виден только в вашем профиле.'

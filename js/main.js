@@ -7,6 +7,33 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1. Найти все DOM-элементы
     initDom();
 
+    // 1.1 Обработчики для элементов, у которых мы убрали inline onclick (для Discord CSP)
+    document.getElementById('dashboard-close-btn')?.addEventListener('click', () => {
+        document.getElementById('dashboard-modal').classList.add('hidden');
+    });
+
+    document.getElementById('mobile-nav-home')?.addEventListener('click', () => {
+        window.history.pushState({}, '', '/');
+        handleRouting();
+    });
+
+    document.getElementById('mobile-nav-search')?.addEventListener('click', () => {
+        document.getElementById('search-input').focus();
+        window.scrollTo(0, 0);
+    });
+
+    document.getElementById('mobile-nav-guess')?.addEventListener('click', () => {
+        window.history.pushState({}, '', '/guess');
+        handleRouting();
+    });
+
+    document.getElementById('mobile-nav-profile')?.addEventListener('click', () => {
+        document.getElementById('auth-container').click();
+    });
+
+    // 1.2 Инициализация авторизации
+    initAuth();
+
     // 1.5 Левая панель навигации
     initSidebar();
 
@@ -24,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 5. Эквалайзер
     initEqualizer();
-        // 5.5 Полноэкранный визуализатор
+    // 5.5 Полноэкранный визуализатор
     initVisualizer();
 
     // 6. Обработчики плеера
@@ -64,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
     })();
 
     // 11. Загружаем данные и запускаем сайт
-        Promise.all([
+    Promise.all([
         fetch('data.json').then(r => r.json()),
         fetch('artists.json').then(r => r.json()).catch(() => []),
         fetch('text.json').then(r => r.json()).catch(() => []),
@@ -76,58 +103,137 @@ document.addEventListener('DOMContentLoaded', () => {
         fetch('custom-playlists.json').then(r => r.json()).catch(() => []),
         fetch('feats.json').then(r => r.json()).catch(() => ({}))
     ])
-    .then(([albumsData, artistsData, textData, trackCoverData, critics, aoyData, liveData, releaseInfoData, customPlaylistsData, featsDataRaw]) => {
-        allAlbums = albumsData;
+    .then(async ([albumsData, artistsData, textData, trackCoverData, critics, aoyData, liveData, releaseInfoData, customPlaylistsData, featsDataRaw]) => {
+
+        let baseAlbums = albumsData || [];
+
+        // ★ Подгружаем релизы из Supabase (ТОЛЬКО НЕ АРХИВНЫЕ)
+        try {
+            if (window.supabaseClient) {
+                const { data: dbReleases, error } = await window.supabaseClient
+                    .from('releases')
+                    .select('*, tracks(*)')
+                    .eq('is_archived', false)
+                    .order('created_at', { ascending: false });
+
+                if (!error && dbReleases) {
+                    const formattedDbAlbums = dbReleases.map(rel => ({
+                        title: rel.title,
+                        artist: rel.artist,
+                        cover: rel.cover_url,
+                        date: rel.release_date,
+                        label: rel.label,
+                        tracks: (rel.tracks || []).map(t => ({
+                            file: t.file_url,
+                            title: t.title,
+                            duration: t.duration,
+                            plays: "0",
+                            feat_artists: t.feat_artists || []
+                        }))
+                    }));
+
+                    baseAlbums = [...formattedDbAlbums, ...albumsData];
+                }
+            }
+        } catch (e) {
+            console.warn("Не удалось загрузить релизы из БД:", e);
+        }
+
+        allAlbums = baseAlbums;
 
         artistsMap = {};
-        artistsData.forEach(a => { artistsMap[a.name] = a; });
+        if (Array.isArray(artistsData)) artistsData.forEach(a => { artistsMap[a.name] = a; });
 
         texts = {};
-        textData.forEach(t => { texts[t.file] = t.text; });
+        if (Array.isArray(textData)) textData.forEach(t => { texts[t.file] = t.text; });
 
         trackCovers = {};
-        trackCoverData.forEach(t => { trackCovers[t.file] = t.cover; });
+        if (Array.isArray(trackCoverData)) trackCoverData.forEach(t => { trackCovers[t.file] = t.cover; });
 
-        criticsData = critics;
+        criticsData = critics || [];
         liveTexts = liveData || {};
         releaseInfo = releaseInfoData || {};
         featsData = featsDataRaw || {};
-        buildCustomPlaylists(customPlaylistsData);
+
+        try {
+            buildCustomPlaylists(customPlaylistsData);
+        } catch (e) { console.error('Ошибка кастомных плейлистов:', e); }
+
+                // ★ Подгружаем плейлисты, созданные через админку
+        try {
+            const { data: dbPlaylists, error: plErr } = await window.supabaseClient
+                .from('playlists')
+                .select('*, playlist_tracks(*)')
+                .order('created_at', { ascending: false });
+
+            if (!plErr && Array.isArray(dbPlaylists)) {
+                dbPlaylists.forEach(pl => {
+                    const tracks = (pl.playlist_tracks || [])
+                        .sort((a, b) => (a.position || 0) - (b.position || 0))
+                        .map(t => {
+                            const info = findTrackDataByFile(t.track_file);
+                            return {
+                                file: t.track_file,
+                                title: t.track_title || (info && info.title) || t.track_file,
+                                artist: t.track_artist || (info && info.artist) || '',
+                                cover: t.track_cover || (info && info.cover) || 'placeholder.jpg',
+                                albumTitle: (info && info.albumTitle) || '',
+                                duration: (info && info.duration) || '0:00',
+                                plays: '',
+                            };
+                        });
+                    customPlaylists.push({
+                        id: pl.id,
+                        title: pl.title,
+                        cover: pl.cover_url || 'photo/placeholder.jpg',
+                        description: pl.description || '',
+                        tracks,
+                    });
+                });
+                if (typeof renderCustomPlaylists === 'function') renderCustomPlaylists();
+            }
+        } catch (e) {
+            console.warn('Не удалось загрузить плейлисты из БД:', e);
+        }
+
+        try {
+            if (typeof loadPlayCounts === 'function') {
+                await loadPlayCounts();
+            }
+        } catch (e) { console.warn('Статистика не загрузилась:', e); }
 
         // Рендер секций
-        buildUniqueArtists(albumsData);
-        buildPlaylists();
+        try { buildUniqueArtists(allAlbums); } catch (e) { console.error('buildUniqueArtists:', e); }
+        try { buildPlaylists(); } catch (e) { console.error('buildPlaylists:', e); }
 
-        const shuffled = [...albumsData].sort(() => Math.random() - 0.5);
-        renderAlbums(shuffled);
+        try {
+            setupForYouSort();
+            renderAlbums(sortAlbums(allAlbums, currentForYouSort));
+        } catch (e) { console.error('renderAlbums (Для вас):', e); }
 
-        generateAutoPlaylists();
-        renderRecent();
-        renderArtistOfYear(aoyData);
-        renderNewReleases();
+        try { generateAutoPlaylists(); } catch (e) { console.error('generateAutoPlaylists:', e); }
+        try { renderRecent(); } catch (e) { console.error('renderRecent:', e); }
+        try { renderArtistOfYear(aoyData); } catch (e) { console.error('renderArtistOfYear:', e); }
+        try { renderNewReleases(); } catch (e) { console.error('renderNewReleases:', e); }
 
         callFitAfterRender();
 
         // Роутинг
-        handleRouting();
+        try {
+            handleRouting();
+            goToSlide(currentSlide);
+            startCarouselAuto();
+            updatePlaybackUI();
+        } catch (e) { console.error('Routing error:', e); }
 
-        goToSlide(currentSlide);
-        startCarouselAuto();
-        updatePlaybackUI();
-
-        // Восстановление плеера (только если мы на корне и не через share-параметры)
-        if (!initialPath &&
-            (getRelativePath() === '/' || getRelativePath() === BASE_PATH.replace(/\/$/, ''))) {
+        if (!initialPath && (getRelativePath() === '/' || getRelativePath() === BASE_PATH.replace(/\/$/, ''))) {
             restorePlayerFromState();
         }
 
-        // Обработка ?share=... (карточки релизов/треков/плейлистов)
-        tryHandleShareParams();
-
-        // Спонсоры
-        loadSponsorsFromJson();
+        try { tryHandleShareParams(); } catch (e) { console.error('share params:', e); }
+        try { loadSponsorsFromJson(); } catch (e) { console.error('sponsors:', e); }
     })
-    .catch(err => console.error('Ошибка загрузки данных:', err));
+    .catch(err => console.error('КРИТИЧЕСКАЯ ОШИБКА ЗАГРУЗКИ ДАННЫХ:', err));
 
     // 12. Клик по <a> — перехват внутренних ссылок
     document.addEventListener('click', function(e) {
@@ -172,7 +278,6 @@ document.addEventListener('DOMContentLoaded', () => {
         window.__popstateTimer = setTimeout(handleRouting, 0);
     });
 
-    // Обновление активного пункта сайдбара при каждом роутинге
     window.addEventListener('popstate', () => updateSidebarActive());
 
     // 14. Публичный API для внешнего кода
@@ -185,6 +290,5 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // 15. Глобальный перехватчик кликов по именам артистов
-    // ★ capture: true — срабатывает ПЕРВЫМ, до всех локальных обработчиков
     document.addEventListener('click', handleArtistLinkClick, true);
 });

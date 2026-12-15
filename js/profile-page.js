@@ -1,0 +1,1058 @@
+// ============================================================
+// js/profile-page.js — Личный кабинет (юзер / артист / админ) — v2
+// ============================================================
+
+let __profileViewArtist = null;
+
+// ---------- Вход в личный кабинет ----------
+async function openProfilePage(artistName = null) {
+    const page = document.getElementById('profile-page');
+    if (!page) return;
+
+    if (!currentUser || !currentProfile) {
+        alert('Войдите, чтобы открыть личный кабинет');
+        return;
+    }
+
+    if (typeof stopGlobalShuffle === 'function') stopGlobalShuffle();
+
+    page.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+
+    if (currentProfile.role === 'artist') {
+        __profileViewArtist = currentProfile.artist_id || '';
+    } else if (currentProfile.role === 'admin') {
+        __profileViewArtist = artistName || __profileViewArtist || currentProfile.artist_id || '';
+    } else {
+        __profileViewArtist = null;
+    }
+
+    await renderProfilePage();
+}
+
+function closeProfilePage() {
+    const page = document.getElementById('profile-page');
+    if (!page) return;
+    page.classList.add('hidden');
+    page.innerHTML = '';
+    document.body.style.overflow = '';
+}
+
+// ---------- Рендер ----------
+async function renderProfilePage() {
+    const page = document.getElementById('profile-page');
+    if (!page) return;
+
+    const isArtist = currentProfile.role === 'artist';
+    const isAdmin  = currentProfile.role === 'admin';
+    const isStaff  = isArtist || isAdmin;
+
+    const userStats = await loadCurrentMonthStats();
+    const top5  = userStats.slice(0, 5);
+    const top50 = userStats;
+
+    const favTracks = favorites.map(f => ({
+        file: f.file,
+        title: f.title,
+        artist: f.artist,
+        cover: f.cover || 'placeholder.jpg',
+    }));
+
+    const totalSeconds30d = await loadTotalSecondsLast30d();
+
+    const header = isStaff ? renderStaffHeader() : renderUserHeader();
+
+    let body = '';
+
+    body += `
+        <section class="profile-section">
+            <h2 class="profile-section-title">
+                Топ треков за месяц
+                ${top50.length > 5 ? `<button class="profile-section-toggle" id="profile-show-all">Открыть все</button>` : ''}
+            </h2>
+            ${top5.length > 0 ? renderTrackListHTML(top5, false) : `<div class="profile-archive-empty">Ты ещё ничего не слушал в этом месяце</div>`}
+        </section>
+    `;
+
+    body += `
+        <section class="profile-section">
+            <div class="profile-favorites">
+                <div class="profile-favorites-title">Избранное</div>
+                ${favTracks.length > 0 ? `
+                    <div class="profile-favorites-track">
+                        ${favTracks.map(f => `
+                            <div class="profile-favorites-item" data-file="${escapeHtml(f.file)}">
+                                <img src="${resolveCoverUrl(f.cover)}" alt=""
+                                     onerror="this.src='photo/placeholder.jpg'">
+                                <button class="fav-play-btn" type="button" title="Слушать">
+                                    ${getPlaySvg(14)}
+                                </button>
+                                <div class="title">${escapeHtml(f.title)}</div>
+                                <div class="artist">${escapeHtml(f.artist || '')}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : `<div class="profile-favorites-empty">Пока пусто. Добавляй треки в избранное, и они появятся здесь.</div>`}
+            </div>
+        </section>
+    `;
+
+    body += `
+        <section class="profile-section">
+            <div class="profile-total-card">
+                <div class="profile-total-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="profile-total-value">${formatProfileTime(totalSeconds30d)}</div>
+                    <div class="profile-total-label">Прослушано на Fartify за последние 30 дней</div>
+                </div>
+            </div>
+        </section>
+    `;
+
+    if (isStaff && __profileViewArtist) {
+        body += await renderStaffSections(__profileViewArtist);
+    }
+
+    page.innerHTML = `
+        <div class="profile-inner">
+            <div class="profile-topbar">
+                <button class="profile-back-btn" id="profile-back-btn">← На главную</button>
+            </div>
+            ${header}
+            ${body}
+        </div>
+    `;
+
+    page.querySelector('#profile-back-btn')?.addEventListener('click', closeProfilePage);
+    page.querySelector('#profile-show-all')?.addEventListener('click', () => openAllTracksModal(top50));
+
+    page.querySelectorAll('.profile-track-row').forEach(row => {
+        row.addEventListener('click', () => {
+            playProfileTrack(row.dataset.file);
+        });
+    });
+
+    // ★ Избранное — играет трек и делает очередь из всех избранных
+    page.querySelectorAll('.profile-favorites-item').forEach(item => {
+        item.addEventListener('click', (e) => {
+            if (e.target.closest('.fav-play-btn')) return;
+            const file = item.dataset.file;
+            playFavoritesFrom(file);
+        });
+    });
+    page.querySelectorAll('.fav-play-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const item = btn.closest('.profile-favorites-item');
+            if (item) playFavoritesFrom(item.dataset.file);
+        });
+    });
+
+    page.querySelector('#profile-artist-avatar-edit')?.addEventListener('click', () => {
+        openArtistAvatarEditor();
+    });
+
+    page.querySelector('#profile-add-release-btn')?.addEventListener('click', () => {
+        if (typeof openDashboard === 'function') openDashboard({ editReleaseId: null });
+    });
+
+    page.querySelector('#profile-artist-select')?.addEventListener('change', (e) => {
+        __profileViewArtist = e.target.value;
+        renderProfilePage();
+    });
+
+    page.querySelectorAll('.profile-archive-edit-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.releaseId;
+            closeProfilePage();
+            if (typeof openDashboard === 'function') openDashboard({ editReleaseId: id });
+        });
+    });
+
+    page.querySelectorAll('.profile-archive-card').forEach(card => {
+        card.addEventListener('click', () => {
+            const id = card.dataset.releaseId;
+            openArchivedReleaseModal(id);
+        });
+    });
+
+    if (typeof updatePlaybackUI === 'function') updatePlaybackUI();
+}
+
+// ---------- Шапка: юзер ----------
+function renderUserHeader() {
+    return `
+        <header class="profile-header">
+            <div class="profile-avatar-wrap">
+                <img class="profile-avatar" src="${currentProfile.avatar_url || 'photo/placeholder.jpg'}" alt=""
+                     onerror="this.src='photo/placeholder.jpg'">
+            </div>
+            <div class="profile-names">
+                <div class="profile-name-main">${escapeHtml(currentProfile.username || 'Пользователь')}</div>
+                <div class="profile-name-sub">
+                    ${escapeHtml(currentProfile.discord_id || '')}
+                    <span class="profile-role-badge user">ПОЛЬЗОВАТЕЛЬ</span>
+                </div>
+            </div>
+        </header>
+    `;
+}
+
+// ---------- Шапка: артист / админ ----------
+function renderStaffHeader() {
+    const artistName = __profileViewArtist || currentProfile.artist_id || 'Артист';
+    const artistData = artistsMap[artistName] || {};
+    const artistPhoto =
+        currentProfile.artist_avatar_url ||
+        artistData.photo ||
+        artistData.avatar ||
+        artistData.image ||
+        'placeholder.jpg';
+
+    const artistOptions = Object.values(artistsMap)
+        .map(a => a.name)
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b));
+
+    const selectHTML = currentProfile.role === 'admin' ? `
+        <select class="profile-artist-select" id="profile-artist-select">
+            ${artistOptions.map(n => `<option value="${escapeHtml(n)}" ${n === artistName ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}
+        </select>
+    ` : '';
+
+    const roleBadgeHTML = `
+        <span class="profile-role-badge ${currentProfile.role === 'admin' ? 'admin' : 'artist'}">
+            ${currentProfile.role === 'admin' ? 'АДМИН' : 'АРТИСТ'}
+        </span>
+    `;
+
+    return `
+        <header class="profile-header">
+            <div class="profile-avatar-wrap">
+                <img class="profile-avatar profile-avatar-editable"
+                     id="profile-artist-avatar-edit"
+                     src="${resolveCoverUrl(artistPhoto)}"
+                     alt=""
+                     onerror="this.src='photo/placeholder.jpg'">
+                <span class="profile-avatar-edit-hint" title="Заменить аватар артиста">✎</span>
+                <img class="profile-user-avatar-small"
+                     src="${currentProfile.avatar_url || 'photo/placeholder.jpg'}"
+                     alt=""
+                     onerror="this.src='photo/placeholder.jpg'">
+            </div>
+            <div class="profile-names">
+                <div class="profile-name-main">${escapeHtml(artistName)}</div>
+                <div class="profile-name-sub">
+                    ${escapeHtml(currentProfile.username || '')}
+                    ${roleBadgeHTML}
+                </div>
+            </div>
+            <div class="profile-header-actions">
+                ${selectHTML}
+                <button class="profile-add-release-btn" id="profile-add-release-btn">
+                    + Добавить релиз
+                </button>
+            </div>
+        </header>
+    `;
+}
+
+// ---------- Блоки артиста ----------
+async function renderStaffSections(artistName) {
+    let html = '';
+
+    const archiveReleases = await loadArchivedReleases(artistName);
+    html += `
+        <section class="profile-section">
+            <h2 class="profile-section-title">Архив</h2>
+            ${archiveReleases.length > 0 ? `
+                <div class="profile-archive-grid">
+                    ${archiveReleases.map(r => `
+                        <div class="profile-archive-card" data-release-id="${escapeHtml(r.id)}" style="cursor:pointer;">
+                            <div class="album-card">
+                                <img src="${resolveCoverUrl(r.cover_url)}" alt=""
+                                     onerror="this.src='photo/placeholder.jpg'">
+                                <div class="title">${escapeHtml(r.title)}</div>
+                                <div class="artist">${escapeHtml(r.artist)}</div>
+                                <div class="date">Архив · ${r.tracks?.length || 0} треков</div>
+                                <button class="profile-archive-edit-btn" data-release-id="${escapeHtml(r.id)}" type="button">
+                                    Редактировать
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            ` : `<div class="profile-archive-empty">Архив пуст. Отправь релиз в архив из меню загрузки.</div>`}
+        </section>
+    `;
+
+// ★ Только админу — раздел «Плейлисты»
+    if (currentProfile.role === 'admin') {
+        const playlists = await loadAdminPlaylists();
+        html += renderAdminPlaylistsSection(playlists);
+    }
+
+    if (typeof getArtistDeduplicatedStats === 'function') {
+        const stats = getArtistDeduplicatedStats(artistName);
+        const artistAlbums = allAlbums.filter(a => a.artist === artistName && !a.is_archived);
+
+        if (stats.topTracks.length > 0) {
+            html += `
+                <section class="profile-section">
+                    <h2 class="profile-section-title">Популярные треки</h2>
+                    ${renderTrackListHTML(stats.topTracks.map(t => ({
+                        title: t.title,
+                        artist: artistName,
+                        cover: t.cover,
+                        seconds: t.plays || 0,
+                        plays: 0,
+                        file: t.file
+                    })), false)}
+                </section>
+            `;
+        }
+
+        if (artistAlbums.length > 0) {
+            html += `
+                <section class="profile-section">
+                    <h2 class="profile-section-title">Музыка</h2>
+                    <div class="albums-grid">
+                        ${artistAlbums.map(album => `
+                            <a class="album-card" href="${BASE_PATH}release/${encodeURIComponent(album.title)}"
+                               data-album-title="${escapeHtml(album.title)}"
+                               data-album-artist="${escapeHtml(album.artist)}">
+                                <img src="${resolveCoverUrl(album.cover)}" alt=""
+                                     onerror="this.src='photo/placeholder.jpg'">
+                                <button class="album-play-btn" title="Играть">${getPlaySvg(20)}</button>
+                                <div class="title">${escapeHtml(album.title)}</div>
+                                <div class="artist">${escapeHtml(album.artist)}</div>
+                                <div class="date">${formatReleaseDate(album.date)}</div>
+                            </a>
+                        `).join('')}
+                    </div>
+                </section>
+            `;
+        }
+    }
+
+    return html;
+}
+
+// ---------- Список треков ----------
+function renderTrackListHTML(tracks, showAll = false) {
+    if (!tracks || tracks.length === 0) {
+        return `<div class="profile-archive-empty">Нет треков</div>`;
+    }
+    return `
+        <div class="profile-tracks-list">
+            ${tracks.map((t, i) => `
+                <div class="profile-track-row" data-file="${escapeHtml(t.file || '')}">
+                    <div class="profile-track-num">${i + 1}</div>
+                    <img class="profile-track-cover" src="${resolveCoverUrl(t.cover || 'placeholder.jpg')}" alt=""
+                         onerror="this.src='photo/placeholder.jpg'">
+                    <div class="profile-track-info">
+                        <div class="profile-track-title">${escapeHtml(t.title || 'Без названия')}</div>
+                        <div class="profile-track-artist">${escapeHtml(t.artist || '')}</div>
+                    </div>
+                    <div class="profile-track-stat">
+                        <div class="profile-track-time">${formatProfileTime(t.seconds || 0)}</div>
+                        ${t.plays ? `<div class="profile-track-plays">${t.plays} прослуш.</div>` : ''}
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+    `;
+}
+
+// ---------- Загрузка статистики за текущий месяц ----------
+async function loadCurrentMonthStats() {
+    try {
+        const { data: { user } } = await window.supabaseClient.auth.getUser();
+        if (!user) return [];
+
+        const now = new Date();
+        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+        const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+        const monthFrom = monthStart.toISOString().split('T')[0];
+        const monthTo = monthEnd.toISOString().split('T')[0];
+
+        const { data, error } = await window.supabaseClient
+            .from('user_track_stats')
+            .select('*')
+            .eq('user_id', user.id)
+            .gte('month', monthFrom)
+            .lt('month', monthTo)
+            .order('seconds_listened', { ascending: false });
+
+        if (error || !data) return [];
+
+        const map = {};
+        data.forEach(row => {
+            const f = row.file;
+            if (!map[f]) map[f] = { file: f, seconds: 0, plays: 0 };
+            map[f].seconds += Number(row.seconds_listened) || 0;
+            map[f].plays   += Number(row.plays) || 0;
+        });
+
+        return Object.values(map).map(t => {
+            const info = findTrackInfoByFile(t.file);
+            return {
+                file: t.file,
+                title: info?.title || t.file.split('/').pop(),
+                artist: info?.artist || '',
+                cover: info?.cover || 'placeholder.jpg',
+                seconds: t.seconds,
+                plays: t.plays,
+            };
+        }).sort((a, b) => b.seconds - a.seconds);
+    } catch (e) {
+        console.warn('[profile] loadCurrentMonthStats error:', e);
+        return [];
+    }
+}
+
+async function loadTotalSecondsLast30d() {
+    try {
+        const { data: { user } } = await window.supabaseClient.auth.getUser();
+        if (!user) return 0;
+
+        const d = new Date();
+        d.setDate(d.getDate() - 30);
+        const since = d.toISOString();
+
+        const { data, error } = await window.supabaseClient
+            .from('user_track_stats')
+            .select('seconds_listened, last_played_at')
+            .eq('user_id', user.id)
+            .gte('last_played_at', since);
+
+        if (error || !data) return 0;
+        return data.reduce((sum, r) => sum + (Number(r.seconds_listened) || 0), 0);
+    } catch (e) {
+        return 0;
+    }
+}
+
+async function loadArchivedReleases(artistName) {
+    try {
+        let query = window.supabaseClient
+            .from('releases')
+            .select('*, tracks(*)')
+            .eq('is_archived', true)
+            .order('created_at', { ascending: false });
+
+        if (currentProfile.role !== 'admin' && artistName) {
+            query = query.eq('artist', artistName);
+        }
+
+        const { data, error } = await query;
+        if (error || !data) return [];
+        return data;
+    } catch (e) {
+        return [];
+    }
+}
+
+function findTrackInfoByFile(file) {
+    if (!file) return null;
+    const clean = String(file).split('/').pop();
+    for (const album of allAlbums) {
+        if (!Array.isArray(album.tracks)) continue;
+        const t = album.tracks.find(x => x.file === file || String(x.file).split('/').pop() === clean);
+        if (t) {
+            return {
+                title: t.title,
+                artist: album.artist,
+                cover: resolveTrackCover(t, album),
+            };
+        }
+    }
+    return null;
+}
+
+// ---------- Воспроизведение трека из профиля ----------
+function playProfileTrack(file) {
+    if (!file) return;
+    const clean = String(file).split('/').pop();
+
+    for (const album of allAlbums) {
+        if (!Array.isArray(album.tracks)) continue;
+        const idx = album.tracks.findIndex(x => x.file === file || String(x.file).split('/').pop() === clean);
+        if (idx !== -1) {
+            clearManualContext();
+            stopGlobalShuffle();
+            currentAlbum = album;
+            playTrackByIndex(idx);
+            return;
+        }
+    }
+}
+
+// ★ Воспроизведение избранного: играет + очередь = все избранные
+function playFavoritesFrom(startFile) {
+    if (!startFile || !Array.isArray(favorites) || favorites.length === 0) return;
+
+    const queueTracks = favorites.map(f => ({
+        file: f.file,
+        title: f.title,
+        artist: f.artist || '',
+        cover: f.cover || 'placeholder.jpg',
+        albumTitle: f.albumTitle || 'Избранное',
+        duration: f.duration || '0:00',
+        plays: f.plays || '',
+    }));
+
+    const startIndex = queueTracks.findIndex(t => t.file === startFile);
+    if (startIndex === -1) return;
+
+    clearManualContext();
+    stopGlobalShuffle();
+
+    currentAlbum = {
+        artist: 'Избранное',
+        cover: queueTracks[0]?.cover || 'placeholder.jpg',
+        title: 'Избранное',
+        tracks: queueTracks,
+        isPlaylist: true,
+        playlistTitle: 'Избранное',
+    };
+
+    playTrackByIndex(startIndex);
+}
+
+// ---------- Модалка «Все треки» ----------
+function openAllTracksModal(tracks) {
+    let modal = document.getElementById('profile-all-tracks-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'profile-all-tracks-modal';
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <div class="modal-content" style="max-width: 700px;">
+                <span class="close" id="profile-all-tracks-close">&times;</span>
+                <h2 style="margin-bottom: 20px; font-weight: 800; font-size: 22px;">Все треки за месяц</h2>
+                <div class="profile-all-tracks-list" id="profile-all-tracks-list"></div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        modal.querySelector('#profile-all-tracks-close').addEventListener('click', () => {
+            modal.classList.add('hidden');
+        });
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.add('hidden');
+        });
+    }
+
+    const list = modal.querySelector('#profile-all-tracks-list');
+    list.innerHTML = renderTrackListHTML(tracks, true);
+
+    list.querySelectorAll('.profile-track-row').forEach(row => {
+        row.addEventListener('click', () => {
+            playProfileTrack(row.dataset.file);
+        });
+    });
+
+    modal.classList.remove('hidden');
+}
+
+// ---------- Модалка архивного релиза ----------
+async function openArchivedReleaseModal(releaseId) {
+    const { data, error } = await window.supabaseClient
+        .from('releases')
+        .select('*, tracks(*)')
+        .eq('id', releaseId)
+        .single();
+
+    if (error || !data) {
+        alert('Не удалось загрузить релиз');
+        return;
+    }
+
+    let modal = document.getElementById('profile-archive-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'profile-archive-modal';
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <div class="modal-content" style="max-width: 700px;">
+                <span class="close" id="profile-archive-close">&times;</span>
+                <div class="modal-main">
+                    <div class="modal-header">
+                        <img id="profile-archive-cover" src="" alt="" style="width: 160px; height: 160px; object-fit: cover; border-radius: 14px;">
+                        <div class="modal-info">
+                            <span class="modal-type-label">Архив</span>
+                            <h2 id="profile-archive-title"></h2>
+                            <div id="profile-archive-artist" class="modal-meta"></div>
+                            <div class="modal-actions" style="margin-top: 14px;">
+                                <button id="profile-archive-edit-btn" class="modal-play-btn" style="border-radius: 14px; width: auto; padding: 0 26px; height: 52px; font-weight: 800; font-size: 14px;">
+                                    Редактировать
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-tracks-table">
+                        <ul id="profile-archive-tracks" class="tracks-list"></ul>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        modal.querySelector('#profile-archive-close').addEventListener('click', () => modal.classList.add('hidden'));
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+    }
+
+    modal.querySelector('#profile-archive-cover').src = resolveCoverUrl(data.cover_url);
+    modal.querySelector('#profile-archive-title').textContent = data.title;
+    modal.querySelector('#profile-archive-artist').textContent = data.artist;
+
+    const tracksList = modal.querySelector('#profile-archive-tracks');
+    tracksList.innerHTML = '';
+
+    (data.tracks || []).forEach((t, i) => {
+        const row = document.createElement('li');
+        row.className = 'track-row';
+        row.innerHTML = `
+            <span class="track-num">${i + 1}</span>
+            <div class="track-title-col">
+                <span>${escapeHtml(t.title)}</span>
+            </div>
+            <span class="track-duration">${escapeHtml(t.duration || '')}</span>
+        `;
+        row.addEventListener('click', () => {
+            currentAlbum = {
+                artist: data.artist,
+                cover: data.cover_url,
+                title: data.title,
+                tracks: data.tracks.map(x => ({
+                    file: x.file_url,
+                    title: x.title,
+                    artist: data.artist,
+                    cover: data.cover_url,
+                    duration: x.duration,
+                })),
+            };
+            clearManualContext();
+            stopGlobalShuffle();
+            playTrackByIndex(i);
+            modal.classList.add('hidden');
+        });
+        tracksList.appendChild(row);
+    });
+
+    modal.querySelector('#profile-archive-edit-btn').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        closeProfilePage();
+        if (typeof openDashboard === 'function') openDashboard({ editReleaseId: releaseId });
+    });
+
+    modal.classList.remove('hidden');
+}
+
+// ---------- Замена аватара артиста ----------
+function openArtistAvatarEditor() {
+    if (typeof Cropper === 'undefined') {
+        alert('Кроппер не загружен');
+        return;
+    }
+
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+
+    input.addEventListener('change', () => {
+        const file = input.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const cropModal = document.getElementById('crop-modal');
+            const cropImg = document.getElementById('crop-image');
+            cropImg.src = event.target.result;
+            cropModal.classList.remove('hidden');
+
+            let cropper = new Cropper(cropImg, {
+                aspectRatio: 1,
+                viewMode: 1,
+                background: false,
+                autoCropArea: 1,
+            });
+
+            const onSave = async () => {
+                cropper.getCroppedCanvas({ width: 600, height: 600 }).toBlob(async (blob) => {
+                    const artistName = __profileViewArtist;
+                    if (!artistName) return;
+
+                    const filename = `artist_avatar_${Date.now()}.jpg`;
+                    const { error: uploadErr } = await window.supabaseClient.storage
+                        .from('covers')
+                        .upload(filename, blob);
+                    if (uploadErr) {
+                        alert('Ошибка загрузки: ' + uploadErr.message);
+                        return;
+                    }
+                    const publicUrl = window.supabaseClient.storage.from('covers').getPublicUrl(filename).data.publicUrl;
+
+                    const { data: { user } } = await window.supabaseClient.auth.getUser();
+                    if (user) {
+                        await window.supabaseClient.from('profiles').update({
+                            artist_avatar_url: publicUrl
+                        }).eq('id', user.id);
+                    }
+
+                    if (artistsMap[artistName]) {
+                        artistsMap[artistName].photo = publicUrl;
+                    }
+
+                    cropper.destroy();
+                    cropper = null;
+                    cropModal.classList.add('hidden');
+                    renderProfilePage();
+                }, 'image/jpeg', 0.9);
+            };
+
+            const saveBtn = document.getElementById('crop-save');
+            const cancelBtn = document.getElementById('crop-cancel');
+
+            const newSaveBtn = saveBtn.cloneNode(true);
+            saveBtn.parentNode.replaceChild(newSaveBtn, saveBtn);
+            newSaveBtn.addEventListener('click', onSave);
+
+            const newCancelBtn = cancelBtn.cloneNode(true);
+            cancelBtn.parentNode.replaceChild(newCancelBtn, cancelBtn);
+            newCancelBtn.addEventListener('click', () => {
+                cropper.destroy();
+                cropper = null;
+                cropModal.classList.add('hidden');
+            });
+        };
+        reader.readAsDataURL(file);
+    });
+
+    input.click();
+}
+
+function formatProfileTime(sec) {
+    const num = Number(sec) || 0;
+    if (num <= 0) return '0 мин';
+    const h = Math.floor(num / 3600);
+    const m = Math.floor((num % 3600) / 60);
+    if (h > 0) return `${h} ч ${m} мин`;
+    return `${m} мин`;
+}
+
+// ============================================================
+// ПЛЕЙЛИСТЫ (только для админа)
+// ============================================================
+
+async function loadAdminPlaylists() {
+    try {
+        const { data, error } = await window.supabaseClient
+            .from('playlists')
+            .select('*, playlist_tracks(*)')
+            .order('created_at', { ascending: false });
+        if (error || !data) return [];
+        return data.map(pl => ({
+            id: pl.id,
+            title: pl.title,
+            cover_url: pl.cover_url || 'photo/placeholder.jpg',
+            description: pl.description || '',
+            tracks: (pl.playlist_tracks || [])
+                .sort((a, b) => (a.position || 0) - (b.position || 0))
+                .map(t => ({
+                    file: t.track_file,
+                    title: t.track_title || t.track_file,
+                    artist: t.track_artist || '',
+                    cover: t.track_cover || 'placeholder.jpg',
+                })),
+        }));
+    } catch (e) {
+        console.warn('[playlists] loadAdminPlaylists error:', e);
+        return [];
+    }
+}
+
+function renderAdminPlaylistsSection(playlists) {
+    const cards = playlists.map(pl => `
+        <div class="profile-playlist-card" data-playlist-id="${escapeHtml(pl.id)}">
+            <img src="${resolveCoverUrl(pl.cover_url || 'placeholder.jpg')}" alt=""
+                 onerror="this.src='photo/placeholder.jpg'">
+            <div class="profile-playlist-card-title">${escapeHtml(pl.title)}</div>
+            <div class="profile-playlist-card-meta">${pl.tracks.length} треков</div>
+            <button class="profile-playlist-edit-btn" data-playlist-id="${escapeHtml(pl.id)}" type="button">
+                Редактировать
+            </button>
+        </div>
+    `).join('');
+
+    return `
+        <section class="profile-section">
+            <h2 class="profile-section-title">
+                Плейлисты
+                <button class="profile-section-toggle" id="profile-new-playlist-btn" type="button">
+                    + Создать плейлист
+                </button>
+            </h2>
+            ${playlists.length > 0
+                ? `<div class="profile-playlists-grid">${cards}</div>`
+                : `<div class="profile-archive-empty">Пока нет плейлистов. Нажми «+ Создать плейлист».</div>`}
+        </section>
+    `;
+}
+
+// Модалка редактора плейлиста
+function openPlaylistEditor(playlistData = null) {
+    let modal = document.getElementById('profile-playlist-editor-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'profile-playlist-editor-modal';
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <div class="modal-content" style="max-width: 900px;">
+                <span class="close" id="profile-playlist-editor-close">&times;</span>
+                <h2 style="margin-bottom: 20px; font-weight: 800; font-size: 22px;" id="profile-playlist-editor-title">Новый плейлист</h2>
+
+                <div class="dash-grid" style="margin-bottom: 16px;">
+                    <div class="dash-group">
+                        <label>Название плейлиста</label>
+                        <input type="text" id="playlist-editor-name" class="dash-input" placeholder="Например: Лучшее 2026">
+                    </div>
+                    <div class="dash-group">
+                        <label>Ссылка на обложку (необязательно)</label>
+                        <input type="text" id="playlist-editor-cover" class="dash-input" placeholder="photo/placeholder.jpg">
+                    </div>
+                </div>
+
+                <div class="playlist-editor-columns">
+                    <div>
+                        <h3 class="playlist-editor-col-title">Треки в плейлисте (<span id="playlist-editor-count">0</span>)</h3>
+                        <ul id="playlist-editor-selected" class="playlist-editor-list"></ul>
+                    </div>
+                    <div>
+                        <h3 class="playlist-editor-col-title">Найти трек</h3>
+                        <input type="text" id="playlist-editor-search" class="dash-input" placeholder="Поиск по названию / артисту / альбому" style="margin-bottom: 12px;">
+                        <ul id="playlist-editor-results" class="playlist-editor-list"></ul>
+                    </div>
+                </div>
+
+                <div class="dash-footer-actions" style="margin-top: 20px;">
+                    <button type="button" id="playlist-editor-delete" class="dash-cancel-btn" style="display:none;">Удалить плейлист</button>
+                    <button type="button" id="playlist-editor-save" class="dash-submit-btn" style="flex: 1;">Сохранить</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        modal.querySelector('#profile-playlist-editor-close').addEventListener('click', () => modal.classList.add('hidden'));
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+    }
+
+    // состояние
+    let currentId = playlistData?.id || null;
+    let selectedTracks = playlistData ? [...playlistData.tracks] : [];
+    let allTracksFlat = [];
+
+    // собираем все треки из allAlbums (уникальные по file)
+    const seen = new Set();
+    allAlbums.forEach(album => {
+        (album.tracks || []).forEach(t => {
+            const key = t.file || '';
+            if (!key || seen.has(key)) return;
+            seen.add(key);
+            allTracksFlat.push({
+                file: key,
+                title: t.title || key,
+                artist: t.artist || album.artist || '',
+                album: album.title || '',
+                cover: resolveTrackCover(t, album),
+            });
+        });
+    });
+
+    const nameInput = modal.querySelector('#playlist-editor-name');
+    const coverInput = modal.querySelector('#playlist-editor-cover');
+    const searchInput = modal.querySelector('#playlist-editor-search');
+    const selectedEl = modal.querySelector('#playlist-editor-selected');
+    const resultsEl = modal.querySelector('#playlist-editor-results');
+    const countEl = modal.querySelector('#playlist-editor-count');
+    const deleteBtn = modal.querySelector('#playlist-editor-delete');
+    const saveBtn = modal.querySelector('#playlist-editor-save');
+    const titleEl = modal.querySelector('#profile-playlist-editor-title');
+
+    nameInput.value = playlistData?.title || '';
+    coverInput.value = playlistData?.cover_url || '';
+    titleEl.textContent = playlistData ? 'Редактирование плейлиста' : 'Новый плейлист';
+    deleteBtn.style.display = playlistData ? '' : 'none';
+
+    function renderSelected() {
+        countEl.textContent = selectedTracks.length;
+        if (selectedTracks.length === 0) {
+            selectedEl.innerHTML = `<li class="playlist-editor-empty">Пока пусто. Добавь треки справа →</li>`;
+            return;
+        }
+        selectedEl.innerHTML = selectedTracks.map((t, i) => `
+            <li class="playlist-editor-item" data-index="${i}">
+                <img src="${resolveCoverUrl(t.cover || 'placeholder.jpg')}" alt=""
+                     onerror="this.src='photo/placeholder.jpg'">
+                <div class="playlist-editor-item-info">
+                    <div class="playlist-editor-item-title">${escapeHtml(t.title)}</div>
+                    <div class="playlist-editor-item-artist">${escapeHtml(t.artist || '')}</div>
+                </div>
+                <button type="button" class="playlist-editor-remove" data-index="${i}" title="Убрать из плейлиста">&times;</button>
+            </li>
+        `).join('');
+    }
+
+    function renderResults(query) {
+        const q = (query || '').trim().toLowerCase();
+        const already = new Set(selectedTracks.map(t => t.file));
+
+        const filtered = allTracksFlat.filter(t => {
+            if (already.has(t.file)) return false;
+            if (!q) return true;
+            return (
+                (t.title || '').toLowerCase().includes(q) ||
+                (t.artist || '').toLowerCase().includes(q) ||
+                (t.album || '').toLowerCase().includes(q)
+            );
+        }).slice(0, 60);
+
+        if (filtered.length === 0) {
+            resultsEl.innerHTML = `<li class="playlist-editor-empty">Ничего не найдено</li>`;
+            return;
+        }
+
+        resultsEl.innerHTML = filtered.map(t => `
+            <li class="playlist-editor-item playlist-editor-item-add" data-file="${escapeHtml(t.file)}">
+                <img src="${resolveCoverUrl(t.cover || 'placeholder.jpg')}" alt=""
+                     onerror="this.src='photo/placeholder.jpg'">
+                <div class="playlist-editor-item-info">
+                    <div class="playlist-editor-item-title">${escapeHtml(t.title)}</div>
+                    <div class="playlist-editor-item-artist">${escapeHtml(t.artist || '')}</div>
+                </div>
+                <button type="button" class="playlist-editor-add" data-file="${escapeHtml(t.file)}" title="Добавить">+</button>
+            </li>
+        `).join('');
+    }
+
+    // делегированные клики
+    selectedEl.onclick = (e) => {
+        const btn = e.target.closest('.playlist-editor-remove');
+        if (!btn) return;
+        const idx = parseInt(btn.dataset.index, 10);
+        if (!isNaN(idx)) {
+            selectedTracks.splice(idx, 1);
+            renderSelected();
+            renderResults(searchInput.value);
+        }
+    };
+
+    resultsEl.onclick = (e) => {
+        const btn = e.target.closest('.playlist-editor-add');
+        if (!btn) return;
+        const file = btn.dataset.file;
+        const t = allTracksFlat.find(x => x.file === file);
+        if (!t) return;
+        selectedTracks.push({
+            file: t.file,
+            title: t.title,
+            artist: t.artist,
+            cover: t.cover,
+        });
+        renderSelected();
+        renderResults(searchInput.value);
+    };
+
+    searchInput.oninput = () => renderResults(searchInput.value);
+
+    deleteBtn.onclick = async () => {
+        if (!currentId) return;
+        if (!confirm('Удалить плейлист навсегда?')) return;
+        try {
+            const { error } = await window.supabaseClient.from('playlists').delete().eq('id', currentId);
+            if (error) throw error;
+            alert('Плейлист удалён');
+            modal.classList.add('hidden');
+            renderProfilePage();
+        } catch (err) {
+            alert('Ошибка: ' + err.message);
+        }
+    };
+
+    saveBtn.onclick = async () => {
+        const title = nameInput.value.trim();
+        if (!title) return alert('Укажите название плейлиста');
+        const coverUrl = coverInput.value.trim() || 'photo/placeholder.jpg';
+
+        saveBtn.disabled = true;
+        const originalText = saveBtn.textContent;
+        saveBtn.textContent = 'Сохранение...';
+
+        try {
+            let playlistId = currentId;
+            if (currentId) {
+                const { error } = await window.supabaseClient
+                    .from('playlists')
+                    .update({ title, cover_url: coverUrl })
+                    .eq('id', currentId);
+                if (error) throw error;
+            } else {
+                const { data: created, error } = await window.supabaseClient
+                    .from('playlists')
+                    .insert({
+                        title,
+                        cover_url: coverUrl,
+                        created_by: currentUser?.id || null,
+                    })
+                    .select()
+                    .single();
+                if (error) throw error;
+                playlistId = created.id;
+                currentId = playlistId;
+            }
+
+            // пересобираем треки плейлиста
+            await window.supabaseClient
+                .from('playlist_tracks')
+                .delete()
+                .eq('playlist_id', playlistId);
+
+            if (selectedTracks.length > 0) {
+                const rows = selectedTracks.map((t, i) => ({
+                    playlist_id: playlistId,
+                    track_file: t.file,
+                    track_title: t.title,
+                    track_artist: t.artist || '',
+                    track_cover: t.cover || 'placeholder.jpg',
+                    position: i,
+                }));
+                const { error } = await window.supabaseClient
+                    .from('playlist_tracks')
+                    .insert(rows);
+                if (error) throw error;
+            }
+
+            alert('Плейлист сохранён');
+            modal.classList.add('hidden');
+            renderProfilePage();
+            // если есть функция обновления главной — можно вызвать
+            if (typeof loadUserPlaylists === 'function') loadUserPlaylists();
+        } catch (err) {
+            alert('Ошибка: ' + (err.message || JSON.stringify(err)));
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = originalText;
+        }
+    };
+
+    renderSelected();
+    renderResults('');
+    modal.classList.remove('hidden');
+}
+
+window.openProfilePage = openProfilePage;
+window.closeProfilePage = closeProfilePage;

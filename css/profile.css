@@ -489,3 +489,9 @@
     .profile-favorites-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
     .profile-total-value { font-size: 24px; }
 }
+
+.profile-name-sub {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}

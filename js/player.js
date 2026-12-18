@@ -2,6 +2,8 @@
 // js/player.js — плеер, прогресс, громкость, сохранение состояния
 // ============================================================
 
+let __playAttemptToken = 0;
+
 // ---------- Сохранение/загрузка состояния ----------
 function savePlayerState() {
     if (!currentAlbum || currentTrackIndex < 0) return;
@@ -12,14 +14,14 @@ function savePlayerState() {
             cover: currentAlbum.cover,
             isPlaylist: !!currentAlbum.isPlaylist,
             playlistTitle: currentAlbum.playlistTitle || null,
-                tracks: currentAlbum.tracks.map(t => ({
-                    file: t.file,
-                    title: t.title,
-                    artist: t.artist || currentAlbum.artist,
-                    cover: resolveTrackCover(t, currentAlbum),
-                    duration: t.duration,
-                    albumTitle: t.albumTitle || currentAlbum.title
-                }))
+            tracks: currentAlbum.tracks.map(t => ({
+                file: t.file,
+                title: t.title,
+                artist: t.artist || currentAlbum.artist,
+                cover: resolveTrackCover(t, currentAlbum),
+                duration: t.duration,
+                albumTitle: t.albumTitle || currentAlbum.title
+            }))
         } : null,
         trackIndex: currentTrackIndex,
         currentTime: audio.currentTime,
@@ -80,19 +82,25 @@ function restorePlayerFromState() {
 
         currentTrackMeta = trackWithMeta;
 
+        const audioSrc = track.file.startsWith('http')
+            ? track.file
+            : `music/${track.file}`;
+        audio.src = audioSrc;
+
         const coverFile = resolveTrackCover(track, currentAlbum);
-audio.src = `music/${track.file}`;
-playerCover.src = resolveCoverUrl(coverFile);
+        playerCover.src = resolveCoverUrl(coverFile);
         updatePageBackground(coverFile);
         playerTitle.textContent = track.title || '';
         playerArtist.textContent = track.artist || currentAlbum.artist;
+
+        // ★ Название релиза | Артист
+        updatePlayerAlbumLink(trackWithMeta);
 
         const isFav = isFavorite(trackWithMeta);
         playerFavBtn.classList.toggle('active', isFav);
         updatePlayerHeartFill(isFav);
         playerFavBtn.onclick = () => toggleFavorite(trackWithMeta);
 
-        // Восстанавливаем позицию с откатом на 3 секунды
         const targetTime = Math.max(0, (state.currentTime || 0) - 3);
 
         const applyRestoredTime = () => {
@@ -144,6 +152,42 @@ playerCover.src = resolveCoverUrl(coverFile);
     updatePlaybackUI();
 }
 
+// ★ Название релиза под названием трека (кликабельно)
+function updatePlayerAlbumLink(track) {
+    const albumLink = document.getElementById('player-album-link');
+    const sepEl = document.querySelector('.player-album-sep');
+    if (!albumLink) return;
+
+    const albumTitle =
+        (track && track.albumTitle) ||
+        (currentAlbum && !currentAlbum.isPlaylist ? currentAlbum.title : '') ||
+        '';
+
+    if (albumTitle) {
+        albumLink.textContent = albumTitle;
+        albumLink.style.display = '';
+        if (sepEl) sepEl.style.display = '';
+
+        albumLink.onclick = (e) => {
+            e.stopPropagation();
+            const artistName = (track && track.artist) || currentAlbum?.artist || '';
+            const album = allAlbums.find(a =>
+                a.title === albumTitle && (!artistName || a.artist === artistName)
+            );
+            if (album) {
+                if (typeof stopGlobalShuffle === 'function') stopGlobalShuffle();
+                if (typeof openModal === 'function') {
+                    openModal(album, getAlbumType(album.tracks.length));
+                }
+            }
+        };
+    } else {
+        albumLink.textContent = '';
+        albumLink.style.display = 'none';
+        if (sepEl) sepEl.style.display = 'none';
+    }
+}
+
 // ---------- Воспроизведение ----------
 function playTrackByIndex(index, options = {}) {
     if (!currentAlbum || !currentAlbum.tracks?.[index]) return;
@@ -158,7 +202,6 @@ function playTrackByIndex(index, options = {}) {
 
 let __bgActiveLayer = 1;
 
-// ★ ИСПРАВЛЕННАЯ ФУНКЦИЯ ФОНА
 function updatePageBackground(coverFile) {
     if (!coverFile) return;
     const imgSrc = resolveCoverUrl(coverFile);
@@ -178,7 +221,7 @@ function updatePageBackground(coverFile) {
 
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    
+
     img.onload = () => {
         try {
             const canvas = document.createElement('canvas');
@@ -187,10 +230,10 @@ function updatePageBackground(coverFile) {
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, 1, 1);
             const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
-            
+
             const c1str = `${r}, ${g}, ${b}`;
             const c2str = `${Math.min(255, r + 50)}, ${Math.min(255, g + 50)}, ${Math.min(255, b + 50)}`;
-            
+
             document.documentElement.style.setProperty('--accent-c1', c1str);
             document.documentElement.style.setProperty('--accent-c2', c2str);
         } catch (e) {
@@ -212,15 +255,20 @@ function loadAndPlay(track) {
         stopGuessGame();
     }
 
-    const audioSrc = track.file.startsWith('http') 
-        ? track.file 
+    const token = ++__playAttemptToken;
+
+    const audioSrc = track.file.startsWith('http')
+        ? track.file
         : `music/${track.file}`;
+
+    audio.pause();
     audio.src = audioSrc;
+    audio.load();
 
     const trackCoverFile = resolveTrackCover(track, currentAlbum);
-const coverSrc = resolveCoverUrl(trackCoverFile);
-playerCover.src = coverSrc;
-    
+    const coverSrc = resolveCoverUrl(trackCoverFile);
+    playerCover.src = coverSrc;
+
     updatePageBackground(coverSrc);
 
     playerTitle.textContent = track.title || '';
@@ -228,32 +276,51 @@ playerCover.src = coverSrc;
         track.file,
         track.artist || (currentAlbum ? currentAlbum.artist : '')
     );
-    
+
     currentTrackMeta = { ...track, artist: track.artist || (currentAlbum ? currentAlbum.artist : '') };
+
+    // ★ Название релиза | Артист
+    updatePlayerAlbumLink({
+        ...track,
+        albumTitle: track.albumTitle || currentAlbum?.title
+    });
+
     updateLyricsNowPlaying(currentTrackMeta);
     updatePlayPauseIcon(true);
 
     const trackWithMeta = {
-        file: track.file, 
+        file: track.file,
         title: track.title,
         artist: track.artist || (currentAlbum ? currentAlbum.artist : ''),
         cover: trackCoverFile,
         albumTitle: track.albumTitle || currentAlbum?.title,
-        duration: track.duration, 
+        duration: track.duration,
         plays: track.plays
     };
-    
+
     const isFav = isFavorite(trackWithMeta);
     playerFavBtn.classList.toggle('active', isFav);
     updatePlayerHeartFill(isFav);
     playerFavBtn.onclick = () => toggleFavorite(trackWithMeta);
 
-    audio.play().catch(e => console.warn('Автовоспроизведение:', e));
+    audio.play()
+        .then(() => {})
+        .catch(err => {
+            if (err.name === 'AbortError') return;
+            if (err.name === 'NotAllowedError') return;
+
+            console.warn('[player] Не удалось запустить воспроизведение:', err);
+
+            if (token === __playAttemptToken) {
+                updatePlayPauseIcon(false);
+                updatePlaybackUI();
+            }
+        });
+
     updateLyricsPanel(track);
     updateMediaSession(trackWithMeta);
     savePlayerState();
 
-    // ★ ОБНОВЛЯЕМ СТАТУС В DISCORD
     if (typeof updateDiscordActivity === 'function') {
         updateDiscordActivity(trackWithMeta);
     }
@@ -263,9 +330,9 @@ playerCover.src = coverSrc;
 
 function updateMediaSession(track) {
     if (!('mediaSession' in navigator)) return;
-    
-const coverFile = resolveTrackCover(track, currentAlbum);
-const coverSrc = resolveCoverUrl(coverFile);
+
+    const coverFile = resolveTrackCover(track, currentAlbum);
+    const coverSrc = resolveCoverUrl(coverFile);
 
     navigator.mediaSession.metadata = new MediaMetadata({
         title: track.title || 'Неизвестный трек',
@@ -497,7 +564,14 @@ function globalPrev() {
 // ---------- Управление ----------
 function togglePlay() {
     if (!audio.src) return;
-    if (audio.paused) { audio.play(); updatePlayPauseIcon(true); }
+    if (audio.paused) {
+        audio.play().catch(err => {
+            if (err.name !== 'AbortError') {
+                console.warn('[player] togglePlay error:', err);
+            }
+        });
+        updatePlayPauseIcon(true);
+    }
     else { audio.pause(); updatePlayPauseIcon(false); }
     savePlayerState();
 }
@@ -645,11 +719,11 @@ function setupPlayerEvents() {
     // Прогресс
     audio.addEventListener('timeupdate', () => {
         if (!audio.duration) return;
-        
+
         const percent = (audio.currentTime / audio.duration) * 100;
         progressBar.value = percent;
         progressFill.style.width = percent + '%';
-        
+
         const playerElement = document.getElementById('player');
         if (playerElement) {
             playerElement.style.setProperty('--player-progress', percent + '%');
@@ -670,6 +744,23 @@ function setupPlayerEvents() {
     audio.addEventListener('seeked', () => {
         activeLyricIndex = -1;
         updateKaraokeLines();
+    });
+
+    audio.addEventListener('error', () => {
+        if (!audio.src) return;
+        console.error('[player] Ошибка загрузки аудио:', audio.src, audio.error);
+
+        updatePlayPauseIcon(false);
+        updatePlaybackUI();
+
+        if (!audio.__errorShownForSrc || audio.__errorShownForSrc !== audio.src) {
+            audio.__errorShownForSrc = audio.src;
+            setTimeout(() => {
+                if (audio.error) {
+                    alert('Не удалось загрузить трек. Возможно, ссылка битая или файл удалён.');
+                }
+            }, 100);
+        }
     });
 
     progressBar.addEventListener('input', () => {
@@ -697,10 +788,9 @@ function setupPlayerEvents() {
         updatePlayPauseIcon(false);
         updatePlaybackUI();
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
-        
-        // ★ Отпускаем блокировку, чтобы другие вкладки могли считать
+
         if (typeof releasePlayLeader === 'function') releasePlayLeader();
-        
+
         savePlayerState();
     });
 
@@ -741,42 +831,35 @@ function setupPlayerEvents() {
             ? currentAlbum.tracks[currentTrackIndex]
             : null;
         if (!track || !track.file) return;
-        if (playsTracker.file === track.file) return; // пауза/плей того же трека
+        if (playsTracker.file === track.file) return;
         startPlayTracking(track.file, {
             artist: track.artist || (currentAlbum && currentAlbum.artist) || '',
             title: track.title || '',
         });
     });
 
-    // ★ ТРЕКИНГ — сброс позиции при seek, чтобы прыжок не считался прослушиванием
     audio.addEventListener('seeked', () => {
         playsTracker.lastCurrentTime = audio.currentTime;
     });
 
-    // ★ ТРЕКИНГ — пауза (не на ended) — сбрасываем накопленное на бэкенд
     audio.addEventListener('pause', () => {
         if (!audio.ended) flushPlaySession(false);
     });
 
-    // ★ ТРЕКИНГ — трек закончился — сбрасываем накопленное
     audio.addEventListener('ended', () => {
         flushPlaySession(false);
     });
 
-    // ★ ТРЕКИНГ — тикер (раз в секунду)
     setInterval(tickPlayTracking, 1000);
 
-    // ★ ТРЕКИНГ — финальный сброс через beacon при уходе со страницы
     window.addEventListener('pagehide', () => {
         endPlayTracking(true);
     });
 
-    // Сохраняем состояние при уходе со страницы
     window.addEventListener('beforeunload', savePlayerState);
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
             savePlayerState();
-            // ★ ТРЕКИНГ — тоже сбрасываем через beacon
             flushPlaySession(true);
         }
     });

@@ -121,6 +121,7 @@ async function initAuth() {
                 currentProfile = null;
             }
             updateAuthUI();
+            refreshRecommendationsForUser();
         });
     } catch (err) {
         console.error("Ошибка в initAuth:", err);

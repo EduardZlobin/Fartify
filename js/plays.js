@@ -245,19 +245,26 @@ function addPersonalTime(file, seconds) {
 
 // --- Чтение общей статистики ---
 let __playCounts = null;
+async function fetchPlayCounts() {
+    const { data, error } = await window.supabaseClient.rpc('get_track_plays');
+    if (error) throw error;
+    const counts = {};
+    (data || []).forEach(row => {
+        counts[row.file] = Number(row.total_seconds) || 0;
+    });
+    return counts;
+}
+function applyPlayCounts(counts) {
+    __playCounts = counts || {};
+    patchPlayCounts();
+}
 async function loadPlayCounts() {
     try {
-        const { data, error } = await window.supabaseClient.rpc('get_track_plays');
-        if (error) throw error;
-        __playCounts = {};
-        (data || []).forEach(row => {
-            __playCounts[row.file] = Number(row.total_seconds) || 0;
-        });
+        applyPlayCounts(await fetchPlayCounts());
     } catch (err) {
         console.warn('[plays] failed to load counts:', err);
-        __playCounts = {};
+        applyPlayCounts({});
     }
-    patchPlayCounts();
 }
 function patchPlayCounts() {
     if (!__playCounts) return;

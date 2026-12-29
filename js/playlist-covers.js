@@ -53,7 +53,7 @@ function loadCoverImage(src) {
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
+        img.onerror = () => { if (!useFullCover(img)) resolve(null); };
         img.src = src;
     });
 }

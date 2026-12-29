@@ -212,7 +212,7 @@ function showPlaylistModal(config) {
     let headerHTML = '<div class="tracks-header">';
     headerHTML += '<span>#</span><span></span><span>Название</span>';
     if (showAlbum) headerHTML += '<span>Альбом</span>';
-    if (showPlays) headerHTML += '<span>Прослушивания</span>';
+    if (showPlays) headerHTML += '<span>Слушали</span>';
     if (showDate) headerHTML += '<span>Дата добавления</span>';
     headerHTML += '<span>Длительность</span>';
     if (showFavorite) headerHTML += '<span></span>';
@@ -233,7 +233,7 @@ function showPlaylistModal(config) {
         rowHTML += `<img class="track-cover" src="${resolveCoverUrl(track.cover)}" alt="" onerror="this.style.display='none'">`;
             rowHTML += `<div class="track-title-col"><span>${escapeHtml(track.title)}</span><span class="track-artist">${formatTrackArtistsHtml(track.file, track.artist)}</span></div>`;
         if (showAlbum) rowHTML += `<span class="track-album">${track.albumTitle || ''}</span>`;
-        if (showPlays) rowHTML += `<span class="track-plays">${track.plays || ''}</span>`;
+        if (showPlays) rowHTML += `<span class="track-plays">${formatTrackListenTime(track.file)}</span>`;
         if (showDate) rowHTML += `<span class="track-date-added">${track.dateAdded || ''}</span>`;
         rowHTML += `<span class="track-duration">${track.duration || ''}</span>`;
         if (showFavorite) {

@@ -26,7 +26,8 @@ const playsTracker = {
     title: null,
     listenedSeconds: 0,
     lastCurrentTime: null,
-    playCounted: false,
+    playCounted: false,   // порог прослушивания пройден
+    playReported: false,  // и уже отправлен в базу
     lastFlushAt: 0,
     isLeader: false,
 };
@@ -91,6 +92,17 @@ function releasePlayLeader() {
 }
 
 // --- Основная логика ---
+// Треки короче 30 секунд иначе никогда бы не засчитались
+function getPlayThreshold() {
+    return audio.duration > 0 ? Math.min(currentPlayThreshold, audio.duration * 0.8) : currentPlayThreshold;
+}
+
+// Трек доиграл: следующий запуск, даже того же трека, — новое прослушивание
+function finishPlayTracking() {
+    flushPlaySession(false);
+    playsTracker.file = null;
+}
+
 function startPlayTracking(file, meta = {}) {
     if (!file) return;
     flushPlaySession(false);
@@ -101,6 +113,7 @@ function startPlayTracking(file, meta = {}) {
     playsTracker.lastCurrentTime = (typeof audio !== 'undefined' && audio && !isNaN(audio.currentTime))
         ? audio.currentTime : null;
     playsTracker.playCounted = false;
+    playsTracker.playReported = false;
     playsTracker.lastFlushAt = performance.now();
 }
 
@@ -130,7 +143,7 @@ function tickPlayTracking() {
     }
     playsTracker.lastCurrentTime = currentTime;
 
-    if (!playsTracker.playCounted && playsTracker.listenedSeconds >= currentPlayThreshold) {
+    if (!playsTracker.playCounted && playsTracker.listenedSeconds >= getPlayThreshold()) {
         playsTracker.playCounted = true;
         incrementPersonalPlay(playsTracker.file);
     }
@@ -140,64 +153,47 @@ function tickPlayTracking() {
     }
 }
 
+// Секунды копит только ведущая вкладка, поэтому всё накопленное можно отправлять,
+// даже если пауза уже отдала лидерство. Данные снимаем и обнуляем до первого await:
+// пока ждём сессию, может включиться следующий трек.
 async function flushPlaySession(useBeacon = false) {
-    if (!playsTracker.file) return;
-    const seconds = playsTracker.listenedSeconds;
-    if (seconds < 1) { playsTracker.lastFlushAt = performance.now(); return; }
-    if (!playsTracker.isLeader) { playsTracker.listenedSeconds = 0; return; }
+    const file = playsTracker.file;
+    const seconds = Math.round(playsTracker.listenedSeconds);
+    if (!file) return;
+    playsTracker.lastFlushAt = performance.now();
+    if (seconds < 1) return;
 
-    const session = (await window.supabaseClient.auth.getSession()).data.session;
-    
-    // ★ Если пользователь не залогинен — не отправляем
-    if (!session) {
-        console.warn("⚠️ [plays] Отмена отправки: нет сессии (пользователь не залогинен)");
-        playsTracker.listenedSeconds = 0;
-        playsTracker.lastFlushAt = performance.now();
-        return; 
-    }
+    // Одно включение трека — одно прослушивание, сколько бы раз ни отправляли секунды
+    const isNewPlay = playsTracker.playCounted && !playsTracker.playReported;
+    if (isNewPlay) playsTracker.playReported = true;
+    playsTracker.listenedSeconds = 0;
 
-    console.log(`✅ [plays] Отправляем ${Math.round(seconds)} сек. для трека ${playsTracker.file}`);
-
-    const listenerId = session.user.id;
-    const payload = {
-        p_file: playsTracker.file,
-        p_seconds: Math.round(seconds),
-        p_is_new_play: playsTracker.playCounted,
-        p_listener_id: listenerId,
-    };
-
-    addPersonalTime(playsTracker.file, seconds);
-
+    const hidden = useBeacon || document.visibilityState === 'hidden';
     try {
-        const token = session.access_token;
-        if (useBeacon || document.visibilityState === 'hidden') {
-            fetch(`${SUPABASE_URL}/rest/v1/rpc/report_track_play`, {
+        const session = (await window.supabaseClient.auth.getSession()).data.session;
+        if (!session) return; // гостей в общую статистику не считаем
+
+        addPersonalTime(file, seconds);
+
+        const personal = { p_file: file, p_seconds: seconds, p_is_new_play: isNewPlay };
+        const common = { ...personal, p_listener_id: session.user.id };
+
+        if (hidden) {
+            const send = (name, body) => fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
                 method: 'POST',
-                headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
+                headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
                 keepalive: true,
             }).catch(err => console.warn('[plays] beacon error:', err));
-
-            fetch(`${SUPABASE_URL}/rest/v1/rpc/report_user_play`, {
-                method: 'POST',
-                headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ p_file: playsTracker.file, p_seconds: Math.round(seconds), p_is_new_play: playsTracker.playCounted }),
-                keepalive: true,
-            }).catch(() => {});
+            send('report_track_play', common);
+            send('report_user_play', personal);
         } else {
-            await window.supabaseClient.rpc('report_track_play', payload);
-            await window.supabaseClient.rpc('report_user_play', {
-                p_file: playsTracker.file,
-                p_seconds: Math.round(seconds),
-                p_is_new_play: playsTracker.playCounted,
-            });
+            await window.supabaseClient.rpc('report_track_play', common);
+            await window.supabaseClient.rpc('report_user_play', personal);
         }
     } catch (err) {
         console.error('❌ [plays] Ошибка при отправке:', err);
     }
-
-    playsTracker.listenedSeconds = 0;
-    playsTracker.lastFlushAt = performance.now();
 }
 
 function endPlayTracking(useBeacon = false) {
@@ -207,6 +203,7 @@ function endPlayTracking(useBeacon = false) {
     playsTracker.listenedSeconds = 0;
     playsTracker.lastCurrentTime = null;
     playsTracker.playCounted = false;
+    playsTracker.playReported = false;
 }
 
 // --- Личная статистика (для будущего) ---
@@ -268,15 +265,30 @@ async function loadPlayCounts() {
 }
 function patchPlayCounts() {
     if (!__playCounts) return;
+    const live = Object.keys(__playCounts).length > 0; // тогда нарисованные числа из data.json не нужны
     const patch = (tracks) => {
         if (!Array.isArray(tracks)) return;
         tracks.forEach(t => {
             if (!t || !t.file) return;
-            if (__playCounts[t.file] !== undefined) t.plays = String(__playCounts[t.file]);
+            if (live) t.plays = String(__playCounts[t.file] || 0);
         });
     };
     if (typeof allAlbums !== 'undefined') allAlbums.forEach(a => patch(a.tracks || []));
     if (typeof autoPlaylists !== 'undefined') autoPlaylists.forEach(p => patch(p.tracks || []));
+}
+// В общей статистике лежат секунды, а не число прослушиваний: показываем время.
+// Пока статистики нет, пусто: в data.json числа нарисованные.
+function formatListenTime(seconds) {
+    if (!__playCounts || Object.keys(__playCounts).length === 0) return '';
+    const sec = parsePlaysVal(seconds);
+    if (sec < 60) return `${sec} сек`;
+    const min = Math.floor(sec / 60);
+    if (min < 60) return `${min} мин`;
+    const rest = min % 60;
+    return `${Math.floor(min / 60).toLocaleString('ru-RU')} ч${rest ? ` ${rest} мин` : ''}`;
+}
+function formatTrackListenTime(file) {
+    return formatListenTime(__playCounts?.[file] || 0);
 }
 function getPlayCount(track) {
     if (!track) return 0;

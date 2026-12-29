@@ -175,7 +175,7 @@ function openModal(album, type) {
                     <span class="track-title-main">${escapeHtml(track.title)}</span>
                     <span class="track-artist-sub">${escapeHtml(formatTrackArtists(track.file, album.artist))}</span>
                 </div>
-                <span class="track-plays">${track.plays || ''}</span>
+                <span class="track-plays">${formatTrackListenTime(track.file)}</span>
             <span class="track-duration">${track.duration || ''}</span>
             <button class="favorite-btn ${isFav ? 'active' : ''}" data-file="${track.file}" data-artist="${album.artist}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">

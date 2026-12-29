@@ -559,7 +559,7 @@ function initShareFeature() {
             title: track.title || 'Без названия',
             artist: artistName,
             cover: coverFile,
-            metaPlays: track.plays || '',
+            metaPlays: formatTrackListenTime(track.file),
             metaDuration: track.duration || '',
             metaDate: finalAlbum ? (finalAlbum.date || '') : ''
         }).then(async result => {
@@ -729,7 +729,7 @@ function initShareFeature() {
                 title: track.title || 'Без названия',
                 artist: artistName,
                 cover: coverFile,
-                metaPlays: track.plays || '',
+                metaPlays: formatTrackListenTime(track.file),
                 metaDuration: track.duration || '',
                 metaDate: album.date || ''
             });
@@ -1005,7 +1005,7 @@ function initShareFeature() {
                 title: track.title || 'Без названия',
                 artist: artistName,
                 cover: coverFile,
-                metaPlays: track.plays || '',
+                metaPlays: formatTrackListenTime(track.file),
                 metaDuration: track.duration || '',
                 metaDate: finalAlbum ? (finalAlbum.date || '') : ''
             });

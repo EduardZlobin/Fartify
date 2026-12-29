@@ -40,7 +40,7 @@ function renderArtists(artists) {
         card.innerHTML = `
             <img src="${resolveCoverUrl(artist.cover)}" alt="${escapeHtml(artist.name)}" onerror="this.src='photo/placeholder.jpg'">
             <div class="artist-name">${escapeHtml(artist.name)}</div>
-            <div class="artist-plays">${artist.totalPlays.toLocaleString()} прослушиваний</div>
+            <div class="artist-plays">${artist.totalPlays ? formatListenTime(artist.totalPlays) : ''}</div>
         `;
         artistsGrid.appendChild(card);
     });
@@ -96,7 +96,8 @@ function showArtistPage(artistName) {
     const topTracks = stats.topTracks;
     console.log('[showArtistPage] topTracks найдено:', topTracks.length);
 
-    artistTotalPlaysElem.textContent = totalPlays.toLocaleString() + ' прослушиваний';
+    const listened = formatListenTime(totalPlays);
+    artistTotalPlaysElem.textContent = listened ? 'Слушали ' + listened : '';
 
     // ★ Популярные треки с кнопкой Ещё/Свернуть
     console.log('[showArtistPage] вызываем renderArtistPopularTracks...');
@@ -191,17 +192,7 @@ function renderArtistPopularTracks(artistName, topTracks, artistAlbums, avatarFi
                 artistsHtml = escapeHtml(artistName);
             }
 
-            // ★ Безопасно конвертируем прослушивания
-            let playsText = '—';
-            try {
-                if (typeof track.plays === 'number' && isFinite(track.plays)) {
-                    playsText = track.plays.toLocaleString();
-                } else if (typeof track.plays === 'string' && track.plays.trim()) {
-                    playsText = track.plays;
-                }
-            } catch (e) {
-                playsText = '—';
-            }
+            const playsText = formatTrackListenTime(track.file) || '—';
 
             const coverFile = (typeof track.cover === 'string' && track.cover)
                 ? track.cover

@@ -849,7 +849,7 @@ function setupPlayerEvents() {
     });
 
     audio.addEventListener('ended', () => {
-        flushPlaySession(false);
+        finishPlayTracking();
     });
 
     setInterval(tickPlayTracking, 1000);

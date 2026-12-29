@@ -3,7 +3,7 @@
 // ============================================================
 
 // ---------- Плейлист "Избранное" ----------
-const FAVORITES_COVER = 'style:heart:4';
+const FAVORITES_COVER = 'style:heart:2';
 
 function buildPlaylists() {
     const oldFavCard = document.querySelector('.playlist-card.favorites');
@@ -76,7 +76,7 @@ async function getPlaylistTitle(playlistId) {
 }
 
 // У каждого авто-плейлиста свой рисунок, чтобы соседние карточки не повторялись
-const AUTO_PLAYLIST_COVERS = ['style:waves:1', 'style:vinyl:0', 'style:tiles:6', 'style:paper:3', 'style:print:5'];
+const AUTO_PLAYLIST_COVERS = ['style:waves:0', 'style:vinyl:6', 'style:tiles:1', 'style:paper:3', 'style:print:5'];
 
 // ---------- Генерация авто-плейлистов и топ-50 ----------
 async function generateAutoPlaylists() {

@@ -9,6 +9,7 @@ let croppedBlob = null;          // новая обложка, ещё не в х
 let releaseCoverUrl = '';        // обложка, которая уже в хранилище
 let editingReleaseId = null;
 let releaseTracks = [];          // треки формы по порядку
+let removedTracks = [];          // убраны из формы, но ещё есть в базе: удалятся при сохранении
 let releaseDirty = false;
 let trackExtrasReady = true;     // есть ли в базе поля из sql/track-lyrics.sql
 let dashboardSession = 0;        // защищает от ответов базы для уже закрытой формы
@@ -68,6 +69,8 @@ function resetReleaseForm() {
     Karaoke.stop();
     releaseTracks.forEach(releaseObjectUrls);
     releaseTracks = [];
+    removedTracks = [];
+    renderRemovedNote();
     croppedBlob = null;
     releaseCoverUrl = '';
     releaseDirty = false;
@@ -257,15 +260,38 @@ function addTrack(data) {
 }
 
 function removeTrack(track) {
+    // Трек из базы можно вернуть кнопкой, поэтому переспрашиваем только про новый
     const hasWork = track.lyrics || track.description || track.live.length;
-    if (hasWork && !confirm(`Убрать «${track.title}» из релиза вместе с текстом?`)) return;
+    if (!track.id && hasWork && !confirm(`Убрать «${track.title}» из релиза вместе с текстом?`)) return;
     if (track.tab === 'karaoke') Karaoke.close();
     if (Karaoke.isLoaded(track)) Karaoke.stop();
+    openTrackTab(track, null);
     releaseObjectUrls(track);
+    if (track.id) removedTracks.push({ track, index: releaseTracks.indexOf(track) });
     track.el.remove();
     releaseTracks = releaseTracks.filter(t => t !== track);
     markDirty();
     renderTrackTotals();
+    renderRemovedNote();
+}
+
+function restoreRemovedTracks() {
+    // С конца: так номера мест снова совпадают
+    removedTracks.reverse().forEach(({ track, index }) => {
+        releaseTracks.splice(index, 0, track);
+        dash('tracks-container').insertBefore(track.el, dash('tracks-container').children[index] || null);
+        renderTrack(track);
+    });
+    removedTracks = [];
+    markDirty();
+    renderTrackTotals();
+    renderRemovedNote();
+}
+
+function renderRemovedNote() {
+    const names = removedTracks.map(({ track }) => `«${track.title.trim() || 'Без названия'}»`).join(', ');
+    dash('up-removed').classList.toggle('hidden', !names);
+    dash('up-removed-text').textContent = `При сохранении из базы насовсем ${removedTracks.length > 1 ? 'удалятся' : 'удалится'} ${names}`;
 }
 
 function renderTrackTotals() {
@@ -645,6 +671,16 @@ async function saveTrackRows() {
     }
 }
 
+// Последним шагом: если до него что-то сорвётся, треки останутся на месте
+async function deleteRemovedTracks() {
+    if (!removedTracks.length) return;
+    const { error } = await window.supabaseClient
+        .from('tracks').delete().in('id', removedTracks.map(({ track }) => track.id));
+    if (error) throw error;
+    removedTracks = [];
+    renderRemovedNote();
+}
+
 async function saveReleaseToDb(mode) {
     if (!validateRelease(mode)) return;
 
@@ -659,6 +695,7 @@ async function saveReleaseToDb(mode) {
         setStatus('Сохраняем релиз…');
         await saveReleaseRow(mode);
         await saveTrackRows();
+        await deleteRemovedTracks();
 
         releaseDirty = false;
         setStatus(mode === 'archive' ? 'Релиз сохранён в архив' : 'Релиз опубликован!');
@@ -689,6 +726,7 @@ function getAudioDuration(file) {
     form.addEventListener('submit', e => { e.preventDefault(); saveReleaseToDb('publish'); });
     dash('dash-archive-btn').addEventListener('click', () => saveReleaseToDb('archive'));
     dash('dashboard-close-btn').addEventListener('click', closeDashboard);
+    dash('up-removed-undo').addEventListener('click', restoreRemovedTracks);
 
     ['rel-title', 'rel-artist', 'rel-label'].forEach(id => dash(id).addEventListener('input', e => {
         e.target.classList.remove('is-invalid');

@@ -93,6 +93,9 @@
 
 /* ---------- Низ формы ---------- */
 .up-footer { position: sticky; bottom: -32px; z-index: 4; display: flex; align-items: center; gap: 10px; margin-top: 24px; padding: 14px 0; background: var(--bg-2); border-top: 1px solid var(--line); }
+.up-footer:has(.up-removed:not(.hidden)) { flex-wrap: wrap; }
+.up-removed { flex: 1 1 100%; display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.up-removed span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .up-status { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 14px; color: var(--dim); }
 .up-status.is-error { color: #ffb3be; font-weight: 600; }
 .up-footer .dash-submit-btn { padding-inline: 26px; }
@@ -104,7 +107,7 @@
     .up-footer { flex-wrap: wrap; }
     .up-status { flex: 1 1 100%; }
     .up-status:empty { display: none; }
-    .up-footer button { flex: 1; padding-inline: 10px; }
+    .up-footer > button { flex: 1; padding-inline: 10px; }
 }
 @container (max-width: 480px) {
     .up-track-row { grid-template-columns: 24px 40px minmax(0, 1fr) auto 36px; gap: 6px; }

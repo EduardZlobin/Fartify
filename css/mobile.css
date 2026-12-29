@@ -218,6 +218,7 @@
 /* Палец: наведения нет, поэтому кнопка «играть» на обложке видна сразу */
 @media (hover: none) {
     :is(.album-play-btn, .playlist-play-btn) svg { width: 42px; height: 42px; padding: 12px; right: 8px; bottom: 8px; opacity: 1; transform: none; }
+    .playlist-play-btn svg { top: 8px; bottom: auto; } /* внизу обложки написано название */
     .fav-play-btn { opacity: 1; }
 }
 

@@ -365,6 +365,7 @@ body > header {
     transition: opacity .15s, transform .3s var(--bounce);
     pointer-events: auto;
 }
+.playlist-play-btn svg { top: 10px; bottom: auto; } /* внизу обложки написано название */
 .is-playing-state:is(.album-play-btn, .playlist-play-btn) svg { opacity: 1; transform: none; }
 
 .playlist-mini-cover {

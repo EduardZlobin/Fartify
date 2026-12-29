@@ -164,6 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (e) { console.error('renderAlbums (Для вас):', e); }
 
         const autoPlaylistsReady = generateAutoPlaylists().catch(e => console.error('generateAutoPlaylists:', e));
+        renderRecommendations().catch(e => console.error('renderRecommendations:', e));
         try { renderRecent(); } catch (e) { console.error('renderRecent:', e); }
         try { renderArtistOfYear(aoyData); } catch (e) { console.error('renderArtistOfYear:', e); }
         try { renderNewReleases(); } catch (e) { console.error('renderNewReleases:', e); }

@@ -224,6 +224,7 @@ function toggleBlockedTrack(file) {
 
     renderQueue();
     updatePlaybackUI();
+    renderRecommendations();
 }
 
 // ---------- Поиск по slug (для /track/...) ----------

@@ -381,6 +381,15 @@ body > header {
     transition: transform .35s var(--bounce);
 }
 
+/* ---------- «Вам понравится»: первая строка главной ---------- */
+.rec-section { margin: 4px 0 26px; }
+.rec-section .section-title { margin-bottom: 8px; }
+.rec-note { font: 400 14px/1.4 var(--body); color: var(--dim); }
+#rec-grid > * { flex-basis: 156px; }
+.rec-card { color: inherit; font: inherit; text-align: left; -webkit-touch-callout: none; }
+.rec-card > :is(img, .artist) { display: block; }
+.rec-skeleton { height: 211px; border-radius: var(--r); background: linear-gradient(var(--bg-2) 156px, transparent 0); }
+
 /* ---------- Исполнители: у каждого своя форма портрета ---------- */
 .artist-card { display: block; min-width: 0; text-align: center; cursor: pointer; }
 #artists-grid > .artist-card { flex-basis: 156px; }

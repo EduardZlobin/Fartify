@@ -113,7 +113,7 @@ function initContextMenu() {
             return;
         }
 
-        const trackRow = e.target.closest('.track-row');
+        const trackRow = e.target.closest('.track-row, .rec-card');
         if (trackRow && trackRow.dataset.file) {
             e.preventDefault();
             const file = trackRow.dataset.file;

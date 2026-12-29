@@ -185,7 +185,7 @@ function renderAdminFeatsList(query) {
 
         const featsHTML = track.feat_artists.length > 0
             ? track.feat_artists.map(f => `
-                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; background: rgba(139,92,246,0.22); border-radius: 20px; font-size: 12px; margin: 0 6px 6px 0; color: #fff;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; background: rgba(59,106,225,0.28); border-radius: 20px; font-size: 12px; margin: 0 6px 6px 0; color: #fff;">
                     ${escapeHtml(f)}
                     <button class="feat-remove-btn" data-track-id="${track.id}" data-feat="${escapeHtml(f)}"
                             style="background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 16px; line-height: 1; padding: 0 4px;">&times;</button>

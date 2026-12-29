@@ -129,3 +129,50 @@ function resolveCoverUrl(path) {
     // Иначе это локальный файл
     return `photo/${path}`;
 }
+
+// ---------- Длинный текст в карточке релиза и плейлиста ----------
+// Название уменьшается, пока весь текст не поместится рядом с обложкой.
+// На телефоне текст стоит под обложкой, там название занимает не больше 3 строк.
+const MODAL_TITLE_MIN = 15;
+
+function fitModalText(title) {
+    const info = title.parentElement;
+    const cover = info.previousElementSibling;
+    if (!info.offsetWidth || !cover) return;
+
+    title.classList.remove('is-clamped');
+    title.style.fontSize = '';
+    title.style.overflowWrap = 'normal';   // сначала пробуем обойтись без разрыва слов
+
+    let size = parseFloat(getComputedStyle(title).fontSize);
+    const isColumn = getComputedStyle(info.parentElement).flexDirection === 'column';
+    const maxTitleHeight = size * 1.08 * 3 + 2;
+    const isTooBig = () => title.scrollWidth > title.clientWidth + 1
+        || (isColumn ? title.offsetHeight > maxTitleHeight : info.offsetHeight > cover.offsetHeight + 1);
+
+    while (size > MODAL_TITLE_MIN && isTooBig()) {
+        size -= 1;
+        title.style.fontSize = size + 'px';
+    }
+
+    title.style.overflowWrap = '';
+    if (isTooBig()) title.classList.add('is-clamped');
+}
+
+function initModalTextFit() {
+    ['modal-title', 'playlist-modal-title'].forEach(id => {
+        const title = document.getElementById(id);
+        if (!title) return;
+        const fit = () => fitModalText(title);
+        new MutationObserver(fit).observe(title, { childList: true, characterData: true, subtree: true });
+        // окно открылось или поменяло ширину
+        let width = 0;
+        new ResizeObserver(([entry]) => {
+            const w = Math.round(entry.contentRect.width);
+            if (w === width) return;
+            width = w;
+            fit();
+        }).observe(title.parentElement.parentElement);
+        document.fonts?.ready.then(fit);
+    });
+}

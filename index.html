@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <link rel="icon" type="image/png" href="favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#171412">
+    <meta name="theme-color" content="#090b10">
     <title>Fartify — Слушайте музыку наххер</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
@@ -43,6 +43,7 @@
     <link rel="stylesheet" href="css/profile.css">
     <link rel="stylesheet" href="css/playlists.css">
     <link rel="stylesheet" href="css/mobile.css">
+    <link rel="stylesheet" href="css/upload.css">
     <link rel="stylesheet" href="css/newyear.css">
 </head>
 <body>
@@ -524,59 +525,60 @@
             </div>
         </div>
 
-        <!-- ★ МОДАЛКА ЗАГРУЗКИ РЕЛИЗА -->
+        <!-- ★ МОДАЛКА ЗАГРУЗКИ РЕЛИЗА (js/dashboard.js, css/upload.css) -->
         <div id="dashboard-modal" class="modal hidden">
-            <div class="modal-content dash-modal-content">
-                <button class="close" id="dashboard-close-btn">&times;</button>
-                <h2 class="dash-title" id="dash-title">Загрузка релиза</h2>
+            <div class="modal-content up-modal">
+                <button class="close" id="dashboard-close-btn" aria-label="Закрыть">&times;</button>
+                <h2 class="dash-title" id="dash-title">Новый релиз</h2>
 
-                <form id="upload-release-form" class="dash-form">
-                    <div class="dash-grid">
-                        <div class="dash-group">
-                            <label>Название релиза</label>
-                            <input type="text" id="rel-title" required class="dash-input" placeholder="Например: Мой новый альбом">
-                        </div>
-                        <div class="dash-group">
-                            <label>Имя артиста</label>
-                            <input type="text" id="rel-artist" required class="dash-input" placeholder="Ваш псевдоним">
-                        </div>
-                    </div>
-
-                    <div class="dash-grid">
-                        <div class="dash-group">
-                            <label>Лейбл</label>
-                            <select id="rel-label" class="dash-input">
-                                <option value="">Загрузка лейблов...</option>
-                            </select>
-                        </div>
-                        <div class="dash-group">
-                            <label>Обложка (JPG/PNG)</label>
-                            <input type="file" id="rel-cover" accept="image/*" style="display: none;">
-
-                            <div id="cover-upload-area" class="dash-file-wrapper" onclick="document.getElementById('rel-cover').click()">
-                                <div class="dash-file-btn">Выбрать файл</div>
-                                <span id="rel-cover-name">Файл не выбран</span>
+                <form id="upload-release-form" class="up-form" novalidate>
+                    <div class="up-layout">
+                        <div class="up-release">
+                            <input type="file" id="rel-cover" accept="image/*" hidden>
+                            <button type="button" id="cover-upload-area" class="up-cover">
+                                <img id="cover-preview-img" class="hidden" alt="Обложка релиза">
+                                <span class="up-cover-hint"><b>Добавить обложку</b>Квадратная картинка, JPG или PNG</span>
+                            </button>
+                            <div id="cover-preview-area" class="up-cover-actions hidden">
+                                <button type="button" id="btn-replace-cover" class="up-btn">Заменить</button>
+                                <button type="button" id="btn-edit-cover" class="up-btn">Обрезать</button>
                             </div>
 
-                            <div id="cover-preview-area" style="display: none; align-items: center; gap: 16px; background: #111113; padding: 12px; border-radius: 12px; border: 1px solid #333;">
-                                <img id="cover-preview-img" src="" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #444;">
-                                <div style="display: flex; flex-direction: column; gap: 8px; flex: 1;">
-                                    <button type="button" id="btn-edit-cover" class="dash-file-btn" style="padding: 6px 12px; font-size: 12px; width: 100%; text-align: center;">Редактировать</button>
-                                    <button type="button" id="btn-replace-cover" class="dash-file-btn" style="padding: 6px 12px; font-size: 12px; width: 100%; text-align: center; background: transparent; border: 1px solid #444; color: #ccc;">Заменить</button>
-                                </div>
+                            <div class="dash-group">
+                                <label for="rel-title">Название релиза</label>
+                                <input type="text" id="rel-title" class="dash-input" autocomplete="off">
                             </div>
+                            <div class="dash-group" id="rel-artist-group">
+                                <label for="rel-artist">Артист</label>
+                                <input type="text" id="rel-artist" class="dash-input" autocomplete="off">
+                            </div>
+                            <div class="dash-group">
+                                <label for="rel-label">Лейбл</label>
+                                <select id="rel-label" class="dash-input">
+                                    <option value="">Без лейбла</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="up-tracks">
+                            <div class="up-tracks-head">
+                                <h3>Треки</h3>
+                                <span id="up-tracks-total"></span>
+                            </div>
+                            <p id="up-db-note" class="up-note hidden">База ещё не готова к текстам и описаниям. Запустите sql/track-lyrics.sql в Supabase, иначе они не сохранятся.</p>
+                            <div id="tracks-container" class="up-track-list"></div>
+                            <input type="file" id="up-audio-input" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple hidden>
+                            <button type="button" id="add-track-btn" class="up-drop">
+                                <b>Добавить треки</b>
+                                <span>Можно выбрать сразу несколько файлов или перетащить их сюда</span>
+                            </button>
                         </div>
                     </div>
 
-                    <div class="dash-tracks-section">
-                        <div class="dash-tracks-head"><h3>Треки</h3></div>
-                        <div id="tracks-container" class="dash-tracks-list"></div>
-                        <button type="button" id="add-track-btn" class="dash-add-track-btn">+ Добавить трек</button>
-                    </div>
-
-                    <div class="dash-footer-actions">
+                    <div class="up-footer">
+                        <p id="up-status" class="up-status" role="status"></p>
                         <button type="button" id="dash-archive-btn">В архив</button>
-                        <button type="submit" class="dash-submit-btn">Опубликовать релиз</button>
+                        <button type="submit" class="dash-submit-btn">Опубликовать</button>
                     </div>
                 </form>
             </div>
@@ -973,6 +975,7 @@
     <script src="js/visualizer.js"></script>
     <script src="js/guess.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/karaoke-editor.js"></script>
     <script src="js/dashboard.js"></script>
     <script src="js/admin-feats.js"></script>
     <script src="js/profile-page.js"></script>

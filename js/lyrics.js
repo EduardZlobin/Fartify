@@ -369,6 +369,25 @@ function updateKaraokeLines() {
     }
 }
 
+// ---------- Текст, караоке и описание трека из базы ----------
+// Складываем туда же, где лежат данные из text.json, live_text.json и release-info.json
+function applyTrackExtras(dbTrack) {
+    const file = dbTrack?.file_url;
+    if (!file) return;
+
+    if (dbTrack.lyrics) texts[file] = dbTrack.lyrics;
+
+    // Караоке показываем, только когда время есть у каждой строки. Иначе — обычный текст
+    const live = Array.isArray(dbTrack.live_lyrics) ? dbTrack.live_lyrics : [];
+    if (live.length && live.every(line => Number.isFinite(line.time))) {
+        liveTexts[file] = [...live].sort((a, b) => a.time - b.time);
+    }
+
+    if (dbTrack.description || dbTrack.description_image) {
+        releaseInfo[file] = { text: dbTrack.description, image: dbTrack.description_image };
+    }
+}
+
 // ---------- Блок «О релизе» ----------
 function updateReleaseInfoBlock(track) {
     const block = document.getElementById('release-info-block');
@@ -402,7 +421,7 @@ function updateReleaseInfoBlock(track) {
                 // Если и текста нет — скрываем весь блок
                 if (!hasText) block.classList.add('hidden');
             };
-            imgEl.src = `photo/${info.image}`;
+            imgEl.src = resolveCoverUrl(info.image);
         } else {
             imgEl.style.display = 'none';
             imgEl.removeAttribute('src');

@@ -54,7 +54,7 @@
     // Плитка 440px: два провиса по шесть лампочек. group = null рисует провод
     // и погасшие лампочки, 0..2 рисует одну из трёх групп зажжённых.
     function garlandTile(group) {
-        const colors = ['#ffb84d', '#ff5a5f', '#4fd18b', '#5aa9ff', '#ffe08a'];
+        const colors = ['#9dbcff', '#eaf1fb', '#3b6ae1', '#7fd0ff', '#c5d6ff'];
         const lit = group !== null;
         let bulbs = '';
 
@@ -68,13 +68,13 @@
             const shape = '<path d="M-2.4 4C-6 9-4.4 16 0 17.5 4.4 16 6 9 2.4 4z"';
             bulbs += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${tilt.toFixed(1)})">` + (lit
                 ? `<circle cy="11" r="15" fill="url(#g${i % colors.length})"/>${shape} fill="${color}"/><ellipse cx="-1" cy="11" rx="1.3" ry="3" fill="#fff" opacity=".85"/>`
-                : `${shape} fill="${color}" opacity=".38"/><rect x="-2.6" y="-1" width="5.2" height="5.5" rx="1.2" fill="#2d4a3c"/>`) + '</g>';
+                : `${shape} fill="${color}" opacity=".38"/><rect x="-2.6" y="-1" width="5.2" height="5.5" rx="1.2" fill="#2c3a5e"/>`) + '</g>';
         }
 
         const defs = lit
             ? colors.map((c, i) => `<radialGradient id="g${i}"><stop stop-color="${c}" stop-opacity=".6"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')
             : '';
-        const wire = lit ? '' : '<path d="M0 3Q110 37 220 3Q330 37 440 3" fill="none" stroke="#2d4a3c" stroke-width="2"/>';
+        const wire = lit ? '' : '<path d="M0 3Q110 37 220 3Q330 37 440 3" fill="none" stroke="#2c3a5e" stroke-width="2"/>';
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="440" height="60" viewBox="0 0 440 60"><defs>${defs}</defs>${wire}${bulbs}</svg>`;
         return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
     }
@@ -96,12 +96,12 @@
         ball.innerHTML = `
             <svg viewBox="0 0 44 58" aria-hidden="true">
                 <defs><radialGradient id="ny-ball-fill" cx=".35" cy=".3" r=".8">
-                    <stop stop-color="#ff8f8f"/><stop offset=".45" stop-color="#d92d3a"/><stop offset="1" stop-color="#7c0f1d"/>
+                    <stop stop-color="#a9c4ff"/><stop offset=".45" stop-color="#3b6ae1"/><stop offset="1" stop-color="#14234d"/>
                 </radialGradient></defs>
-                <path d="M22 0v27" stroke="#c9a35a" stroke-width="1.2"/>
-                <rect x="18.5" y="25" width="7" height="5" rx="1.5" fill="#e0b869"/>
+                <path d="M22 0v27" stroke="#8b9bbd" stroke-width="1.2"/>
+                <rect x="18.5" y="25" width="7" height="5" rx="1.5" fill="#b9c7e4"/>
                 <circle cx="22" cy="41" r="12" fill="url(#ny-ball-fill)"/>
-                <path d="M10.6 39q5.7 5 11.4 0t11.4 0" fill="none" stroke="#ffe3a8" stroke-width="1.6"/>
+                <path d="M10.6 39q5.7 5 11.4 0t11.4 0" fill="none" stroke="#eaf1fb" stroke-width="1.6"/>
             </svg>`;
         garland.appendChild(ball);
 

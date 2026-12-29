@@ -1,7 +1,8 @@
 // ============================================================
 // js/playlist-covers.js — рисованные обложки плейлистов
 //
-// Обложка — это плакат на canvas: рисунок + название плейлиста.
+// Рисунок на весь квадрат в чёрно-синей гамме, название — слева снизу
+// (в правом верхнем углу карточки стоит кнопка Play).
 // Значение cover у плейлиста:
 //   'auto' или пусто      — стиль и цвета подбираются по названию
 //   'style:<стиль>:<n>'   — конкретный стиль и палитра (выбирается в редакторе)
@@ -9,17 +10,17 @@
 // ============================================================
 
 const PLAYLIST_COVER_SIZE = 640;
-const PLAYLIST_COVER_ART_H = 420;   // высота рисунка, остальное — под название
 
+// bg — фон, ink — название, a — главный синий, b — светлый, c — глубокий тон
 const PLAYLIST_COVER_PALETTES = [
-    { bg: '#f2e8d5', ink: '#1b1a17', a: '#e4442b', b: '#f2a71b', c: '#1f6f78' },
-    { bg: '#15324a', ink: '#f6ead2', a: '#ff6b3d', b: '#f7c548', c: '#4fb0a5' },
-    { bg: '#e9452f', ink: '#fff3df', a: '#1c1a1a', b: '#ffc93c', c: '#f7d9c4' },
-    { bg: '#1f4d3a', ink: '#f3ecd8', a: '#f08a4b', b: '#d8e06a', c: '#8cc7a1' },
-    { bg: '#f5c32c', ink: '#1d1b19', a: '#e23e57', b: '#1d5c96', c: '#fff4d6' },
-    { bg: '#17171a', ink: '#f4f0e6', a: '#d7ff3e', b: '#ff5a36', c: '#6a7b8c' },
-    { bg: '#bfd8e6', ink: '#18222d', a: '#d9472b', b: '#21466b', c: '#f8efdc' },
-    { bg: '#5b1a2b', ink: '#fbe6d0', a: '#ff8552', b: '#f2b5a7', c: '#e0c36a' }
+    { bg: '#090b10', ink: '#ffffff', a: '#3b6ae1', b: '#9dbcff', c: '#14234d' },
+    { bg: '#14234d', ink: '#e9eef7', a: '#4f7df0', b: '#c9daff', c: '#23408c' },
+    { bg: '#23408c', ink: '#ffffff', a: '#0b1430', b: '#e9eef7', c: '#1b3373' },
+    { bg: '#cddaf3', ink: '#0b1430', a: '#3b6ae1', b: '#0b1430', c: '#b0c5ec' },
+    { bg: '#11151d', ink: '#e9eef7', a: '#6f8fb8', b: '#d3e0ee', c: '#28304a' },
+    { bg: '#04131d', ink: '#e9f7ff', a: '#1788bd', b: '#9bdcff', c: '#0a3145' },
+    { bg: '#86a9ee', ink: '#0b1430', a: '#0b1430', b: '#eef4ff', c: '#6a90df' },
+    { bg: '#000000', ink: '#ffffff', a: '#e4e9f2', b: '#3b6ae1', c: '#1b2130' }
 ];
 
 // ---------- Утилиты ----------
@@ -63,206 +64,207 @@ function drawCoverFill(ctx, img, x, y, w, h) {
     ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
 }
 
-// ---------- Рисунки (область W × H) ----------
+function coverRgb(hex) {
+    return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+}
+
+// Перекрашивает фото в два-три тона палитры. null, если фото прочитать нельзя
+function duotoneCover(img, p, size) {
+    if (!img) return null;
+    try {
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        const cx = c.getContext('2d');
+        drawCoverFill(cx, img, 0, 0, size, size);
+        const id = cx.getImageData(0, 0, size, size), d = id.data;
+
+        const lum = new Uint8Array(size * size), hist = new Uint32Array(256);
+        for (let i = 0; i < lum.length; i++) {
+            lum[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11;
+            hist[lum[i]]++;
+        }
+        // растягиваем контраст, чтобы тёмные обложки тоже читались
+        const level = share => {
+            let sum = 0, v = 0;
+            while (v < 255 && (sum += hist[v]) < lum.length * share) v++;
+            return v;
+        };
+        const lo = level(0.03), hi = Math.max(lo + 20, level(0.97));
+
+        // тёмное на фото остаётся тёмным и на светлых палитрах
+        const tones = [p.bg, p.a, p.b].map(coverRgb)
+            .sort((m, n) => (m[0] + m[1] * 2 + m[2]) - (n[0] + n[1] * 2 + n[2]));
+        const map = [];
+        for (let v = 0; v < 256; v++) {
+            const t = Math.min(1, Math.max(0, (v - lo) / (hi - lo))) * 2;
+            const from = tones[t < 1 ? 0 : 1], to = tones[t < 1 ? 1 : 2], k = t < 1 ? t : t - 1;
+            map.push(from.map((x, i) => x + (to[i] - x) * k));
+        }
+        for (let i = 0; i < lum.length; i++) {
+            const m = map[lum[i]];
+            d[i * 4] = m[0]; d[i * 4 + 1] = m[1]; d[i * 4 + 2] = m[2]; d[i * 4 + 3] = 255;
+        }
+        cx.putImageData(id, 0, 0);
+        return c;
+    } catch (e) {
+        return null;
+    }
+}
+
+// Гасит рисунок под названием: оно читается на любой обложке
+function coverTitleScrim(ctx, S, top, bg) {
+    const [r, g, b] = coverRgb(bg);
+    const from = Math.max(0, top - 150);
+    const grad = ctx.createLinearGradient(0, from, 0, S);
+    const solid = (top - 12 - from) / (S - from);
+    grad.addColorStop(0, `rgba(${r},${g},${b},0)`);
+    grad.addColorStop(solid, `rgba(${r},${g},${b},0.9)`);
+    grad.addColorStop(1, `rgba(${r},${g},${b},1)`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, from, S, S - from);
+}
+
+// ---------- Рисунки (квадрат S × S, фон уже залит) ----------
+// photos — сколько обложек треков нужно рисунку
 const PLAYLIST_COVER_STYLES = {
 
-    // Пластинка с обложкой первого трека в центре
+    print: {
+        label: 'Фото',
+        photos: 1,
+        draw(ctx, S, p, rnd, photos) {
+            const img = duotoneCover(photos[0], p, S);
+            if (!img) return PLAYLIST_COVER_STYLES.paper.draw(ctx, S, p, rnd);
+            ctx.drawImage(img, 0, 0);
+        }
+    },
+
+    tiles: {
+        label: 'Коллаж',
+        photos: 4,
+        draw(ctx, S, p, rnd, photos) {
+            const imgs = photos.map(x => duotoneCover(x, p, 320)).filter(Boolean);
+            if (!imgs.length) return PLAYLIST_COVER_STYLES.paper.draw(ctx, S, p, rnd);
+            // наклонная стена обложек, уходящая за край
+            ctx.save();
+            ctx.translate(S * 0.5, S * 0.30);
+            ctx.rotate(-0.21);
+            const cell = 236, gap = 14;
+            for (let y = -1; y <= 1; y++) {
+                for (let x = -2; x <= 2; x++) {
+                    const i = Math.abs(x + 2 + (y + 1) * 3) % imgs.length;
+                    ctx.drawImage(imgs[i], x * (cell + gap) - cell / 2 + (y % 2) * cell * 0.4,
+                        y * (cell + gap) - cell / 2, cell, cell);
+                }
+            }
+            ctx.restore();
+        }
+    },
+
     vinyl: {
         label: 'Пластинка',
-        usesPhoto: true,
-        draw(ctx, W, H, p, rnd, photo) {
-            ctx.fillStyle = p.a;
-            ctx.fillRect(0, 0, W, H);
-            const left = rnd() < 0.5;
-            const x = left ? W * 0.36 : W * 0.64, y = H * 0.56, R = 270;
-            ctx.fillStyle = p.b;
-            ctx.fillRect(left ? W * 0.68 : 0, 0, W * 0.32, H);
-            coverCircle(ctx, x, y, R, '#141313');
-            ctx.lineWidth = 1.5;
-            for (let r = 122; r < R - 6; r += 7) {
-                ctx.strokeStyle = `rgba(255,255,255,${0.05 + rnd() * 0.12})`;
+        photos: 1,
+        draw(ctx, S, p, rnd, photos) {
+            const x = S * 0.44, y = S * 0.33, R = 350;
+            coverCircle(ctx, x, y, R, p.c);
+            ctx.strokeStyle = p.a;
+            for (let r = 168; r < R - 4; r += 12) {
+                ctx.globalAlpha = 0.25 + rnd() * 0.75;
+                ctx.lineWidth = rnd() < 0.2 ? 5 : 2;
+                const start = rnd() * Math.PI * 2;
                 ctx.beginPath();
-                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.arc(x, y, r, start, start + Math.PI * (0.9 + rnd() * 1.1));
                 ctx.stroke();
             }
-            // блики на дорожках
-            ctx.fillStyle = 'rgba(255,255,255,0.10)';
-            [-0.95, -0.95 + Math.PI].forEach(ang => {
-                ctx.beginPath();
-                ctx.moveTo(x, y);
-                ctx.arc(x, y, R - 6, ang - 0.16, ang + 0.16);
-                ctx.fill();
-            });
-            coverCircle(ctx, x, y, 112, p.c);
-            if (photo) {
+            ctx.globalAlpha = 1;
+            const img = duotoneCover(photos[0], p, 300);
+            coverCircle(ctx, x, y, 146, p.a);
+            if (img) {
                 ctx.save();
                 ctx.beginPath();
-                ctx.arc(x, y, 104, 0, Math.PI * 2);
+                ctx.arc(x, y, 146, 0, Math.PI * 2);
                 ctx.clip();
-                drawCoverFill(ctx, photo, x - 104, y - 104, 208, 208);
+                ctx.drawImage(img, x - 150, y - 150);
                 ctx.restore();
             }
-            coverCircle(ctx, x, y, 11, p.a);
+            coverCircle(ctx, x, y, 13, p.bg);
         }
     },
 
-    // Обложка трека, отпечатанная крупным растром
-    print: {
-        label: 'Растр',
-        usesPhoto: true,
-        draw(ctx, W, H, p, rnd, photo) {
-            ctx.fillStyle = p.b;
-            ctx.fillRect(0, 0, W, H);
-            coverCircle(ctx, W * (0.3 + rnd() * 0.4), H * 0.52, 190, p.a);
-            const step = 11, cols = Math.ceil(W / step) + 1, rows = Math.ceil(H / step) + 1;
-            let lum = null;
-            if (photo) {
-                try {
-                    const c = document.createElement('canvas');
-                    c.width = cols; c.height = rows;
-                    const cx = c.getContext('2d');
-                    drawCoverFill(cx, photo, 0, 0, cols, rows);
-                    const d = cx.getImageData(0, 0, cols, rows).data;
-                    lum = [];
-                    for (let i = 0; i < d.length; i += 4) {
-                        lum.push((d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255);
-                    }
-                    // растягиваем контраст, чтобы тёмные обложки тоже читались
-                    const sorted = [...lum].sort((m, n) => m - n);
-                    const lo = sorted[Math.floor(sorted.length * 0.05)];
-                    const hi = sorted[Math.floor(sorted.length * 0.95)];
-                    lum = lum.map(v => Math.min(1, Math.max(0, (v - lo) / Math.max(0.05, hi - lo))));
-                } catch (e) { lum = null; }
-            }
-            ctx.fillStyle = '#171614';
-            for (let r = 0; r < rows; r++) {
-                for (let c = 0; c < cols; c++) {
-                    const v = lum ? 1 - lum[r * cols + c] : (r / rows);
-                    const rad = Math.sqrt(v) * step * 0.68;
-                    if (rad < 0.8) continue;
-                    ctx.beginPath();
-                    ctx.arc(c * step + (r % 2 ? step / 2 : 0), r * step, rad, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            }
-        }
-    },
-
-    // Волны
+    // Рельеф из звуковых линий
     waves: {
-        label: 'Волны',
-        draw(ctx, W, H, p, rnd) {
-            ctx.fillStyle = p.c;
-            ctx.fillRect(0, 0, W, H);
-            coverCircle(ctx, W * (0.25 + rnd() * 0.5), H * 0.34, 105, p.b);
-            const colors = [p.a, p.ink, p.b, p.a, p.bg];
-            const ph = rnd() * 6, f = 0.008 + rnd() * 0.005;
-            colors.forEach((color, i) => {
-                const base = H * 0.40 + i * 58;
-                ctx.fillStyle = color;
+        label: 'Сигнал',
+        draw(ctx, S, p, rnd) {
+            const mid = S * (0.42 + rnd() * 0.24), rows = 25;
+            ctx.lineJoin = 'round';
+            for (let i = 0; i < rows; i++) {
+                const y = S * 0.20 + i * 17;
+                const peaks = Array.from({ length: 5 }, () => ({
+                    x: mid + (rnd() - 0.5) * 270, w: 16 + rnd() * 34, h: 22 + rnd() * 78
+                }));
                 ctx.beginPath();
-                ctx.moveTo(0, H);
-                for (let x = 0; x <= W; x += 8) {
-                    ctx.lineTo(x, base + Math.sin(x * f + ph + i * 0.75) * (46 - i * 5)
-                        + Math.sin(x * f * 2.3 + ph * 2 + i) * 9);
+                ctx.moveTo(-10, S + 10);
+                for (let x = -10; x <= S + 10; x += 5) {
+                    let h = Math.sin(x * 0.05 + i * 1.7) * 2;
+                    peaks.forEach(k => { h += k.h * Math.exp(-((x - k.x) ** 2) / (2 * k.w * k.w)); });
+                    ctx.lineTo(x, y - h);
                 }
-                ctx.lineTo(W, H);
+                ctx.lineTo(S + 10, S + 10);
+                ctx.fillStyle = p.bg;
                 ctx.fill();
-            });
-        }
-    },
-
-    // Вырезки из цветной бумаги
-    paper: {
-        label: 'Вырезки',
-        draw(ctx, W, H, p, rnd) {
-            const cols = 3, cw = W / cols, colors = [p.a, p.b, p.c];
-            const shift = Math.floor(rnd() * 3);
-            for (let i = 0; i < cols; i++) {
-                ctx.fillStyle = colors[(i + shift) % 3];
-                ctx.fillRect(i * cw, 0, cw + 1, H);
-                const leaf = colors[(i + shift + 1) % 3];
-                // ветка: стебель и листья
-                ctx.save();
-                ctx.translate(i * cw + cw / 2, H + 10);
-                ctx.rotate((rnd() - 0.5) * 0.22);
-                ctx.fillStyle = i === 1 ? p.ink : leaf;
-                ctx.fillRect(-6, -H * 0.9, 12, H * 0.9);
-                const n = 5 + Math.floor(rnd() * 2);
-                for (let k = 0; k < n; k++) {
-                    const y = -70 - k * (H * 0.8 / n), len = 88 - k * 7;
-                    [-1, 1].forEach(side => {
-                        const up = 34 + rnd() * 22;
-                        ctx.beginPath();
-                        ctx.moveTo(0, y + 14);
-                        ctx.bezierCurveTo(side * len * 0.4, y + 22, side * len, y - up * 0.3, side * len, y - up);
-                        ctx.bezierCurveTo(side * len * 0.55, y - up, side * 8, y - 24, 0, y - 10);
-                        ctx.fill();
-                    });
-                }
-                ctx.restore();
+                ctx.strokeStyle = i % 6 === 2 ? p.b : p.a;
+                ctx.lineWidth = 3;
+                ctx.stroke();
             }
         }
     },
 
-    // Плитка из четвертей круга
-    tiles: {
-        label: 'Плитка',
-        draw(ctx, W, H, p, rnd) {
-            const s = W / 6, colors = [p.a, p.b, p.c, p.ink, p.bg];
-            for (let y = 0; y < H; y += s) {
-                for (let x = 0; x < W - 1; x += s) {
-                    const i = Math.floor(rnd() * 5), j = (i + 1 + Math.floor(rnd() * 4)) % 5;
-                    ctx.fillStyle = colors[i];
-                    ctx.fillRect(x, y, s + 1, s + 1);
-                    ctx.save();
-                    ctx.beginPath();
-                    ctx.rect(x, y, s + 1, s + 1);
-                    ctx.clip();
-                    if (rnd() < 0.2) {
-                        coverCircle(ctx, x + s / 2, y + s / 2, s * 0.36, colors[j]);
-                    } else {
-                        const cx = x + (rnd() < 0.5 ? 0 : s), cy = y + (rnd() < 0.5 ? 0 : s);
-                        coverCircle(ctx, cx, cy, s, colors[j]);
-                        if (rnd() < 0.45) coverCircle(ctx, cx, cy, s * 0.5, colors[i]);
-                    }
-                    ctx.restore();
-                }
-            }
-        }
-    },
-
-    // Лучи
+    // Столбики эквалайзера
     rays: {
-        label: 'Лучи',
-        draw(ctx, W, H, p, rnd) {
-            ctx.fillStyle = p.b;
-            ctx.fillRect(0, 0, W, H);
-            const x = W * (0.3 + rnd() * 0.4), y = H, n = 26, off = rnd();
-            ctx.fillStyle = p.a;
-            for (let i = 0; i < n; i += 2) {
-                const a1 = Math.PI + (i + off) * Math.PI / n * 1.04;
-                ctx.beginPath();
-                ctx.moveTo(x, y);
-                ctx.lineTo(x + Math.cos(a1) * 1000, y + Math.sin(a1) * 1000);
-                ctx.lineTo(x + Math.cos(a1 + Math.PI / n) * 1000, y + Math.sin(a1 + Math.PI / n) * 1000);
-                ctx.fill();
+        label: 'Эквалайзер',
+        draw(ctx, S, p, rnd) {
+            const n = 13, gap = 14, w = (S - gap * (n + 1)) / n, ph = rnd() * 6, y = S * 0.33;
+            const accent = 2 + Math.floor(rnd() * (n - 5));
+            for (let i = 0; i < n; i++) {
+                const k = 0.5 + 0.5 * Math.sin(i * 0.8 + ph);
+                const h = S * (0.10 + k * 0.30 + rnd() * 0.12), x = gap + i * (w + gap);
+                const bar = (height, color) => {
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.roundRect(x, y - height / 2, w, height, w / 2);
+                    ctx.fill();
+                };
+                bar(h + 60 + rnd() * 60, p.c);
+                bar(h, i === accent ? p.b : p.a);
             }
-            [[230, p.ink], [182, p.c], [134, p.a], [86, p.bg]]
-                .forEach(([r, color]) => coverCircle(ctx, x, y, r, color));
         }
     },
 
-    // Сердце — «Избранное»
+    // Толстые дуги
+    paper: {
+        label: 'Орбиты',
+        draw(ctx, S, p, rnd) {
+            const x = rnd() < 0.5 ? S * 0.12 : S * 0.88, y = S * 0.02;
+            const colors = [p.c, p.a, p.c, p.b, p.a, p.c];
+            ctx.lineWidth = 52;
+            ctx.lineCap = 'round';
+            colors.forEach((color, i) => {
+                const start = Math.PI * (rnd() * 0.45 - 0.1), len = Math.PI * (0.35 + rnd() * 0.6);
+                ctx.strokeStyle = color;
+                ctx.beginPath();
+                ctx.arc(x, y, 92 + i * 66, start, start + len);
+                ctx.stroke();
+            });
+            coverCircle(ctx, x, y, 44, p.b);
+        }
+    },
+
     heart: {
         label: 'Сердце',
-        draw(ctx, W, H, p, rnd) {
-            ctx.fillStyle = p.b;
-            ctx.fillRect(0, 0, W, H);
+        draw(ctx, S, p) {
             const heart = (scale, color) => {
                 ctx.save();
-                ctx.translate(W / 2, H * 0.53);
-                ctx.rotate(-0.12 + rnd() * 0.05);
+                ctx.translate(S * 0.46, S * 0.36);
+                ctx.rotate(-0.16);
                 ctx.scale(scale, scale);
                 ctx.fillStyle = color;
                 ctx.beginPath();
@@ -274,8 +276,10 @@ const PLAYLIST_COVER_STYLES = {
                 ctx.fill();
                 ctx.restore();
             };
-            [[3.5, p.c], [2.75, p.a], [2.05, p.ink], [1.4, p.b], [0.75, p.a]]
-                .forEach(([s, color]) => heart(s, color));
+            heart(2.75, p.c);
+            heart(2.1, p.a);
+            heart(1.45, p.bg);
+            heart(0.8, p.b);
         }
     }
 };
@@ -285,7 +289,7 @@ let coverFontPromise = null;
 function loadCoverFont() {
     if (!coverFontPromise) {
         coverFontPromise = document.fonts
-            ? document.fonts.load('40px "Dela Gothic One"', 'Aя').catch(() => null)
+            ? document.fonts.load('700 40px "Golos Text"', 'Aя').catch(() => null)
             : Promise.resolve();
     }
     return coverFontPromise;
@@ -304,23 +308,25 @@ function wrapCoverTitle(ctx, words, maxW) {
     return lines;
 }
 
-function drawCoverTitle(ctx, title, y, h, W, color) {
-    const pad = 34, maxW = W - pad * 2;
+function drawCoverTitle(ctx, title, S, palette) {
+    const pad = 40, maxW = S - pad * 2, maxH = S * 0.42;
     const words = String(title || 'Плейлист').trim().split(/\s+/);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '-2px';
     let size = 104, lines = [];
-    for (; size >= 26; size -= 3) {
-        ctx.font = `400 ${size}px "Dela Gothic One", "Arial Black", Inter, sans-serif`;
+    for (; size >= 34; size -= 2) {
+        ctx.font = `700 ${size}px "Golos Text", Inter, system-ui, sans-serif`;
         lines = wrapCoverTitle(ctx, words, maxW);
         const fitsW = lines.every(l => ctx.measureText(l).width <= maxW);
-        if (fitsW && lines.length <= 3 && lines.length * size * 1.08 <= h - 44) break;
+        if (fitsW && lines.length <= 3 && lines.length * size <= maxH) break;
     }
-    ctx.fillStyle = color;
-    ctx.textBaseline = 'middle';
-    const lh = size * 1.08, top = y + (h - lines.length * lh) / 2;
-    lines.slice(0, 5).forEach((l, i) => ctx.fillText(l, pad, top + lh * (i + 0.5), maxW));
+    lines = lines.slice(0, 5);
+    coverTitleScrim(ctx, S, S - pad - lines.length * size, palette.bg);
+    ctx.fillStyle = palette.ink;
+    ctx.textBaseline = 'alphabetic';
+    lines.forEach((l, i) => ctx.fillText(l, pad, S - pad - 8 - (lines.length - 1 - i) * size, maxW));
 }
 
-// ---------- Бумажное зерно ----------
+// ---------- Лёгкое зерно ----------
 let coverGrainTile = null;
 function drawCoverGrain(ctx, size) {
     if (!coverGrainTile) {
@@ -331,7 +337,7 @@ function drawCoverGrain(ctx, size) {
         const rnd = coverRandom(7);
         for (let i = 0; i < data.data.length; i += 4) {
             data.data[i] = data.data[i + 1] = data.data[i + 2] = rnd() < 0.5 ? 0 : 255;
-            data.data[i + 3] = rnd() * 26;
+            data.data[i + 3] = rnd() * 14;
         }
         g.putImageData(data, 0, 0);
     }
@@ -369,17 +375,19 @@ function getPlaylistCoverUrl(pl) {
 
     const { style, palette } = getPlaylistCoverSpec(cover, pl.title);
     const def = PLAYLIST_COVER_STYLES[style];
-    const track = def.usesPhoto
-        ? (pl.tracks || []).find(t => t && t.cover && t.cover !== 'placeholder.jpg')
-        : null;
-    const photoUrl = track ? resolveCoverUrl(track.cover) : '';
+    const photoUrls = def.photos
+        ? [...new Set((pl.tracks || [])
+            .map(t => t && t.cover)
+            .filter(c => c && c !== 'placeholder.jpg'))]
+            .slice(0, def.photos).map(resolveCoverUrl)
+        : [];
 
-    const key = [style, palette, pl.title, photoUrl].join('|');
+    const key = [style, palette, pl.title, ...photoUrls].join('|');
     if (!playlistCoverCache.has(key)) {
         // в редакторе название меняется на каждую букву — не копим картинки
         if (playlistCoverCache.size > 80) playlistCoverCache.clear();
         playlistCoverCache.set(key,
-            drawPlaylistCover(def, PLAYLIST_COVER_PALETTES[palette], pl.title, photoUrl)
+            drawPlaylistCover(def, PLAYLIST_COVER_PALETTES[palette], pl.title, photoUrls)
                 .catch(e => {
                     console.warn('[playlist-covers]', e);
                     return 'photo/placeholder.jpg';
@@ -388,29 +396,25 @@ function getPlaylistCoverUrl(pl) {
     return playlistCoverCache.get(key);
 }
 
-async function drawPlaylistCover(def, palette, title, photoUrl) {
-    const [photo] = await Promise.all([
-        photoUrl ? loadCoverImage(photoUrl) : null,
+async function drawPlaylistCover(def, palette, title, photoUrls) {
+    const [photos] = await Promise.all([
+        Promise.all(photoUrls.map(loadCoverImage)),
         loadCoverFont()
     ]);
-    const S = PLAYLIST_COVER_SIZE, H = PLAYLIST_COVER_ART_H;
+    const S = PLAYLIST_COVER_SIZE;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = S;
     const ctx = canvas.getContext('2d');
 
     ctx.fillStyle = palette.bg;
     ctx.fillRect(0, 0, S, S);
-
     ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, S, H);
-    ctx.clip();
-    def.draw(ctx, S, H, palette, coverRandom(coverHash(title || '')), photo);
+    def.draw(ctx, S, palette, coverRandom(coverHash(title || '')), photos.filter(Boolean));
     ctx.restore();
 
-    drawCoverTitle(ctx, title, H, S - H, S, palette.ink);
+    drawCoverTitle(ctx, title, S, palette);
     drawCoverGrain(ctx, S);
-    return canvas.toDataURL('image/jpeg', 0.88);
+    return canvas.toDataURL('image/jpeg', 0.9);
 }
 
 // Ставит обложку в <img>; если за время отрисовки картинку сменили — не трогает

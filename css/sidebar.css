@@ -42,7 +42,7 @@ html.sidebar-expanded { --sidebar-width: 216px; }
 .app-sidebar-link svg { flex: none; transition: transform .3s var(--bounce); }
 .app-sidebar-link:hover { color: var(--text); background: var(--bg-3); }
 .app-sidebar-link:hover svg { transform: rotate(-10deg) scale(1.12); }
-.app-sidebar-link.is-active { background: var(--sun); color: var(--ink); }
+.app-sidebar-link.is-active { background: var(--blue); color: var(--on-blue); }
 
 .app-sidebar-toggle { display: grid; place-items: center; width: 52px; height: 44px; border-radius: 14px; color: var(--dim); }
 .app-sidebar-toggle:hover { background: var(--bg-3); color: var(--text); }

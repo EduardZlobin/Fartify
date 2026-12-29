@@ -1,0 +1,179 @@
+/* ============================================================
+   Плейлисты: шрифт обложек, карточки и редактор в кабинете админа
+   ============================================================ */
+
+@font-face {
+    font-family: 'Dela Gothic One';
+    src: url('../fonts/dela-gothic-cyrillic.woff2') format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Dela Gothic One';
+    src: url('../fonts/dela-gothic-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+    font-display: swap;
+}
+
+/* ---------- Карточки в кабинете ---------- */
+.profile-playlists-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 18px;
+}
+.profile-playlist-card {
+    min-width: 0;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+}
+.profile-playlist-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+}
+.profile-playlist-card-title {
+    margin-top: 10px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.profile-playlist-card-meta {
+    margin: 2px 0 10px;
+    font-size: 13px;
+    color: #b3b3b3;
+}
+.profile-playlist-edit-btn {
+    width: 100%;
+    min-height: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.profile-playlist-edit-btn:hover { background: #fff; color: #111; }
+
+/* ---------- Редактор ---------- */
+#profile-playlist-editor-modal .modal-content {
+    width: min(900px, 94vw);
+    overflow-y: auto;
+}
+.playlist-editor-top {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 22px;
+    margin-bottom: 22px;
+}
+.playlist-editor-preview {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 10px;
+}
+.playlist-editor-fields { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.playlist-editor-fields label,
+.playlist-editor-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: #b3b3b3;
+}
+.playlist-editor-fields .dash-input { width: 100%; box-sizing: border-box; }
+.playlist-editor-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.playlist-editor-chip {
+    min-height: 36px;
+    padding: 0 13px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 18px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.playlist-editor-chip.active { background: #fff; color: #111; border-color: #fff; }
+.playlist-editor-swatch {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    cursor: pointer;
+}
+.playlist-editor-swatch.active { border-color: #fff; box-shadow: 0 0 0 2px #111, 0 0 0 4px #fff; }
+.playlist-editor-chip:focus-visible,
+.playlist-editor-swatch:focus-visible,
+.profile-playlist-edit-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.playlist-editor-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+.playlist-editor-col-title { margin: 0 0 10px; font-size: 15px; }
+.playlist-editor-list {
+    max-height: 300px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+.playlist-editor-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px;
+    border-radius: 8px;
+}
+.playlist-editor-item:hover { background: rgba(255, 255, 255, 0.07); }
+.playlist-editor-item img {
+    flex: none;
+    width: 42px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+.playlist-editor-item-info { flex: 1; min-width: 0; }
+.playlist-editor-item-title,
+.playlist-editor-item-artist { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.playlist-editor-item-title { font-size: 14px; font-weight: 600; }
+.playlist-editor-item-artist { font-size: 12px; color: #b3b3b3; }
+.playlist-editor-add,
+.playlist-editor-remove {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+.playlist-editor-add:hover { background: #fff; color: #111; }
+.playlist-editor-remove:hover { background: #d9472b; }
+.playlist-editor-empty { padding: 18px 6px; color: #b3b3b3; font-size: 14px; }
+.playlist-editor-error {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(217, 71, 43, 0.2);
+    color: #ffd9d0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+.playlist-editor-error[hidden] { display: none; }
+
+@media (max-width: 700px) {
+    .playlist-editor-top,
+    .playlist-editor-columns { grid-template-columns: minmax(0, 1fr); }
+    .playlist-editor-preview { width: 160px; margin: 0 auto; }
+    .playlist-editor-list { max-height: 240px; }
+    .profile-playlists-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}

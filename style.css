@@ -115,6 +115,8 @@ img { display: block; }
 * { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 
 main { position: relative; transition: margin-right .3s var(--out); }
+/* Новогодняя гирлянда (css/newyear.css) висит под шапкой: опускаем страницу под неё */
+.ny main { padding-top: 28px; }
 body.lyrics-open main,
 body.lyrics-open > header { margin-right: var(--lyrics-width); }
 

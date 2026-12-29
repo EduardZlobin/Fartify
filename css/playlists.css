@@ -1,0 +1,27 @@
+/* ============================================================
+   Плейлисты в кабинете админа: обложка, стили и ошибки редактора.
+   Карточки и списки треков описаны в css/profile.css
+   ============================================================ */
+
+#profile-playlist-editor-modal .modal-content { width: min(900px, 94vw); overflow-y: auto; }
+
+.playlist-editor-top { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; margin-bottom: 24px; }
+.playlist-editor-preview { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r); }
+.playlist-editor-fields { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.playlist-editor-fields label, .playlist-editor-label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--dim); }
+.playlist-editor-fields .dash-input { width: 100%; box-sizing: border-box; }
+
+.playlist-editor-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.playlist-editor-chip { min-height: 40px; padding: 0 14px; border-radius: 20px; background: var(--bg-3); color: var(--text); font: 600 14px var(--body); }
+.playlist-editor-chip:hover { background: var(--line); }
+.playlist-editor-chip.active { background: var(--sun); color: var(--ink); }
+.playlist-editor-swatch { width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+.playlist-editor-swatch.active { box-shadow: 0 0 0 3px var(--bg-2), 0 0 0 6px var(--sun); }
+
+.playlist-editor-error { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: rgba(255, 85, 51, .18); color: #ffd9d0; font-size: 14px; overflow-wrap: anywhere; }
+.playlist-editor-error[hidden] { display: none; }
+
+@media (max-width: 768px) {
+    .playlist-editor-top { grid-template-columns: minmax(0, 1fr); }
+    .playlist-editor-preview { width: 160px; margin: 0 auto; }
+}

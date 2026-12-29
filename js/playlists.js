@@ -3,6 +3,8 @@
 // ============================================================
 
 // ---------- Плейлист "Избранное" ----------
+const FAVORITES_COVER = 'style:heart:4';
+
 function buildPlaylists() {
     const oldFavCard = document.querySelector('.playlist-card.favorites');
     if (oldFavCard) oldFavCard.remove();
@@ -12,7 +14,7 @@ function buildPlaylists() {
     playlistCard.href = BASE_PATH + 'favorites';
     playlistCard.dataset.playlistTitle = 'Избранное';
     playlistCard.innerHTML = `
-        <img src="photo/favorites.png" alt="Избранное" onerror="this.src='photo/placeholder.jpg'">
+        <img alt="Избранное">
         <button class="playlist-play-btn" title="Играть">${getPlaySvg(20)}</button>
         <div class="playlist-name">Избранное</div>
         <div class="playlist-track-count">${favorites.length} треков</div>
@@ -29,6 +31,7 @@ function buildPlaylists() {
         handlePlaylistPlayClick('Избранное', tracks);
     });
 
+    applyPlaylistCover(playlistCard.querySelector('img'), { title: 'Избранное', cover: FAVORITES_COVER });
     playlistsGrid.insertBefore(playlistCard, playlistsGrid.firstChild);
     updatePlaybackUI();
 }
@@ -57,30 +60,23 @@ function handlePlaylistPlayClick(playlistTitle, tracks) {
     }
 }
 
-// ---------- Метаданные авто-плейлиста ----------
-async function getPlaylistMeta(playlistId) {
+// ---------- Название авто-плейлиста ----------
+async function getPlaylistTitle(playlistId) {
+    const fallback = `Плейлист №${playlistId}`;
     try {
         const res = await fetch('playlist-covers.json');
         if (!res.ok) throw new Error('playlist-covers.json не загрузился');
-        const data = await res.json();
-        const items = data[String(playlistId)];
-        if (!items || items.length === 0) {
-            return { cover: 'photo/placeholder.jpg', title: `Плейлист №${playlistId}` };
-        }
+        const items = (await res.json())[String(playlistId)];
+        if (!items || items.length === 0) return fallback;
         const chosen = items[Math.floor(Math.random() * items.length)];
-        let coverFile = '', titleText = `Плейлист №${playlistId}`;
-        if (typeof chosen === 'object' && chosen !== null) {
-            coverFile = chosen.cover || chosen.file || '';
-            titleText = chosen.title || titleText;
-        } else if (typeof chosen === 'string') {
-            coverFile = chosen;
-        }
-        if (!coverFile) return { cover: 'photo/placeholder.jpg', title: titleText };
-        return { cover: `playlist/${playlistId}/${coverFile}`, title: titleText };
+        return (chosen && chosen.title) || fallback;
     } catch (e) {
-        return { cover: 'photo/placeholder.jpg', title: `Плейлист №${playlistId}` };
+        return fallback;
     }
 }
+
+// У каждого авто-плейлиста свой рисунок, чтобы соседние карточки не повторялись
+const AUTO_PLAYLIST_COVERS = ['style:waves:1', 'style:vinyl:0', 'style:tiles:6', 'style:paper:3', 'style:print:5'];
 
 // ---------- Генерация авто-плейлистов и топ-50 ----------
 async function generateAutoPlaylists() {
@@ -110,8 +106,12 @@ async function generateAutoPlaylists() {
                 if (selected.length >= TRACKS_PER_PLAYLIST) break;
             }
         }
-        const meta = await getPlaylistMeta(i);
-        autoPlaylists.push({ id: i, title: meta.title, cover: meta.cover, tracks: selected });
+        autoPlaylists.push({
+            id: i,
+            title: await getPlaylistTitle(i),
+            cover: AUTO_PLAYLIST_COVERS[(i - 1) % AUTO_PLAYLIST_COVERS.length],
+            tracks: selected
+        });
     }
 
     // Топ-50 по прослушиваниям
@@ -161,14 +161,12 @@ function renderAutoPlaylists() {
             : BASE_PATH + 'playlist/' + pl.id;
         card.dataset.playlistTitle = pl.title;
         card.innerHTML = `
-            <img src="${pl.cover}" alt="${pl.title}" onerror="this.src='photo/placeholder.jpg'">
+            <img alt="${escapeHtml(pl.title)}">
             <button class="playlist-play-btn" title="Играть">${getPlaySvg(20)}</button>
             <div class="playlist-name">${pl.title}</div>
             <div class="playlist-track-count">${pl.tracks.length} треков</div>
-            ${pl.tracks.length > 0
-                ? `<img class="playlist-mini-cover" src="photo/${pl.tracks[0].cover}" alt="" onerror="this.style.display='none'">`
-                : ''}
         `;
+        applyPlaylistCover(card.querySelector('img'), pl);
         card.querySelector('.playlist-play-btn').addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -188,15 +186,18 @@ function showPlaylistModal(config) {
     if (title === 'Избранное') plPath = BASE_PATH + 'favorites';
     else if (title === 'Fartify топ-50') plPath = BASE_PATH + 'chart';
     else {
-        const pl = autoPlaylists.find(p => p.title === title);
-        if (pl && typeof pl.id === 'number') plPath = BASE_PATH + 'playlist/' + pl.id;
+        const pl = customPlaylists.find(p => p.title === title) || autoPlaylists.find(p => p.title === title);
+        if (pl) plPath = BASE_PATH + 'playlist/' + encodeURIComponent(pl.id);
     }
     safePushState(plPath);
 
     openedPlaylistTitle = title;
 
-    playlistModalCover.src = cover || 'photo/placeholder.jpg';
-    playlistModalCover.onerror = () => { playlistModalCover.src = 'photo/placeholder.jpg'; };
+    playlistModalCover.onerror = () => {
+        playlistModalCover.onerror = null;
+        playlistModalCover.src = 'photo/placeholder.jpg';
+    };
+    applyPlaylistCover(playlistModalCover, { title, cover, tracks });
     playlistModalTitle.textContent = title;
     playlistModalMeta.textContent = `${tracks.length} треков`;
 
@@ -324,7 +325,7 @@ function openPlaylistModal() {
     }));
     showPlaylistModal({
         title: 'Избранное',
-        cover: 'photo/favorites.png',
+        cover: FAVORITES_COVER,
         tracks: tracksWithDate,
         showDate: true,
         showFavorite: true,
@@ -419,6 +420,46 @@ function buildCustomPlaylists(rawData) {
     renderCustomPlaylists();
 }
 
+// ---------- Плейлисты из базы (создаются в кабинете админа) ----------
+async function loadUserPlaylists() {
+    try {
+        const { data, error } = await window.supabaseClient
+            .from('playlists')
+            .select('*, playlist_tracks(*)')
+            .order('created_at', { ascending: false });
+        if (error) throw error;
+
+        const fromDb = (data || []).map(pl => ({
+            // числовые id заняты авто-плейлистами (/playlist/1 … /playlist/5)
+            id: /^\d+$/.test(String(pl.id)) ? 'pl-' + pl.id : String(pl.id),
+            title: pl.title,
+            cover: pl.cover_url || 'auto',
+            description: pl.description || '',
+            isFromDb: true,
+            tracks: (pl.playlist_tracks || [])
+                .sort((a, b) => (a.position || 0) - (b.position || 0))
+                .map(t => {
+                    const info = findTrackDataByFile(t.track_file) || {};
+                    return {
+                        file: t.track_file,
+                        title: t.track_title || info.title || t.track_file,
+                        artist: t.track_artist || info.artist || '',
+                        cover: t.track_cover || info.cover || 'placeholder.jpg',
+                        albumTitle: info.albumTitle || '',
+                        duration: info.duration || '',
+                        plays: info.plays || ''
+                    };
+                })
+        })).filter(pl => pl.tracks.length > 0);
+
+        // свежие плейлисты админа идут первыми, за ними — из custom-playlists.json
+        customPlaylists = [...fromDb, ...customPlaylists.filter(p => !p.isFromDb)];
+        renderCustomPlaylists();
+    } catch (e) {
+        console.warn('Не удалось загрузить плейлисты из БД:', e);
+    }
+}
+
 function renderCustomPlaylists() {
     if (!playlistsGrid) return;
 
@@ -430,15 +471,9 @@ function renderCustomPlaylists() {
         card.href = BASE_PATH + 'playlist/' + encodeURIComponent(pl.id);
         card.dataset.playlistTitle = pl.title;
 
-        const isAuto = !pl.cover || pl.cover === 'auto';
-        const initialCover = isAuto
-            ? 'photo/placeholder.jpg'
-            : resolveCoverPath(pl.cover);
-
         card.innerHTML = `
-            <img class="custom-playlist-cover" src="${escapeHtml(initialCover)}"
-                 alt="${escapeHtml(pl.title)}"
-                 onerror="this.src='photo/placeholder.jpg'">
+            <img class="custom-playlist-cover" alt="${escapeHtml(pl.title)}"
+                 onerror="this.onerror=null;this.src='photo/placeholder.jpg'">
             <button class="playlist-play-btn" title="Играть">${getPlaySvg(20)}</button>
             <div class="playlist-name">${escapeHtml(pl.title)}</div>
             <div class="playlist-track-count">${pl.tracks.length} треков</div>
@@ -451,31 +486,20 @@ function renderCustomPlaylists() {
             handlePlaylistPlayClick(pl.title, pl.tracks);
         });
 
-        playlistsGrid.appendChild(card);
-
-        if (isAuto) {
-            ensureGeneratedCover(pl).then(dataUrl => {
-                if (!dataUrl) return;
-                const img = card.querySelector('.custom-playlist-cover');
-                if (img) img.src = dataUrl;
-            });
-        }
+        applyPlaylistCover(card.querySelector('.custom-playlist-cover'), pl);
+        // авто-плейлисты всегда в конце, даже если этот список перерисован позже них
+        playlistsGrid.insertBefore(card, playlistsGrid.querySelector('.auto-playlist'));
     });
 
     updatePlaybackUI();
 }
 
-async function openCustomPlaylistModal(playlist) {
+function openCustomPlaylistModal(playlist) {
     if (!playlist) return;
-
-    const isAuto = !playlist.cover || playlist.cover === 'auto';
-    const coverSrc = isAuto
-        ? (await ensureGeneratedCover(playlist)) || 'photo/placeholder.jpg'
-        : resolveCoverPath(playlist.cover);
 
     showPlaylistModal({
         title: playlist.title,
-        cover: coverSrc,
+        cover: playlist.cover,
         tracks: playlist.tracks,
         showDate: false,
         showFavorite: false,
@@ -484,250 +508,10 @@ async function openCustomPlaylistModal(playlist) {
     });
 }
 
-// ============================================================
-// ГЕНЕРАЦИЯ КОЛЛАЖНОЙ ОБЛОЖКИ ДЛЯ КАСТОМНЫХ ПЛЕЙЛИСТОВ
-// ============================================================
-
 function resolveCoverPath(path) {
     if (!path) return 'photo/placeholder.jpg';
     if (/^[a-z]+:/i.test(path)) return path;
     if (path.startsWith('/')) return path;
     if (path.startsWith('photo/') || path.startsWith('custom/')) return path;
     return BASE_PATH + path;
-}
-
-function loadCoverImage(src) {
-    return new Promise((resolve) => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = src;
-    });
-}
-
-function pickUniqueCovers(tracks, count) {
-    const seen = new Set();
-    const result = [];
-    for (const t of tracks) {
-        if (!t || !t.cover) continue;
-        if (t.cover === 'placeholder.jpg') continue;
-        if (seen.has(t.cover)) continue;
-        seen.add(t.cover);
-        result.push(t.cover);
-        if (result.length >= count) break;
-    }
-    return result;
-}
-
-function drawCoverFill(ctx, img, x, y, w, h) {
-    const ir = img.width / img.height;
-    const tr = w / h;
-    let dw, dh, dx, dy;
-    if (ir > tr) {
-        dh = h; dw = h * ir;
-        dx = x + (w - dw) / 2; dy = y;
-    } else {
-        dw = w; dh = w / ir;
-        dx = x; dy = y + (h - dh) / 2;
-    }
-    ctx.drawImage(img, dx, dy, dw, dh);
-}
-
-function drawCircleCover(ctx, img, cx, cy, radius) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.clip();
-    drawCoverFill(ctx, img, cx - radius, cy - radius, radius * 2, radius * 2);
-    ctx.restore();
-}
-
-function extractDominantColors(img, maxColors = 3) {
-    try {
-        const S = 32;
-        const c = document.createElement('canvas');
-        c.width = S; c.height = S;
-        const cx = c.getContext('2d');
-        cx.drawImage(img, 0, 0, S, S);
-        const data = cx.getImageData(0, 0, S, S).data;
-        const buckets = {};
-
-        for (let i = 0; i < data.length; i += 4) {
-            const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
-            if (a < 128) continue;
-
-            const brightness = (r + g + b) / 3;
-            if (brightness < 25 || brightness > 235) continue;
-
-            const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-            const sat = (mx - mn) / (mx || 1);
-            if (sat < 0.15) continue;
-
-            const qr = Math.round(r / 40) * 40;
-            const qg = Math.round(g / 40) * 40;
-            const qb = Math.round(b / 40) * 40;
-            const key = qr + ',' + qg + ',' + qb;
-            buckets[key] = (buckets[key] || 0) + 1;
-        }
-
-        const sorted = Object.entries(buckets)
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, maxColors);
-
-        if (!sorted.length) return null;
-        return sorted.map(([k]) => k.split(',').map(Number));
-    } catch (e) {
-        return null;
-    }
-}
-
-function hashStringToInt(str) {
-    let h = 0;
-    for (let i = 0; i < str.length; i++) {
-        h = ((h << 5) - h + str.charCodeAt(i)) | 0;
-    }
-    return Math.abs(h);
-}
-
-async function generatePlaylistCollage(covers, seed = '') {
-    const SIZE = 600;
-    const canvas = document.createElement('canvas');
-    canvas.width = SIZE;
-    canvas.height = SIZE;
-    const ctx = canvas.getContext('2d');
-
-    const imgs = (await Promise.all(
-        covers.map(c => loadCoverImage(`photo/${c}`))
-    )).filter(Boolean);
-
-    if (imgs.length === 0) return null;
-
-    const centerImg = imgs[0];
-
-    let colorA = [139, 92, 246];
-    let colorB = [236, 72, 153];
-    let colorC = [56, 189, 248];
-
-    const colors = extractDominantColors(centerImg, 3);
-    if (colors && colors.length >= 2) {
-        colorA = colors[0];
-        colorB = colors[1];
-        colorC = colors[2] || colors[0];
-    }
-
-    const seedNum = hashStringToInt(seed || 'x');
-    const angle = (seedNum % 360) * Math.PI / 180;
-
-    ctx.fillStyle = '#08080d';
-    ctx.fillRect(0, 0, SIZE, SIZE);
-
-    const dx = Math.cos(angle), dy = Math.sin(angle);
-    const gx1 = SIZE / 2 - dx * SIZE / 2;
-    const gy1 = SIZE / 2 - dy * SIZE / 2;
-    const gx2 = SIZE / 2 + dx * SIZE / 2;
-    const gy2 = SIZE / 2 + dy * SIZE / 2;
-
-    const linGrad = ctx.createLinearGradient(gx1, gy1, gx2, gy2);
-    linGrad.addColorStop(0,    `rgba(${colorA[0]},${colorA[1]},${colorA[2]},1)`);
-    linGrad.addColorStop(0.55, `rgba(${colorB[0]},${colorB[1]},${colorB[2]},1)`);
-    linGrad.addColorStop(1,    `rgba(${colorC[0]},${colorC[1]},${colorC[2]},1)`);
-    ctx.fillStyle = linGrad;
-    ctx.fillRect(0, 0, SIZE, SIZE);
-
-    const darken = ctx.createLinearGradient(0, 0, 0, SIZE);
-    darken.addColorStop(0,    'rgba(0,0,0,0.55)');
-    darken.addColorStop(0.35, 'rgba(0,0,0,0.15)');
-    darken.addColorStop(0.65, 'rgba(0,0,0,0.20)');
-    darken.addColorStop(1,    'rgba(0,0,0,0.70)');
-    ctx.fillStyle = darken;
-    ctx.fillRect(0, 0, SIZE, SIZE);
-
-    const glowRadius = SIZE * 0.55;
-    const glow = ctx.createRadialGradient(SIZE/2, SIZE/2, 0, SIZE/2, SIZE/2, glowRadius);
-    glow.addColorStop(0,   `rgba(${colorB[0]},${colorB[1]},${colorB[2]},0.28)`);
-    glow.addColorStop(1,   'rgba(0,0,0,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, SIZE, SIZE);
-
-    const centerR = 175;
-    const sideR   = 105;
-    const cX = SIZE / 2,       cY = SIZE / 2;
-    const lX = 108,            lY = SIZE / 2 - 45;
-    const rX = SIZE - 108,     rY = SIZE / 2 + 45;
-
-    function drawCircleShadow(cx, cy, r) {
-        const shadow = ctx.createRadialGradient(cx, cy, r * 0.7, cx, cy, r * 1.6);
-        shadow.addColorStop(0, 'rgba(0,0,0,0.55)');
-        shadow.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = shadow;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r * 1.6, 0, Math.PI * 2);
-        ctx.fill();
-    }
-
-    drawCircleShadow(lX, lY, sideR);
-    drawCircleShadow(rX, rY, sideR);
-    drawCircleShadow(cX, cY, centerR);
-
-    if (imgs.length >= 3) {
-        drawCircleCover(ctx, imgs[1], lX, lY, sideR);
-        drawCircleCover(ctx, imgs[2], rX, rY, sideR);
-    } else if (imgs.length === 2) {
-        drawCircleCover(ctx, imgs[1], lX, lY, sideR);
-        drawCircleCover(ctx, imgs[1], rX, rY, sideR);
-    }
-
-    drawCircleCover(ctx, centerImg, cX, cY, centerR);
-
-    function drawCircleRim(cx, cy, r, alpha) {
-        ctx.save();
-        ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r - 1, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-    }
-
-    if (imgs.length >= 2) {
-        drawCircleRim(lX, lY, sideR, 0.22);
-        drawCircleRim(rX, rY, sideR, 0.22);
-    }
-    drawCircleRim(cX, cY, centerR, 0.32);
-
-    const vignette = ctx.createRadialGradient(
-        SIZE / 2, SIZE / 2, SIZE * 0.32,
-        SIZE / 2, SIZE / 2, SIZE * 0.82
-    );
-    vignette.addColorStop(0, 'rgba(0,0,0,0)');
-    vignette.addColorStop(1, 'rgba(0,0,0,0.60)');
-    ctx.fillStyle = vignette;
-    ctx.fillRect(0, 0, SIZE, SIZE);
-
-    const sheen = ctx.createLinearGradient(0, 0, 0, SIZE * 0.4);
-    sheen.addColorStop(0, 'rgba(255,255,255,0.09)');
-    sheen.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = sheen;
-    ctx.fillRect(0, 0, SIZE, SIZE);
-
-    return canvas.toDataURL('image/jpeg', 0.9);
-}
-
-function ensureGeneratedCover(pl) {
-    if (pl._generatedCover) return Promise.resolve(pl._generatedCover);
-    if (pl._coverPromise) return pl._coverPromise;
-
-    pl._coverPromise = (async () => {
-        const covers = pickUniqueCovers(pl.tracks, 3);
-        if (covers.length === 0) {
-            pl._generatedCover = 'photo/placeholder.jpg';
-            return pl._generatedCover;
-        }
-        const dataUrl = await generatePlaylistCollage(covers, pl.id || pl.title || '');
-        pl._generatedCover = dataUrl || 'photo/placeholder.jpg';
-        return pl._generatedCover;
-    })();
-
-    return pl._coverPromise;
 }

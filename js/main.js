@@ -8,10 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initDom();
 
     // 1.1 Обработчики для элементов, у которых мы убрали inline onclick (для Discord CSP)
-    document.getElementById('dashboard-close-btn')?.addEventListener('click', () => {
-        document.getElementById('dashboard-modal').classList.add('hidden');
-    });
-
     document.getElementById('mobile-nav-profile')?.addEventListener('click', () => {
         if (currentUser && currentProfile) openProfilePage();
         else loginWithDiscord();
@@ -93,6 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
     .then(async ([albumsData, artistsData, textData, trackCoverData, critics, aoyData, liveData, releaseInfoData, customPlaylistsData, featsDataRaw]) => {
 
         let baseAlbums = albumsData || [];
+        let dbTracks = [];
 
         // ★ Подгружаем релизы из Supabase (ТОЛЬКО НЕ АРХИВНЫЕ)
         try {
@@ -104,13 +101,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     .order('created_at', { ascending: false });
 
                 if (!error && dbReleases) {
+                    dbReleases.forEach(rel => {
+                        rel.tracks = (rel.tracks || []).sort((a, b) => (a.track_number || 0) - (b.track_number || 0));
+                    });
+                    dbTracks = dbReleases.flatMap(rel => rel.tracks);
+
                     const formattedDbAlbums = dbReleases.map(rel => ({
                         title: rel.title,
                         artist: rel.artist,
                         cover: rel.cover_url,
                         date: rel.release_date,
                         label: rel.label,
-                        tracks: (rel.tracks || []).map(t => ({
+                        tracks: rel.tracks.map(t => ({
                             file: t.file_url,
                             title: t.title,
                             duration: t.duration,
@@ -140,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
         criticsData = critics || [];
         liveTexts = liveData || {};
         releaseInfo = releaseInfoData || {};
+        dbTracks.forEach(applyTrackExtras);
         featsData = featsDataRaw || {};
 
         try {

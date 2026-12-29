@@ -707,6 +707,7 @@ async function openArchivedReleaseModal(releaseId) {
     const tracksList = modal.querySelector('#profile-archive-tracks');
     tracksList.innerHTML = '';
     data.tracks = (data.tracks || []).sort((a, b) => (a.track_number || 0) - (b.track_number || 0));
+    data.tracks.forEach(applyTrackExtras);
 
     data.tracks.forEach((t, i) => {
         const row = document.createElement('li');

@@ -79,7 +79,8 @@ async function getPlaylistTitle(playlistId) {
 const AUTO_PLAYLIST_COVERS = ['style:waves:0', 'style:vinyl:6', 'style:tiles:1', 'style:paper:3', 'style:print:5'];
 
 // ---------- Генерация авто-плейлистов и топ-50 ----------
-async function generateAutoPlaylists() {
+// keep: плейлисты уже на экране — состав не перемешиваем, только обновляем данные треков и чарт
+async function generateAutoPlaylists(keep = false) {
     const allTracks = [];
     allAlbums.forEach(album => {
         album.tracks.forEach(track => {
@@ -93,9 +94,16 @@ async function generateAutoPlaylists() {
         });
     });
 
+    const shown = keep ? autoPlaylists.filter(p => p.id !== 'chart') : [];
+    const freshByFile = new Map(allTracks.map(t => [t.file, t]));
     autoPlaylists = [];
 
     for (let i = 1; i <= AUTO_PLAYLIST_COUNT; i++) {
+        const old = shown.find(p => p.id === i);
+        if (old) {
+            autoPlaylists.push({ ...old, tracks: old.tracks.map(t => freshByFile.get(t.file) || t) });
+            continue;
+        }
         const shuffled = [...allTracks].sort(() => Math.random() - 0.5);
         const selected = [];
         const usedFiles = new Set();
@@ -140,7 +148,7 @@ async function generateAutoPlaylists() {
     autoPlaylists.push({
         id: 'chart',
         title: 'Fartify топ-50',
-        cover: 'photo/chart.png',
+        cover: resolveCoverUrl('photo/chart.png'),
         tracks: top50
     });
 
@@ -421,43 +429,50 @@ function buildCustomPlaylists(rawData) {
 }
 
 // ---------- Плейлисты из базы (создаются в кабинете админа) ----------
+async function fetchUserPlaylists() {
+    const { data, error } = await window.supabaseClient
+        .from('playlists')
+        .select('*, playlist_tracks(*)')
+        .order('created_at', { ascending: false });
+    if (error) throw error;
+    return data || [];
+}
+
 async function loadUserPlaylists() {
     try {
-        const { data, error } = await window.supabaseClient
-            .from('playlists')
-            .select('*, playlist_tracks(*)')
-            .order('created_at', { ascending: false });
-        if (error) throw error;
-
-        const fromDb = (data || []).map(pl => ({
-            // числовые id заняты авто-плейлистами (/playlist/1 … /playlist/5)
-            id: /^\d+$/.test(String(pl.id)) ? 'pl-' + pl.id : String(pl.id),
-            title: pl.title,
-            cover: pl.cover_url || 'auto',
-            description: pl.description || '',
-            isFromDb: true,
-            tracks: (pl.playlist_tracks || [])
-                .sort((a, b) => (a.position || 0) - (b.position || 0))
-                .map(t => {
-                    const info = findTrackDataByFile(t.track_file) || {};
-                    return {
-                        file: t.track_file,
-                        title: t.track_title || info.title || t.track_file,
-                        artist: t.track_artist || info.artist || '',
-                        cover: t.track_cover || info.cover || 'placeholder.jpg',
-                        albumTitle: info.albumTitle || '',
-                        duration: info.duration || '',
-                        plays: info.plays || ''
-                    };
-                })
-        })).filter(pl => pl.tracks.length > 0);
-
-        // свежие плейлисты админа идут первыми, за ними — из custom-playlists.json
-        customPlaylists = [...fromDb, ...customPlaylists.filter(p => !p.isFromDb)];
-        renderCustomPlaylists();
+        applyUserPlaylists(await fetchUserPlaylists());
     } catch (e) {
         console.warn('Не удалось загрузить плейлисты из БД:', e);
     }
+}
+
+function applyUserPlaylists(data) {
+    const fromDb = (data || []).map(pl => ({
+        // числовые id заняты авто-плейлистами (/playlist/1 … /playlist/5)
+        id: /^\d+$/.test(String(pl.id)) ? 'pl-' + pl.id : String(pl.id),
+        title: pl.title,
+        cover: pl.cover_url || 'auto',
+        description: pl.description || '',
+        isFromDb: true,
+        tracks: (pl.playlist_tracks || [])
+            .sort((a, b) => (a.position || 0) - (b.position || 0))
+            .map(t => {
+                const info = findTrackDataByFile(t.track_file) || {};
+                return {
+                    file: t.track_file,
+                    title: t.track_title || info.title || t.track_file,
+                    artist: t.track_artist || info.artist || '',
+                    cover: t.track_cover || info.cover || 'placeholder.jpg',
+                    albumTitle: info.albumTitle || '',
+                    duration: info.duration || '',
+                    plays: info.plays || ''
+                };
+            })
+    })).filter(pl => pl.tracks.length > 0);
+
+    // свежие плейлисты админа идут первыми, за ними — из custom-playlists.json
+    customPlaylists = [...fromDb, ...customPlaylists.filter(p => !p.isFromDb)];
+    renderCustomPlaylists();
 }
 
 function renderCustomPlaylists() {

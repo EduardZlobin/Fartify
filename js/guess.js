@@ -208,7 +208,7 @@ document.getElementById('guess-input')?.addEventListener('input', (e) => {
         div.className = 'guess-ac-item';
         
         const coverFile = resolveTrackCover(track, null);
-        const coverUrl = coverFile.startsWith('http') ? coverFile : `photo/${coverFile}`;
+        const coverUrl = resolveCoverUrl(coverFile);
 
         div.innerHTML = `
             <img class="guess-ac-cover" src="${coverUrl}" alt="">
@@ -265,7 +265,7 @@ function revealGuessTrack() {
     
     // Показываем обложку и название
     const coverFile = resolveTrackCover(guessGame.currentTrack, null);
-    const coverUrl = coverFile.startsWith('http') ? coverFile : `photo/${coverFile}`;
+    const coverUrl = resolveCoverUrl(coverFile);
     
     const coverEl = document.getElementById('guess-cover');
     coverEl.style.backgroundImage = `url('${coverUrl}')`;

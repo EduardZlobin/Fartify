@@ -63,7 +63,7 @@ function buildArtistAlbumCard(album) {
         <img src="${resolveCoverUrl(album.cover)}" alt="${escapeHtml(album.title)}" onerror="this.src='photo/placeholder.jpg'">
         <div class="title">${escapeHtml(album.title)}</div>
         <div class="artist">${escapeHtml(album.artist)}</div>
-        <div class="date">${escapeHtml(album.date || '')}</div>
+        <div class="date">${formatReleaseDate(album.date)}</div>
     `;
     card.addEventListener('click', (e) => {
         e.preventDefault();

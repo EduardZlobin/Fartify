@@ -358,55 +358,6 @@ function handleArtistLinkClick(e) {
     showArtistPage(name);
 }
 
-// ---------- Автошрифт заголовков ----------
-function fitTitleFontSize() {
-    const titles = document.querySelectorAll(
-        '.album-card .title, .artist-card .artist-name, ' +
-        '.playlist-card .playlist-name, .new-release-card .new-release-title'
-    );
-    titles.forEach(title => { title.style.fontSize = ''; });
-    void document.body.offsetHeight;
-
-    const measurer = document.createElement('span');
-    measurer.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;pointer-events:none;top:-9999px;left:-9999px;`;
-    document.body.appendChild(measurer);
-
-    titles.forEach(title => {
-        const parent = title.parentElement;
-        if (!parent || parent.clientWidth === 0) return;
-        const cs = getComputedStyle(title);
-        const parentCs = getComputedStyle(parent);
-        const baseFontSize = parseFloat(cs.fontSize) || 16;
-        const padL = parseFloat(parentCs.paddingLeft) || 0;
-        const padR = parseFloat(parentCs.paddingRight) || 0;
-        const marL = parseFloat(cs.marginLeft) || 0;
-        const marR = parseFloat(cs.marginRight) || 0;
-        const maxWidth = Math.floor(parent.clientWidth - padL - padR - marL - marR);
-        if (maxWidth <= 0) return;
-        measurer.style.fontFamily = cs.fontFamily;
-        measurer.style.fontWeight = cs.fontWeight;
-        measurer.style.letterSpacing = cs.letterSpacing;
-        measurer.textContent = title.textContent;
-        const MIN = 9;
-        let fs = baseFontSize;
-        while (fs > MIN) {
-            measurer.style.fontSize = fs + 'px';
-            if (measurer.getBoundingClientRect().width <= maxWidth) break;
-            fs -= 0.5;
-        }
-        title.style.fontSize = fs + 'px';
-    });
-
-    document.body.removeChild(measurer);
-}
-
-function callFitAfterRender() {
-    requestAnimationFrame(() => {
-        fitTitleFontSize();
-        setTimeout(fitTitleFontSize, 100);
-    });
-}
-
-function setupDataEvents() {
-    window.addEventListener('resize', () => { fitTitleFontSize(); });
-}
+// Раньше здесь подбирался размер шрифта под длину названия.
+// Теперь длинные названия переносит CSS (.album-card .title), мерить нечего.
+function callFitAfterRender() {}

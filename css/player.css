@@ -1,0 +1,210 @@
+/* ============================================================
+   Плеер, эквалайзер, контекстное меню, панель «Сейчас играет»
+   ============================================================ */
+
+.player {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 700;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 620px) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    height: var(--player-h);
+    padding: 0 20px 0 14px;
+    background: var(--bg-3);
+}
+.player-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.player-left > div { min-width: 0; }
+.player-cover-img { flex: none; width: 58px; height: 58px; object-fit: cover; border-radius: 6px; background: var(--line); cursor: pointer; transition: transform .35s var(--bounce); }
+.player-cover-img:hover { transform: rotate(-4deg) scale(1.06); }
+#player-title { font-weight: 700; }
+#player-title, .player-album-line { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.player-album-line { font-size: 13px; color: var(--dim); }
+.player-album-link, .player-artist-clickable, .artist-inline-link { cursor: pointer; }
+.player-album-link:hover, .player-artist-clickable:hover, .artist-inline-link:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.player-album-sep { margin: 0 5px; color: var(--faint); }
+.player-album-link:empty + .player-album-sep { display: none; }
+
+.control-btn, .favorite-btn {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: var(--dim);
+    transition: color .15s, transform .25s var(--bounce);
+}
+.control-btn:hover, .favorite-btn:hover { color: var(--text); transform: scale(1.12); }
+.control-btn:active { transform: scale(.92); }
+.control-btn.active { color: var(--sun); }
+.control-btn:disabled { opacity: .4; }
+.favorite-btn.active { color: var(--tomato); }
+
+.player-center { min-width: 0; }
+.player-controls { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.play-btn { width: 44px; height: 44px; background: var(--sun); color: var(--ink) !important; }
+.play-btn:hover { background: var(--text); }
+.play-btn svg { width: 18px; height: 18px; }
+
+.progress-container { display: flex; align-items: center; gap: 10px; }
+.time { min-width: 38px; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.time:first-child { text-align: right; }
+.progress-track, .volume-track { position: relative; height: 5px; border-radius: 3px; background: rgba(255, 240, 225, .18); }
+.progress-track { flex: 1; }
+.progress-fill, .volume-fill { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--sun); pointer-events: none; }
+.volume-fill { background: var(--text); }
+.progress-bar, .volume-bar {
+    -webkit-appearance: none;
+    appearance: none;
+    position: absolute;
+    inset: -9px 0;
+    width: 100%;
+    height: 23px;
+    background: none;
+    cursor: pointer;
+}
+:is(.progress-bar, .volume-bar)::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%; background: var(--text); transform: scale(0); transition: transform .2s var(--bounce); }
+:is(.progress-bar, .volume-bar)::-moz-range-thumb { width: 15px; height: 15px; border: 0; border-radius: 50%; background: var(--text); }
+:is(.progress-bar, .volume-bar):is(:hover, :active, :focus-visible)::-webkit-slider-thumb { transform: none; }
+
+.player-right { display: flex; align-items: center; justify-content: flex-end; gap: 2px; min-width: 0; }
+.volume-container { display: flex; align-items: center; }
+.volume-track { width: 92px; margin-right: 10px; }
+
+/* Эквалайзер включён: полоски на кнопке пляшут */
+.eq-btn.active line { transform-box: fill-box; transform-origin: center; animation: eqDance .7s ease-in-out infinite alternate; }
+.eq-btn.active line:nth-child(2n) { animation-delay: -.35s; }
+.eq-btn.active line:nth-child(3n) { animation-delay: -.55s; }
+@keyframes eqDance { from { transform: scaleY(.5); } to { transform: scaleY(1.15); } }
+
+/* ---------- Эквалайзер ---------- */
+.equalizer-panel {
+    position: fixed;
+    right: 16px;
+    bottom: calc(var(--dock-h) + 12px);
+    z-index: 750;
+    width: 410px;
+    max-width: calc(100vw - 32px);
+    padding: 16px;
+    background: var(--bg-2);
+    border-radius: 18px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .55);
+    animation: rise .25s var(--out);
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+.eq-header, .eq-footer, .eq-header-actions, .eq-title { display: flex; align-items: center; gap: 8px; }
+.eq-header, .eq-footer { justify-content: space-between; }
+.eq-title { font: 400 18px var(--display); }
+.eq-title svg { color: var(--sun); }
+.eq-gain-info, .eq-hint { font-size: 13px; color: var(--faint); }
+.eq-power, .eq-close { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--bg-3); color: var(--dim); }
+.eq-power.active { background: var(--sun); color: var(--ink); }
+.eq-presets { display: flex; gap: 6px; margin: 14px -16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.eq-preset { flex: none; height: 36px; padding: 0 14px; border-radius: 18px; background: var(--bg-3); font-size: 14px; font-weight: 600; }
+.eq-preset.active { background: var(--sun); color: var(--ink); }
+.eq-bands { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.eq-band { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.eq-band-gain.is-positive { color: var(--tomato); }
+.eq-band-gain.is-negative { color: var(--mint); }
+.eq-slider-wrap { position: relative; width: 100%; height: 152px; }
+.eq-slider-track { position: absolute; left: 50%; top: 10px; bottom: 10px; width: 6px; margin-left: -3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.eq-slider-fill { position: absolute; left: 0; right: 0; background: var(--tomato); }
+.eq-slider-fill.is-negative { background: var(--mint); }
+.eq-slider { -webkit-appearance: none; appearance: none; position: absolute; top: 50%; left: 50%; width: 148px; height: 34px; background: none; transform: translate(-50%, -50%) rotate(-90deg); cursor: pointer; touch-action: none; }
+.eq-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--text); }
+.eq-slider::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--text); }
+.eq-footer { margin-top: 12px; }
+.eq-reset { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 18px; background: var(--bg-3); font-size: 14px; font-weight: 600; }
+
+/* ---------- Контекстное меню ---------- */
+.context-menu { position: fixed; z-index: 1000; min-width: 220px; padding: 6px; background: var(--bg-3); border-radius: 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, .6); animation: drop .15s var(--out); }
+.context-menu-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 14px; border-radius: 10px; text-align: left; font-weight: 600; }
+.context-menu-item:hover { background: var(--line); }
+
+/* ---------- Панель «Сейчас играет»: заливка цветом обложки ---------- */
+.lyrics-panel {
+    --lyrics-c1: 90, 70, 58;
+    --lyrics-c2: 120, 95, 80;
+    --panel: color-mix(in srgb, rgb(var(--lyrics-c1)) 34%, #171412);
+    --panel-2: color-mix(in srgb, rgb(var(--lyrics-c1)) 46%, #241e1a);
+    --glow: color-mix(in srgb, rgb(var(--lyrics-c2)) 45%, #fff3e2);
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: var(--player-h);
+    z-index: 650;
+    width: var(--lyrics-width);
+    background: var(--panel);
+    transform: translateX(102%);
+    visibility: hidden;
+    transition: transform .35s var(--out), visibility .35s, background-color .8s linear;
+}
+.lyrics-panel.open { transform: none; visibility: visible; }
+.lyrics-background { display: none; }
+.lyrics-resizer { position: absolute; inset: 0 auto 0 -5px; z-index: 3; width: 10px; cursor: ew-resize; }
+.lyrics-resizer:hover { background: linear-gradient(90deg, transparent 4px, var(--sun) 4px 6px, transparent 6px); }
+.lyrics-close-btn { position: absolute; top: 12px; right: 14px; z-index: 6; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--panel-2); font-size: 24px; line-height: 1; }
+/* Прокручивается этот блок. Он без position, чтобы полный текст ложился на всю панель */
+.lyrics-content { height: 100%; padding: 18px; overflow-y: auto; overscroll-behavior: contain; }
+.lyrics-context { min-height: 28px; margin-bottom: 16px; padding-right: 50px; font-weight: 600; line-height: 28px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lyrics-cover { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; cursor: zoom-in; }
+.lyrics-now-row { display: flex; align-items: center; gap: 8px; margin: 16px 0 20px; }
+.lyrics-now-text { flex: 1; min-width: 0; }
+.lyrics-now-title { font: 400 22px/1.15 var(--display); overflow-wrap: anywhere; }
+.lyrics-now-artist { margin-top: 4px; color: var(--glow); cursor: pointer; }
+.lyrics-now-actions { display: flex; }
+.lyrics-action-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: transform .25s var(--bounce); }
+.lyrics-action-btn:hover { background: var(--panel-2); transform: scale(1.08); }
+.lyrics-action-btn.active { color: var(--tomato); }
+.lyrics-action-btn.active path { fill: currentColor; }
+.lyrics-action-btn svg { width: 20px; height: 20px; }
+
+.lyrics-text-section, .queue-section, .release-info-block { margin-bottom: 14px; padding: 16px; border-radius: 14px; background: var(--panel-2); }
+.lyrics-section-head, .queue-header { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-bottom: 10px; }
+.lyrics-section-title, .queue-section-title, .release-info-title { font-weight: 700; font-size: 17px; }
+.lyrics-expand-btn, .queue-toggle, .lyrics-full-close { align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 17px; background: var(--panel); font-size: 13px; font-weight: 600; }
+.lyrics-text-preview { position: relative; max-height: 260px; overflow-y: auto; }
+.lyrics-plain { font: 500 16px/1.6 var(--body); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.lyric-line { padding: 6px 0; font-size: 19px; font-weight: 700; line-height: 1.25; opacity: .6; cursor: pointer; transform-origin: left; transition: opacity .3s, transform .4s var(--bounce); }
+.lyric-line.near { opacity: .75; }
+.lyric-line.past { opacity: .5; }
+.lyric-line:hover { opacity: .9; }
+.lyric-line.active { opacity: 1; color: #fff; transform: scale(1.05); }
+.lyric-line.just-seeked { color: var(--sun); }
+.lyric-line-gif { max-width: 100%; margin-top: 8px; border-radius: 8px; }
+.music-note { display: inline-block; margin-right: 10px; font-size: 22px; }
+.lyric-line.active .music-note { animation: noteHop .6s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.17s); }
+@keyframes noteHop { from { transform: translateY(3px) rotate(-8deg); } to { transform: translateY(-6px) rotate(10deg); } }
+
+.lyrics-full-overlay { position: absolute; inset: 0; z-index: 5; background: var(--panel); }
+.lyrics-full-bg { display: none; }
+.lyrics-full-close { position: absolute; top: 15px; left: 18px; z-index: 2; display: inline-flex; background: var(--panel-2); }
+.lyrics-full-content { position: relative; height: 100%; padding: 72px 22px 40vh; overflow-y: auto; overscroll-behavior: contain; }
+.lyrics-full-content .lyric-line { padding: 9px 0; font-size: 26px; }
+.lyrics-full-content .lyrics-plain { font-size: 19px; }
+
+.release-info-image { width: 100%; margin: 10px 0; border-radius: 8px; cursor: zoom-in; }
+.release-info-text { white-space: pre-line; overflow-wrap: anywhere; }
+
+.queue-item { display: flex; align-items: center; gap: 10px; margin: 0 -8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+.queue-item:hover { background: var(--panel); }
+.queue-position { min-width: 16px; font-size: 13px; opacity: .7; }
+.queue-cover { flex: none; width: 42px; height: 42px; object-fit: cover; border-radius: 5px; }
+.queue-info { flex: 1; min-width: 0; }
+.queue-title { font-weight: 600; }
+.queue-title, .queue-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.queue-meta, .queue-duration, .queue-empty { font-size: 13px; opacity: .8; }
+/* В развёрнутом списке первый трек уже есть, второй раз его не показываем */
+.queue-section:has(.queue-full:not(.hidden)) .queue-next { display: none; }
+
+@media (min-width: 769px) and (max-width: 1080px) {
+    .player { grid-template-columns: minmax(0, 1fr) minmax(260px, 1.3fr) auto; gap: 14px; }
+    .volume-track { width: 60px; }
+    .player .control-btn { width: 36px; }
+    .player .play-btn { width: 44px; }
+}

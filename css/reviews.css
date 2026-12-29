@@ -1,21 +1,21 @@
 /* ============================================================
    css/reviews.css — страница «Рецензии»
-   Чёрная минималистичная тема, отличная от остального сайта
+   Цвета берёт из style.css
    ============================================================ */
 
 .reviews-page {
     padding: 28px clamp(20px, 4vw, 56px) 40px;
     min-height: 60vh;
-    /* Монохромная палитра — отключаем фирменные фиолетовые акценты */
-    --rv-bg: #08080a;
-    --rv-surface: #0d0d10;
-    --rv-surface-2: #121215;
-    --rv-line: rgba(255, 255, 255, 0.06);
+    /* Цвета сайта */
+    --rv-bg: var(--bg);
+    --rv-surface: var(--bg-2);
+    --rv-surface-2: var(--bg-3);
+    --rv-line: var(--line);
     --rv-line-strong: rgba(255, 255, 255, 0.10);
-    --rv-text: #f2f2f4;
-    --rv-text-dim: rgba(255, 255, 255, 0.55);
-    --rv-text-faint: rgba(255, 255, 255, 0.30);
-    --rv-star: #ffd166;
+    --rv-text: var(--text);
+    --rv-text-dim: var(--dim);
+    --rv-text-faint: var(--faint);
+    --rv-star: var(--sun);
     --rv-star-dim: rgba(255, 209, 102, 0.22);
     color: var(--rv-text);
 }

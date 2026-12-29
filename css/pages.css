@@ -1,0 +1,115 @@
+/* ============================================================
+   Страница артиста, угадайка, страница карточки трека
+   ============================================================ */
+
+.back-btn, .profile-back-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 22px; background: var(--bg-2); font-weight: 600; }
+.back-btn:hover, .profile-back-btn:hover { background: var(--bg-3); }
+
+/* ---------- Артист ---------- */
+.artist-page { padding: 12px var(--gutter) 0; }
+.artist-page h3 { margin-bottom: 18px; font: 400 24px/1.15 var(--display); }
+.artist-header { display: flex; align-items: center; gap: clamp(20px, 4vw, 48px); margin: 20px 0 44px; }
+.artist-avatar { flex: none; width: clamp(160px, 20vw, 260px); aspect-ratio: 1; object-fit: cover; border-radius: 50% 50% 16px 16px; box-shadow: 12px 12px 0 var(--tomato); cursor: pointer; }
+.artist-info { min-width: 0; }
+.artist-name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; }
+#artist-name { font: 400 clamp(30px, 5vw, 68px)/1.02 var(--display); overflow-wrap: anywhere; }
+.verified-badge { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--mint); color: var(--ink); font-size: 15px; }
+.artist-total-plays { margin: 10px 0 20px; font-size: 17px; color: var(--dim); }
+
+.artist-top-row { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 44px; align-items: start; }
+.popular-tracks-section:only-child, .popular-tracks-section:has(+ [style*="none"]) { grid-column: 1 / -1; }
+.popular-tracks-section :is(.tracks-header, .track-row) { grid-template-columns: 26px 44px minmax(0, 1fr) 100px 84px; }
+.popular-tracks-section .track-num { order: -1; }
+.popular-tracks-btn { min-height: 44px; margin-top: 8px; padding: 0 22px; border-radius: 22px; background: var(--bg-2); font-weight: 600; }
+.popular-tracks-btn:hover { background: var(--bg-3); }
+.top-track-card-wrap { display: grid; place-items: center; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 14px; background: var(--bg-2); }
+.top-track-card-img { width: 100%; height: 100%; object-fit: cover; }
+.top-track-card-img:not([src]), .top-track-card-img[src=""] { display: none; }
+.top-track-card-actions { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.top-track-play-btn { width: 48px; height: 48px; }
+.artist-albums-section, .artist-feats-section { margin-top: 52px; }
+
+@media (max-width: 1080px) {
+    .artist-top-row { grid-template-columns: minmax(0, 1fr); }
+    .top-track-card-wrap { max-width: 320px; }
+}
+
+/* ---------- Угадайка ---------- */
+.guess-page { max-width: 760px; margin: 0 auto; padding: 12px var(--gutter) 0; }
+.guess-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 20px; }
+.guess-title { font: 400 clamp(34px, 6vw, 60px)/1 var(--display); color: var(--sun); transform: rotate(-2deg); }
+.guess-stats { display: flex; gap: 20px; font-weight: 600; }
+.guess-score-box span { font: 400 20px var(--display); color: var(--mint); }
+.guess-round { color: var(--dim); }
+.guess-main { display: flex; flex-direction: column; gap: 18px; padding: clamp(18px, 4vw, 36px); border-radius: 20px; background: var(--bg-2); }
+
+.guess-track-info { display: flex; align-items: center; gap: 20px; }
+/* Пока трек не угадан, вместо обложки пластинка со знаком вопроса */
+.guess-cover {
+    position: relative;
+    flex: none;
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--tomato) 0 34%, transparent 34.5%), repeating-radial-gradient(circle, #100c0a 0 4px, #2f2925 4px 6px);
+    background-size: cover;
+    background-position: center;
+    transition: border-radius .4s var(--out);
+}
+.guess-cover::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font: 400 32px var(--display); color: var(--ink); }
+.guess-cover.show { border-radius: 10px; animation: reveal .5s var(--bounce); }
+.guess-cover.show::after { display: none; }
+@keyframes reveal { from { transform: rotate(-20deg) scale(.7); } }
+.guess-text-info { min-width: 0; visibility: hidden; }
+.guess-text-info.show { visibility: visible; }
+.guess-track-title { font: 400 24px/1.1 var(--display); overflow-wrap: anywhere; }
+.guess-track-artist { margin-top: 4px; color: var(--dim); }
+
+.guess-progress-container { position: relative; display: grid; grid-template-columns: 1fr 2fr 2fr 3fr 5fr; height: 40px; overflow: hidden; border-radius: 10px; background: var(--bg); }
+.guess-segment { position: relative; z-index: 1; display: grid; place-items: center; font-size: 13px; font-weight: 700; border-right: 2px solid var(--bg-2); }
+.guess-progress-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--tomato); opacity: .75; }
+.guess-time-display { margin-top: -10px; text-align: right; font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.guess-controls { display: flex; justify-content: center; }
+.guess-play-btn { width: 88px; height: 88px; }
+.guess-input-container, .guess-input-wrapper { position: relative; }
+.guess-input { width: 100%; height: 54px; padding: 0 48px 0 18px; background: var(--bg); border: 2px solid transparent; border-radius: 12px; outline: none; font-size: 16px; }
+.guess-input:focus { border-color: var(--sun); }
+.guess-input::placeholder { color: var(--faint); }
+.guess-clear-btn { position: absolute; top: 7px; right: 6px; width: 40px; height: 40px; font-size: 22px; color: var(--dim); }
+.guess-autocomplete { position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; z-index: 20; max-height: 290px; overflow-y: auto; padding: 6px; background: var(--bg-3); border-radius: 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); }
+.guess-ac-item { display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
+.guess-ac-item:hover { background: var(--line); }
+.guess-ac-cover { flex: none; width: 42px; height: 42px; object-fit: cover; border-radius: 5px; }
+.guess-ac-info { min-width: 0; }
+.guess-ac-title { font-weight: 600; }
+.guess-ac-artist { font-size: 13px; color: var(--dim); }
+.guess-skip-row { display: flex; justify-content: center; }
+.guess-skip-btn { min-height: 44px; padding: 0 20px; color: var(--dim); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.guess-skip-btn:hover { color: var(--text); }
+.guess-result-msg { padding: 14px 18px; border-radius: 12px; background: var(--mint); color: var(--ink); font-weight: 700; text-align: center; }
+.guess-result-msg.error { background: var(--tomato); }
+.guess-end-screen { text-align: center; }
+.guess-end-screen h2 { margin-bottom: 10px; font: 400 30px var(--display); }
+.guess-results-list-wrapper { margin-top: 20px; text-align: left; }
+.guess-results-list li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.res-score { flex: none; color: var(--mint); font-weight: 700; }
+.guess-submit-btn { min-height: 52px; padding: 0 30px; border-radius: 26px; background: var(--sun); color: var(--ink); font-weight: 700; }
+/* Во время игры поиск выдал бы ответ */
+body.guessing-mode .search-wrapper { opacity: .35; pointer-events: none; }
+
+/* ---------- Страница карточки по ссылке ---------- */
+.share-view {
+    --share-c1-rgb: 255, 85, 51;
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    display: flex;
+    padding: 28px 16px;
+    overflow-y: auto;
+    background: color-mix(in srgb, rgb(var(--share-c1-rgb)) 45%, #171412);
+}
+.share-view-bg, .share-view-grid { display: none; }
+.share-view-inner { display: flex; flex-direction: column; align-items: center; gap: 20px; width: min(100%, 440px); margin: auto; animation: modalIn .5s var(--out); }
+.share-view-brand { font: 400 24px var(--display); }
+.share-view-card { width: 100%; max-height: 66vh; object-fit: contain; border-radius: 16px; }
+.share-view-actions { display: grid; gap: 10px; width: 100%; }

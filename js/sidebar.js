@@ -51,4 +51,6 @@ function updateSidebarActive() {
     links.forEach(link => {
         link.classList.toggle('is-active', link.dataset.nav === active);
     });
+
+    updateMobileNav(active);
 }

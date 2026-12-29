@@ -52,6 +52,7 @@ function loadCatalog() {
         applyDbData(cached || {});
         setupForYouSort();
         const autoPlaylistsReady = renderCatalog();
+        if (cached) showRecommendations(); // без копии базы ждём ответа, чтобы подборка не сменилась на глазах
 
         // Адрес, которого ещё нет в списках, мог появиться в базе — такой ждём
         const startUrl = window.location.href;
@@ -78,6 +79,8 @@ function loadCatalog() {
                 updateLyricsPanel(currentTrackMeta);
             }
         }
+
+        if (!cached || changed.releases) showRecommendations();
 
         if (window.location.href !== startUrl) return; // человек уже ушёл на другую страницу
         if (!startKnown) {
@@ -190,6 +193,12 @@ function renderCatalog(changed = null) {
     }
 
     return generateAutoPlaylists(!!changed).catch(e => console.error('generateAutoPlaylists:', e));
+}
+
+// Строка рекомендаций (js/recommendations.js)
+function showRecommendations() {
+    if (typeof renderRecommendations !== 'function') return;
+    try { renderRecommendations(); } catch (e) { console.error('renderRecommendations:', e); }
 }
 
 // Карточки, которые человек уже видит, остаются на своих местах, новые встают вперёд

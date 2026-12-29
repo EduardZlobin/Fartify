@@ -106,7 +106,7 @@ function updateSnippetUI() {
             seg.style.color = '#fff';
         } else {
             seg.style.background = 'transparent';
-            seg.style.color = 'rgba(255,255,255,0.2)';
+            seg.style.color = 'rgba(255,255,255,0.55)';
         }
     });
 }

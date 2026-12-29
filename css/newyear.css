@@ -1,114 +1,226 @@
 /* ============================================================
-   NEW YEAR EFFECTS — V6 (Идеальное центрирование гирлянды)
+   НОВОГОДНЯЯ ТЕМА
+
+   Включается классом html.ny (его ставит js/newyear.js с 1 декабря
+   по 14 января). Чтобы убрать тему совсем, удалите этот файл
+   и js/newyear.js из index.html.
+
+   Правило, из-за которого тема не лагает: анимируем ТОЛЬКО
+   transform и opacity. Никаких background-position, filter,
+   box-shadow и text-shadow в @keyframes: они заставляют браузер
+   перерисовывать экран на каждом кадре.
    ============================================================ */
 
-/* 1. СНЕГ (за карточками, на фоне) */
-#main-content {
+/* ── 1. Снег ─────────────────────────────────────────────── */
+
+.ny #main-content {
     position: relative;
     z-index: 1;
 }
 
-#main-content::before {
-    content: "";
+.ny-snow {
     position: fixed;
     inset: 0;
-    z-index: -1; 
+    overflow: hidden;
     pointer-events: none;
-    
-    /* Снежинки */
-    background-image: 
-        radial-gradient(circle, rgba(255,255,255,0.9) 2px, transparent 3px),
-        radial-gradient(circle, rgba(255,255,255,0.6) 1.5px, transparent 2px),
-        radial-gradient(circle, rgba(255,255,255,0.8) 2.5px, transparent 3.5px);
-    background-size: 400px 400px, 300px 300px, 500px 500px;
-    background-position: 0 0, 100px 80px, 50px 200px;
-    animation: snowFall 20s linear infinite;
+    contain: strict;
 }
 
-@keyframes snowFall {
-    from { background-position: 0px -400px, 100px -300px, 50px -500px; }
-    to { background-position: 0px 400px, 100px 300px, 50px 500px; }
-}
+.ny-snow--back  { z-index: -1; }   /* за карточками */
+.ny-snow--front { z-index: 590; }  /* немного хлопьев перед страницей, под шапкой, окнами и плеером */
 
-/* 2. ГИРЛЯНДА (Идеально по центру) */
-header::after {
-    content: "🎄    ❄️    🎅    🎁    ⭐";
+/* Внешний элемент падает, внутренний ::before качается и крутится */
+.ny-flake {
     position: absolute;
-    top: 100%;
-    
-    /* ★ Секрет идеального центра: сдвигаем на 50% и тянем назад на половину ширины */
-    left: 50%;
-    transform: translateX(-50%);
-    
-    /* ★ Ширина по содержимому, чтобы не растягивалась на весь экран */
-    width: max-content; 
-    z-index: 10;
-    
-    font-size: 18px;
-    letter-spacing: 15px;
-    
-    /* ★ Компенсируем лишний отступ от последней эмодзи */
-    padding-left: 15px; 
-    
-    pointer-events: none;
-    
-    /* Декоративная провисающая нитка */
-    background: 
-        radial-gradient(ellipse at center top, 
-            transparent 60%, 
-            transparent 61%, 
-            rgba(255, 255, 255, 0.2) 62%, 
-            transparent 63%
-        );
-    background-size: 100% 15px;
-    background-repeat: no-repeat;
-    background-position: center top;
-    
-    animation: garlandGlow 3s ease-in-out infinite alternate;
-    text-shadow: 
-        0 0 10px rgba(255, 255, 255, 0.8),
-        0 0 20px rgba(255, 215, 0, 0.6);
+    top: -40px;
+    left: var(--x);
+    width: var(--s);
+    height: var(--s);
+    opacity: var(--o);
+    animation: ny-fall var(--t) linear var(--delay) infinite;
 }
 
-@keyframes garlandGlow {
-    0% { opacity: 0.6; filter: drop-shadow(0 0 3px rgba(255,255,255,0.3)); }
-    100% { opacity: 1; filter: drop-shadow(0 0 8px rgba(255,255,255,0.8)); }
-}
-
-/* 3. СНЕЖИНКА У ЗАГОЛОВКОВ СЕКЦИЙ */
-.section-title::before {
-    content: "❄️ ";
-    font-size: 18px;
-    animation: spinSnow 4s linear infinite;
-    display: inline-block;
-    margin-right: 8px;
-    opacity: 0.8;
-}
-
-@keyframes spinSnow {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-
-/* 4. РАЗНОЦВЕТНАЯ ПОЛОСКА У ПЛЕЕРА */
-#player::after {
+.ny-flake::before {
     content: "";
     position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, #ff3b30, #ffcc00, #34c759, #007aff, #ff3b30);
-    background-size: 200% 100%;
-    animation: newYearBar 3s linear infinite;
-    box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+    inset: 0;
+    background: center / contain no-repeat;
+}
+
+.ny-flake--dot::before {
+    border-radius: 50%;
+    background: #f4f8ff;
+}
+
+.ny-flake--star::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24' fill='none' stroke='%23e6f0ff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg id='a'%3E%3Cpath d='M0-11V11M-3-9 0-6l3-3M-3 9 0 6l3 3'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3C/svg%3E");
+    animation: ny-sway var(--w) ease-in-out var(--delay) infinite alternate;
+}
+
+.ny-flake--soft::before {
+    background-image: radial-gradient(circle, rgba(240, 246, 255, 0.85), rgba(240, 246, 255, 0.35) 38%, transparent 70%);
+    animation: ny-sway var(--w) ease-in-out var(--delay) infinite alternate;
+}
+
+@keyframes ny-fall {
+    to { transform: translate3d(var(--drift), calc(100vh + 80px), 0); }
+}
+
+@keyframes ny-sway {
+    from { transform: translate3d(-16px, 0, 0) rotate(-50deg); }
+    to   { transform: translate3d(16px, 0, 0) rotate(70deg); }
+}
+
+.ny-snow-off .ny-snow { display: none; }
+
+/* ── 2. Гирлянда под шапкой ──────────────────────────────── */
+
+.ny-garland {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 60px;
     pointer-events: none;
 }
 
-@keyframes newYearBar {
-    0% { background-position: 0% 0; }
-    100% { background-position: 200% 0; }
+/* Провод с погасшими лампочками и три слоя «горящих» поверх */
+.ny-garland-layer {
+    position: absolute;
+    inset: 0;
+    background-repeat: round no-repeat;
+    background-size: 440px auto;
 }
 
-/* Кнопки превью обложки */
+.ny-garland-layer--1,
+.ny-garland-layer--2,
+.ny-garland-layer--3 {
+    animation: ny-glow 5.4s ease-in-out infinite alternate;
+}
+
+.ny-garland-layer--2 { animation-duration: 4.2s; animation-delay: -2.6s; }
+.ny-garland-layer--3 { animation-duration: 6.6s; animation-delay: -4.1s; }
+
+/* Играет музыка: огни бегут по кругу */
+.ny-playing .ny-garland-layer--1,
+.ny-playing .ny-garland-layer--2,
+.ny-playing .ny-garland-layer--3 {
+    animation: ny-chase 1.5s ease-in-out infinite;
+}
+
+.ny-playing .ny-garland-layer--2 { animation-delay: -1s; }
+.ny-playing .ny-garland-layer--3 { animation-delay: -0.5s; }
+
+@keyframes ny-glow {
+    from { opacity: 0.4; }
+    to   { opacity: 1; }
+}
+
+@keyframes ny-chase {
+    0%, 100% { opacity: 1; }
+    45%, 60% { opacity: 0.18; }
+}
+
+/* ── 3. Ёлочный шар: выключатель снега ───────────────────── */
+
+.ny-ball {
+    position: absolute;
+    top: -2px;
+    right: 18px;
+    width: 44px;
+    height: 58px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+    transform-origin: 50% 0;
+    animation: ny-swing 3.6s ease-in-out infinite alternate;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.ny-ball svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 0;
+    transition: transform 0.5s cubic-bezier(0.3, 1.8, 0.5, 1), opacity 0.3s;
+}
+
+.ny-ball:hover svg  { transform: rotate(9deg); }
+.ny-ball:active svg { transform: translateY(4px); }
+.ny-snow-off .ny-ball svg { opacity: 0.45; }
+
+.ny-ball:focus-visible {
+    outline: 2px solid #ffd58a;
+    outline-offset: -2px;
+    border-radius: 12px;
+}
+
+@keyframes ny-swing {
+    from { transform: rotate(-5deg); }
+    to   { transform: rotate(5deg); }
+}
+
+/* ── 4. Сугроб на плеере (без анимации) ──────────────────── */
+
+.ny #player::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: -9px;
+    left: 16px;
+    right: 16px;
+    height: 16px;
+    box-sizing: border-box;
+    padding: 0 60px;
+    pointer-events: none;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 16' preserveAspectRatio='none'%3E%3Cpath d='M0 10C10 9 14 3 28 3s20 3 32 3v6c-8 0-10 3-16 3s-8-4-16-4-10 1-28-1z' fill='%23eaf1fb'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 16' preserveAspectRatio='none'%3E%3Cpath d='M60 10C48 9 46 4 32 4S12 6 0 6v6c8 0 9 2 15 2s9-3 17-3 10 1 28-1z' fill='%23eaf1fb'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 16' preserveAspectRatio='none'%3E%3Cpath d='M0 6C24 6 34 1 62 1s40 6 66 6 30-4 56-4 34 3 56 3v6c-12 0-14 3-24 3s-14-4-28-4-18 2-30 2-16-2-30-2-16 5-26 5-14-5-28-5-18 2-32 2-20-1-42-1z' fill='%23eaf1fb'/%3E%3C/svg%3E");
+    background-repeat: no-repeat, no-repeat, round;
+    background-position: left top, right top, left top;
+    background-size: 60px 16px, 60px 16px, 240px 16px;
+    background-origin: border-box, border-box, content-box;
+    background-clip: border-box, border-box, content-box;
+}
+
+/* ── 5. Разгрузка страницы, пока идёт снег ───────────────────
+   Любое движение заставляет браузер заново считать всё «стекло»
+   (backdrop-filter) на экране, а его здесь больше сотни элементов.
+   На тёмном фоне размытие под карточками почти не видно, поэтому
+   на время темы оно выключено. У плеера, меню и окон остаётся. */
+
+.ny body > header,
+.ny body > header *:not(.search-results),
+.ny .app-sidebar,
+.ny #main-content *:not(.for-you-sort-menu),
+.ny #main-content *::before,
+.ny #main-content *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+.ny .bg-layer { mix-blend-mode: normal !important; }
+.ny body::before { animation: none !important; }
+
+/* ── 6. Маленькие экраны и «меньше движения» ─────────────── */
+
+@media (max-width: 700px) {
+    .ny-garland { height: 46px; }
+    .ny-garland-layer { background-size: 330px auto; }
+    .ny-ball { right: 6px; height: 50px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ny-snow { display: none; }
+
+    .ny .ny-garland-layer,
+    .ny .ny-ball { animation: none !important; }
+}
+
+/* ── Кнопки превью обложки (админка, к теме не относится) ── */
 #btn-edit-cover:hover {
     background: #333 !important;
 }

@@ -2,7 +2,7 @@
     {
         "id": "phonk",
         "title": "phonk",
-        "cover": "auto",
+        "cover": "style:print:5",
         "tracks": [
             "17.mp3",
             "99.mp3",
@@ -17,7 +17,7 @@
         {
         "id": "gagaga",
         "title": "Самое популярное",
-        "cover": "auto",
+        "cover": "style:rays:2",
         "tracks": [
             "75.mp3",
             "112.mp3",
@@ -37,7 +37,7 @@
     {
         "id": "Singl",
         "title": "синглы",
-        "cover": "auto",
+        "cover": "style:vinyl:4",
         "tracks": [
             "1.mp3",
             "12.m4a",

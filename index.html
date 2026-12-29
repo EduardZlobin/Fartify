@@ -1,17 +1,11 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <link rel="icon" type="image/png" href="favicon.ico">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#171412">
     <title>Fartify — Слушайте музыку наххер</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="css/sidebar.css">
-    <link rel="stylesheet" href="css/reviews.css">
-    <link rel="stylesheet" href="css/visualizer.css">
-    <link rel="stylesheet" href="css/newyear.css">
-    <link rel="stylesheet" href="css/profile.css">
-
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
 
@@ -39,6 +33,17 @@
             }
         })();
     </script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/player.css">
+    <link rel="stylesheet" href="css/modals.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/reviews.css">
+    <link rel="stylesheet" href="css/visualizer.css">
+    <link rel="stylesheet" href="css/profile.css">
+    <link rel="stylesheet" href="css/playlists.css">
+    <link rel="stylesheet" href="css/mobile.css">
+    <link rel="stylesheet" href="css/newyear.css">
 </head>
 <body>
     <div id="bg-layer1" class="bg-layer"></div>
@@ -381,13 +386,13 @@
 
         <div id="player" class="player">
             <div class="player-left">
-                <img id="player-cover" src="" alt="Обложка" class="player-cover-img">
+                <img id="player-cover" src="photo/placeholder.jpg" alt="Обложка" class="player-cover-img">
                 <div>
-<div id="player-title">Название трека</div>
+<div id="player-title">Пока тишина</div>
 <div id="player-album-line" class="player-album-line">
     <span id="player-album-link" class="player-album-link"></span>
     <span class="player-album-sep">|</span>
-    <span id="player-artist" class="player-artist-clickable">Исполнитель</span>
+    <span id="player-artist" class="player-artist-clickable">Включи что-нибудь</span>
 </div>
                 </div>
                 <button id="player-favorite-btn" class="favorite-btn" title="Добавить в избранное">
@@ -910,16 +915,6 @@
         </div>
     </div>
 
-    <svg style="position: absolute; width: 0; height: 0;">
-        <filter id="liquidFilter" x="-50%" y="-50%" width="9900%" height="9900%">
-            <feTurbulence id="turbulence" type="fractalNoise" baseFrequency="0.003 0.005" numOctaves="3" result="noise">
-                <animate attributeName="baseFrequency"
-                         values="0.003 0.005; 0.008 0.004; 0.005 0.009; 0.003 0.005"
-                         dur="40s" repeatCount="indefinite" />
-            </feTurbulence>
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="220" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-    </svg>
 
     <nav class="mobile-bottom-nav" id="mobile-nav">
         <button class="mobile-nav-btn active" id="mobile-nav-home" data-target="home">
@@ -966,6 +961,7 @@
     <script src="js/data.js"></script>
     <script src="js/albums.js"></script>
     <script src="js/artists.js"></script>
+    <script src="js/playlist-covers.js"></script>
     <script src="js/playlists.js"></script>
     <script src="js/recent.js"></script>
     <script src="js/contextmenu.js"></script>
@@ -980,6 +976,8 @@
     <script src="js/dashboard.js"></script>
     <script src="js/admin-feats.js"></script>
     <script src="js/profile-page.js"></script>
+    <script src="js/mobile.js"></script>
+    <script src="js/newyear.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

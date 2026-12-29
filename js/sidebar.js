@@ -39,6 +39,7 @@ function updateSidebarActive() {
     if (path === '/' || path === '') active = 'home';
     else if (path === '/reviews') active = 'reviews';
     else if (path === '/guess') active = 'guess';
+    else if (path === '/profile') active = 'profile';
     else if (path === '/favorites') active = 'favorites';
     else if (path === '/chart') active = 'chart';
     else if (path.startsWith('/playlist/')) active = 'home';
@@ -50,4 +51,6 @@ function updateSidebarActive() {
     links.forEach(link => {
         link.classList.toggle('is-active', link.dataset.nav === active);
     });
+
+    updateMobileNav(active);
 }

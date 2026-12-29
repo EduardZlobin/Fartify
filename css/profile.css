@@ -1,648 +1,82 @@
 /* ============================================================
-   FARTIFY — PROFILE PAGE (Личный кабинет) — v2
+   Личный кабинет: обычная страница внутри main
    ============================================================ */
 
-.profile-page {
-    position: fixed;
-    inset: 0;
-    z-index: 350;
-    overflow-y: auto;
-    background:
-        radial-gradient(ellipse 60% 45% at 12% 0%, rgba(139, 92, 246, 0.14), transparent 55%),
-        radial-gradient(ellipse 55% 40% at 90% 100%, rgba(236, 72, 153, 0.10), transparent 55%),
-        #040405;
-    color: #fff;
-    padding: 28px 0 120px;
-    animation: profileFadeIn 0.35s ease-out;
-}
-
-@keyframes profileFadeIn {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-/* ★ Ограничение ширины как на главной (#main-content) */
-.profile-inner {
-    width: min(100%, 1500px);
-    margin: 0 auto;
-    padding: 0 clamp(20px, 4vw, 56px);
-}
-
-.profile-topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 24px;
-}
-
-.profile-back-btn {
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #ccc;
-    padding: 8px 18px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.profile-back-btn:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: #fff;
-}
-
-/* ─── HEADER ─── */
-.profile-header {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    padding: 24px;
-    border-radius: 24px;
-    background: linear-gradient(135deg, rgba(25, 22, 36, 0.8), rgba(12, 12, 18, 0.9));
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-    margin-bottom: 32px;
-    position: relative;
-    overflow: hidden;
-}
-
-.profile-header::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 10%; right: 10%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(196, 181, 253, 0.6), transparent);
-}
-
-.profile-avatar-wrap {
-    position: relative;
-    flex-shrink: 0;
-}
-
-.profile-avatar {
-    width: 110px;
-    height: 110px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
-}
-
-.profile-avatar-editable {
-    cursor: pointer;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.profile-avatar-editable:hover {
-    transform: scale(1.04);
-    box-shadow: 0 14px 36px rgba(139, 92, 246, 0.35);
-}
-
-.profile-avatar-edit-hint {
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 30px;
-    height: 30px;
-    background: #8b5cf6;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    color: #fff;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-    border: 2px solid #040405;
-}
-
-.profile-user-avatar-small {
-    position: absolute;
-    bottom: -4px;
-    right: -4px;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid #040405;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-}
-
-.profile-names {
-    flex: 1;
-    min-width: 0;
-}
-
-.profile-name-main {
-    font-size: clamp(24px, 3vw, 34px);
-    font-weight: 900;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.profile-name-sub {
-    font-size: 13px;
-    color: #888;
-    margin-top: 4px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.profile-role-badge {
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.4px;
-    padding: 4px 10px;
-    border-radius: 8px;
-    text-transform: uppercase;
-}
-
-.profile-role-badge.artist {
-    background: rgba(139, 92, 246, 0.2);
-    color: #c4b5fd;
-    border: 1px solid rgba(139, 92, 246, 0.35);
-}
-.profile-role-badge.admin {
-    background: rgba(236, 72, 153, 0.18);
-    color: #f9a8d4;
-    border: 1px solid rgba(236, 72, 153, 0.35);
-}
-.profile-role-badge.user {
-    background: rgba(148, 163, 184, 0.18);
-    color: #cbd5e1;
-    border: 1px solid rgba(148, 163, 184, 0.35);
-}
-
-.profile-header-actions {
-    display: flex;
-    gap: 12px;
-    flex-shrink: 0;
-}
-
-.profile-add-release-btn {
-    background: linear-gradient(135deg, #8b5cf6, #ec4899);
-    color: #fff;
-    border: 0;
-    padding: 14px 26px;
-    border-radius: 14px;
-    font-size: 14px;
-    font-weight: 800;
-    cursor: pointer;
-    box-shadow: 0 12px 28px rgba(139, 92, 246, 0.4);
-    transition: all 0.25s ease;
-    white-space: nowrap;
-}
-
-.profile-add-release-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 16px 34px rgba(236, 72, 153, 0.5);
-    filter: brightness(1.08);
-}
-
-.profile-artist-select {
-    background: #111113;
-    border: 1px solid #333;
-    border-radius: 12px;
-    padding: 10px 16px;
-    color: #fff;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    outline: none;
-    min-width: 220px;
-}
-
-.profile-artist-select:focus { border-color: #8b5cf6; }
-
-/* ─── SECTIONS ─── */
-.profile-section { margin-bottom: 40px; }
-
-.profile-section-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    margin-bottom: 18px;
-    color: #fff;
-}
-
-.profile-section-title::before {
-    content: "";
-    width: 4px;
-    height: 18px;
-    border-radius: 2px;
-    background: linear-gradient(180deg, #8b5cf6, #ec4899);
-}
-
-.profile-section-toggle {
-    margin-left: auto;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #ccc;
-    padding: 6px 16px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.profile-section-toggle:hover {
-    background: rgba(139, 92, 246, 0.15);
-    border-color: rgba(139, 92, 246, 0.4);
-    color: #fff;
-}
-
-/* ─── TOP TRACKS ─── */
-.profile-tracks-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.profile-track-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 16px;
-    background: rgba(255, 255, 255, 0.025);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 14px;
-    transition: all 0.2s ease;
-    cursor: pointer;
-}
-
-.profile-track-row:hover {
-    background: rgba(139, 92, 246, 0.07);
-    border-color: rgba(139, 92, 246, 0.25);
-}
-
-.profile-track-num {
-    width: 24px;
-    text-align: center;
-    font-size: 14px;
-    font-weight: 800;
-    color: #666;
-    font-variant-numeric: tabular-nums;
-}
-
-.profile-track-row:nth-child(1) .profile-track-num { color: #ffd166; }
-.profile-track-row:nth-child(2) .profile-track-num { color: #d1d5db; }
-.profile-track-row:nth-child(3) .profile-track-num { color: #f6ad55; }
-
-.profile-track-cover {
-    width: 44px;
-    height: 44px;
-    border-radius: 8px;
-    object-fit: cover;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-    flex-shrink: 0;
-}
-
-.profile-track-info {
-    flex: 1;
-    min-width: 0;
-}
-
-.profile-track-title {
-    font-size: 14px;
-    font-weight: 700;
-    color: #fff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.profile-track-artist {
-    font-size: 12px;
-    color: #888;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.profile-track-stat {
-    text-align: right;
-    flex-shrink: 0;
-}
-
-.profile-track-time {
-    font-size: 13px;
-    font-weight: 800;
-    color: #a78bfa;
-    font-variant-numeric: tabular-nums;
-}
-
-.profile-track-plays {
-    font-size: 11px;
-    color: #666;
-}
-
-/* ─── FAVORITES (одна строка, карусель, мягкий стеклянный градиент) ─── */
-.profile-favorites {
-    position: relative;
-    border-radius: 22px;
-    padding: 20px 22px 22px;
-    background:
-        radial-gradient(ellipse 55% 100% at 0% 0%, rgba(139, 92, 246, 0.32), transparent 60%),
-        radial-gradient(ellipse 55% 100% at 100% 100%, rgba(236, 72, 153, 0.26), transparent 60%),
-        linear-gradient(135deg, rgba(28, 22, 46, 0.85), rgba(12, 12, 18, 0.95));
-    border: 1px solid rgba(139, 92, 246, 0.22);
-    box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.45),
-        0 0 0 1px rgba(255, 255, 255, 0.03) inset,
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    overflow: hidden;
-}
-
-.profile-favorites::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 8%; right: 8%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(196, 181, 253, 0.8), rgba(244, 114, 182, 0.8), transparent);
-}
-
-.profile-favorites::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(circle at 50% 120%, rgba(139, 92, 246, 0.12), transparent 55%);
-    z-index: 0;
-}
-
-.profile-favorites-title {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 16px;
-    font-weight: 800;
-    margin-bottom: 14px;
-    color: #fff;
-    letter-spacing: -0.01em;
-}
-
-.profile-favorites-title::before {
-    content: "💜";
-    font-size: 16px;
-    filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.6));
-}
-
-.profile-favorites-track {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding-bottom: 8px;
-    scroll-behavior: smooth;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(139, 92, 246, 0.5) transparent;
-}
-
-.profile-favorites-track::-webkit-scrollbar { height: 6px; }
-.profile-favorites-track::-webkit-scrollbar-track { background: transparent; }
-.profile-favorites-track::-webkit-scrollbar-thumb {
-    background: rgba(139, 92, 246, 0.45);
-    border-radius: 3px;
-}
-.profile-favorites-track::-webkit-scrollbar-thumb:hover {
-    background: rgba(139, 92, 246, 0.8);
-}
-
-.profile-favorites-item {
-    position: relative;
-    flex: 0 0 132px;
-    width: 132px;
-    padding: 8px;
-    border-radius: 16px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    cursor: pointer;
-    transition:
-        transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-        background 0.3s ease,
-        border-color 0.3s ease,
-        box-shadow 0.35s ease;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.profile-favorites-item:hover {
-    transform: translateY(-4px);
-    background: linear-gradient(180deg, rgba(139, 92, 246, 0.16), rgba(236, 72, 153, 0.06));
-    border-color: rgba(196, 181, 253, 0.35);
-    box-shadow:
-        0 14px 30px rgba(0, 0, 0, 0.55),
-        0 0 0 1px rgba(196, 181, 253, 0.2),
-        0 0 26px rgba(139, 92, 246, 0.25);
-}
-
-.profile-favorites-item img {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    border-radius: 10px;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
-    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
-}
-
-.profile-favorites-item:hover img {
-    transform: scale(1.05);
-    box-shadow:
-        0 10px 22px rgba(0, 0, 0, 0.65),
-        0 0 20px rgba(139, 92, 246, 0.35);
-}
-
-.profile-favorites-item .title {
-    font-size: 12px;
-    font-weight: 700;
-    color: #fff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    letter-spacing: -0.01em;
-}
-
-.profile-favorites-item .artist {
-    font-size: 10.5px;
-    color: rgba(255, 255, 255, 0.55);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* Невидимая play-кнопка при ховере */
-.profile-favorites-item .fav-play-btn {
-    position: absolute;
-    right: 10px;
-    top: 10px;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #8b5cf6, #ec4899);
-    color: #fff;
-    border: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transform: scale(0.8);
-    transition: opacity 0.25s ease, transform 0.25s ease;
-    box-shadow:
-        0 6px 14px rgba(0, 0, 0, 0.5),
-        0 0 0 1px rgba(255, 255, 255, 0.15) inset;
-    cursor: pointer;
-}
-
-.profile-favorites-item:hover .fav-play-btn {
-    opacity: 1;
-    transform: scale(1);
-}
-
-.profile-favorites-empty {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    color: #777;
-    padding: 20px;
-    font-size: 13px;
-}
-
-/* ─── TOTAL TIME ─── */
-.profile-total-card {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding: 24px 28px;
-    border-radius: 20px;
-    background:
-        radial-gradient(circle at 0% 50%, rgba(139, 92, 246, 0.16), transparent 50%),
-        linear-gradient(135deg, rgba(22, 18, 34, 0.9), rgba(12, 12, 18, 0.95));
-    border: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.profile-total-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #8b5cf6, #ec4899);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
-}
-
-.profile-total-value {
-    font-size: 32px;
-    font-weight: 900;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-}
-
-.profile-total-label {
-    font-size: 12px;
-    color: #888;
-    margin-top: 2px;
-}
-
-/* ─── ARCHIVE ─── */
-.profile-archive-empty {
-    text-align: center;
-    color: #666;
-    padding: 20px;
-    border: 1px dashed rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    font-size: 13px;
-}
-
-.profile-archive-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 16px;
-}
-
-/* ★ ФИКС: карточки релизов в блоке «Музыка» идут в сетку, а не по одной в строке */
-.profile-page .albums-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 14px;
-    padding: 0;
-}
-
-/* ─── FULL TRACKS MODAL ─── */
-.profile-all-tracks-list {
-    max-height: 60vh;
-    overflow-y: auto;
-    padding-right: 8px;
-}
-
-.profile-all-tracks-list::-webkit-scrollbar { width: 6px; }
-.profile-all-tracks-list::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
-.profile-all-tracks-list::-webkit-scrollbar-thumb:hover { background: #8b5cf6; }
-
-/* ─── MOBILE ─── */
-@media (max-width: 700px) {
-    .profile-page { padding: 16px 0 100px; }
-    .profile-header {
-        flex-direction: column;
-        text-align: center;
-        padding: 20px;
-    }
-    .profile-names { text-align: center; }
-    .profile-name-main { justify-content: center; flex-wrap: wrap; }
-    .profile-name-sub { justify-content: center; }
-    .profile-header-actions { width: 100%; }
-    .profile-add-release-btn { width: 100%; }
-    .profile-avatar { width: 90px; height: 90px; }
-    .profile-favorites-item { flex: 0 0 110px; width: 110px; }
-    .profile-total-value { font-size: 24px; }
-    .profile-page .albums-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-}
-
-/* Кнопка «Редактировать» в карточке архивного релиза */
-.profile-archive-edit-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin: 10px 12px 14px;
-    padding: 8px 16px;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.2px;
-    color: #fff;
-    background: linear-gradient(135deg, #8b5cf6, #ec4899);
-    border: 0;
-    border-radius: 10px;
-    cursor: pointer;
-    box-shadow:
-        0 8px 20px rgba(139, 92, 246, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    transition: all 0.25s ease;
-}
-
-.profile-archive-edit-btn:hover {
-    transform: translateY(-2px);
-    box-shadow:
-        0 12px 26px rgba(236, 72, 153, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.25);
-    filter: brightness(1.08);
-}
-
-.profile-archive-edit-btn:active {
-    transform: translateY(0) scale(0.98);
-}
+.profile-inner { padding: 12px var(--gutter) 0; }
+.profile-topbar { margin-bottom: 20px; }
+
+.profile-header { display: flex; align-items: center; flex-wrap: wrap; gap: 20px 28px; margin-bottom: 44px; padding: clamp(18px, 3vw, 32px); border-radius: 20px; background: var(--mint); color: var(--ink); }
+.profile-avatar-wrap { position: relative; flex: none; }
+.profile-avatar { width: 124px; height: 124px; object-fit: cover; border-radius: 50% 50% 14px 14px; }
+.profile-avatar-editable { cursor: pointer; transition: transform .35s var(--bounce); }
+.profile-avatar-editable:hover { transform: rotate(-3deg) scale(1.04); }
+.profile-avatar-edit-hint { position: absolute; top: -4px; right: -8px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sun); pointer-events: none; }
+.profile-user-avatar-small { position: absolute; right: -10px; bottom: -8px; width: 46px; height: 46px; border-radius: 50%; border: 4px solid var(--mint); object-fit: cover; }
+.profile-names { flex: 1 1 220px; min-width: 0; }
+.profile-name-main { font: 400 clamp(26px, 4vw, 48px)/1.05 var(--display); overflow-wrap: anywhere; }
+.profile-name-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-weight: 600; }
+.profile-role-badge { padding: 3px 10px; border-radius: 6px; background: var(--ink); color: var(--text); font-size: 12px; font-weight: 700; }
+.profile-role-badge.admin { background: var(--tomato); color: var(--ink); }
+.profile-header-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.profile-artist-select { height: 48px; max-width: 100%; padding: 0 14px; border: 0; border-radius: 24px; background: var(--ink); color: var(--text); font-weight: 600; cursor: pointer; }
+.profile-add-release-btn { min-height: 48px; padding: 0 22px; border-radius: 24px; background: var(--sun); font-weight: 700; white-space: nowrap; transition: transform .25s var(--bounce); }
+.profile-add-release-btn:hover { transform: rotate(-1.5deg) scale(1.04); }
+
+.profile-section { margin-bottom: 48px; }
+.profile-section-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 16px; font: 400 24px/1.15 var(--display); }
+.profile-section-toggle, .profile-archive-edit-btn, .profile-playlist-edit-btn { min-height: 40px; padding: 0 16px; border-radius: 20px; background: var(--bg-3); font: 600 14px var(--body); }
+:is(.profile-section-toggle, .profile-archive-edit-btn, .profile-playlist-edit-btn):hover { background: var(--line); }
+#profile-new-playlist-btn { background: var(--sun); color: var(--ink); }
+
+.profile-track-row { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 6px 12px; border-radius: 10px; cursor: pointer; }
+.profile-track-row:hover { background: var(--bg-2); }
+.profile-track-num { width: 24px; font: 400 17px var(--display); color: var(--faint); }
+.profile-track-row:nth-child(1) .profile-track-num { color: var(--sun); }
+.profile-track-row:nth-child(2) .profile-track-num { color: var(--mint); }
+.profile-track-row:nth-child(3) .profile-track-num { color: var(--tomato); }
+.profile-track-cover { flex: none; width: 48px; height: 48px; object-fit: cover; border-radius: 6px; }
+.profile-track-info { flex: 1; min-width: 0; }
+.profile-track-title { font-weight: 600; }
+.profile-track-title, .profile-track-artist { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.profile-track-artist, .profile-track-plays { font-size: 13px; color: var(--dim); }
+.profile-track-stat { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.profile-track-time { font-weight: 600; }
+
+.profile-favorites-title { margin-bottom: 12px; font: 400 24px var(--display); }
+.profile-favorites-track { display: flex; gap: 18px; margin: 0 calc(var(--gutter) * -1); padding: 4px var(--gutter) 14px; overflow-x: auto; }
+.profile-favorites-item { position: relative; flex: 0 0 140px; min-width: 0; cursor: pointer; }
+.profile-favorites-item img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r); transition: transform .3s var(--bounce); }
+.profile-favorites-item:hover img { transform: rotate(-2deg) scale(1.03); }
+.fav-play-btn { position: absolute; top: 90px; right: 8px; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--sun); color: var(--ink); opacity: 0; transition: opacity .15s; }
+.profile-favorites-item:hover .fav-play-btn, .fav-play-btn:focus-visible { opacity: 1; }
+.profile-favorites-item .title { margin-top: 8px; font-size: 14px; font-weight: 600; }
+.profile-favorites-item .artist { font-size: 13px; color: var(--dim); }
+.profile-favorites-item :is(.title, .artist) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.profile-favorites-empty, .profile-archive-empty { padding: 22px; border-radius: 14px; background: var(--bg-2); color: var(--dim); }
+
+.profile-total-card { display: flex; align-items: center; gap: 20px; padding: 22px 26px; border-radius: 20px; background: var(--sun); color: var(--ink); }
+.profile-total-icon { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--ink); }
+.profile-total-value { font: 400 clamp(26px, 4vw, 40px)/1.05 var(--display); }
+.profile-total-label { font-weight: 500; }
+
+.profile-archive-grid, .profile-playlists-grid, .profile-page .albums-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 28px 22px; }
+.profile-archive-edit-btn, .profile-playlist-edit-btn { width: 100%; margin-top: 10px; }
+.profile-playlist-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r); }
+.profile-playlist-card-title { margin-top: 10px; font-weight: 700; overflow-wrap: anywhere; }
+.profile-playlist-card-meta { font-size: 13px; color: var(--dim); }
+
+/* Редактор плейлиста */
+.playlist-editor-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.playlist-editor-columns > div { min-width: 0; }
+.playlist-editor-col-title { margin-bottom: 10px; font-size: 16px; }
+.playlist-editor-list { max-height: 340px; overflow-y: auto; padding: 6px; border-radius: 12px; background: var(--bg); }
+.playlist-editor-item { display: flex; align-items: center; gap: 12px; padding: 6px; border-radius: 8px; }
+.playlist-editor-item:hover { background: var(--bg-3); }
+.playlist-editor-item img { flex: none; width: 42px; height: 42px; object-fit: cover; border-radius: 5px; }
+.playlist-editor-item-info { flex: 1; min-width: 0; }
+.playlist-editor-item-title { font-weight: 600; }
+.playlist-editor-item-title, .playlist-editor-item-artist { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.playlist-editor-item-artist { font-size: 13px; color: var(--dim); }
+.playlist-editor-add, .playlist-editor-remove { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--sun); color: var(--ink); font-size: 22px; line-height: 1; }
+.playlist-editor-remove { background: var(--bg-3); color: var(--text); }
+.playlist-editor-empty { padding: 20px 12px; text-align: center; color: var(--faint); }

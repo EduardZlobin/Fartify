@@ -12,30 +12,17 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('dashboard-modal').classList.add('hidden');
     });
 
-    document.getElementById('mobile-nav-home')?.addEventListener('click', () => {
-        window.history.pushState({}, '', '/');
-        handleRouting();
-    });
-
-    document.getElementById('mobile-nav-search')?.addEventListener('click', () => {
-        document.getElementById('search-input').focus();
-        window.scrollTo(0, 0);
-    });
-
-    document.getElementById('mobile-nav-guess')?.addEventListener('click', () => {
-        window.history.pushState({}, '', '/guess');
-        handleRouting();
-    });
-
     document.getElementById('mobile-nav-profile')?.addEventListener('click', () => {
-        document.getElementById('auth-container').click();
+        if (currentUser && currentProfile) openProfilePage();
+        else loginWithDiscord();
     });
 
     // 1.2 Инициализация авторизации
-    initAuth();
+    authReady = initAuth();
 
-    // 1.5 Левая панель навигации
+    // 1.5 Левая панель навигации и нижнее меню на телефоне
     initSidebar();
+    initMobile();
 
     // 2. Общие настройки плеера
     audio.volume = 0.7;
@@ -66,7 +53,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 9. Обработчики остальных секций
     setupSearchEvents();
-    setupDataEvents();
     setupAlbumsEvents();
     setupArtistEvents();
     setupPlaylistEvents();
@@ -159,42 +145,8 @@ document.addEventListener('DOMContentLoaded', () => {
             buildCustomPlaylists(customPlaylistsData);
         } catch (e) { console.error('Ошибка кастомных плейлистов:', e); }
 
-                // ★ Подгружаем плейлисты, созданные через админку
-        try {
-            const { data: dbPlaylists, error: plErr } = await window.supabaseClient
-                .from('playlists')
-                .select('*, playlist_tracks(*)')
-                .order('created_at', { ascending: false });
-
-            if (!plErr && Array.isArray(dbPlaylists)) {
-                dbPlaylists.forEach(pl => {
-                    const tracks = (pl.playlist_tracks || [])
-                        .sort((a, b) => (a.position || 0) - (b.position || 0))
-                        .map(t => {
-                            const info = findTrackDataByFile(t.track_file);
-                            return {
-                                file: t.track_file,
-                                title: t.track_title || (info && info.title) || t.track_file,
-                                artist: t.track_artist || (info && info.artist) || '',
-                                cover: t.track_cover || (info && info.cover) || 'placeholder.jpg',
-                                albumTitle: (info && info.albumTitle) || '',
-                                duration: (info && info.duration) || '0:00',
-                                plays: '',
-                            };
-                        });
-                    customPlaylists.push({
-                        id: pl.id,
-                        title: pl.title,
-                        cover: pl.cover_url || 'photo/placeholder.jpg',
-                        description: pl.description || '',
-                        tracks,
-                    });
-                });
-                if (typeof renderCustomPlaylists === 'function') renderCustomPlaylists();
-            }
-        } catch (e) {
-            console.warn('Не удалось загрузить плейлисты из БД:', e);
-        }
+        // ★ Подгружаем плейлисты, созданные через админку
+        await loadUserPlaylists();
 
         try {
             if (typeof loadPlayCounts === 'function') {
@@ -211,12 +163,15 @@ document.addEventListener('DOMContentLoaded', () => {
             renderAlbums(sortAlbums(allAlbums, currentForYouSort));
         } catch (e) { console.error('renderAlbums (Для вас):', e); }
 
-        try { generateAutoPlaylists(); } catch (e) { console.error('generateAutoPlaylists:', e); }
+        const autoPlaylistsReady = generateAutoPlaylists().catch(e => console.error('generateAutoPlaylists:', e));
         try { renderRecent(); } catch (e) { console.error('renderRecent:', e); }
         try { renderArtistOfYear(aoyData); } catch (e) { console.error('renderArtistOfYear:', e); }
         try { renderNewReleases(); } catch (e) { console.error('renderNewReleases:', e); }
 
         callFitAfterRender();
+
+        // Чарт и автоплейлисты по прямой ссылке открываем, когда они собраны
+        if (/^\/(chart|playlist\/)/.test(getRelativePath())) await autoPlaylistsReady;
 
         // Роутинг
         try {
@@ -226,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
             updatePlaybackUI();
         } catch (e) { console.error('Routing error:', e); }
 
-        if (!initialPath && (getRelativePath() === '/' || getRelativePath() === BASE_PATH.replace(/\/$/, ''))) {
+        if (!initialPath && (getRelativePath() === '/' || getRelativePath() === '/profile' || getRelativePath() === BASE_PATH.replace(/\/$/, ''))) {
             restorePlayerFromState();
         }
 

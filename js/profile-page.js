@@ -4,38 +4,111 @@
 
 let __profileViewArtist = null;
 
+let __profileRenderToken = 0;
+let __profileLoadedWithData = false;
+
+function getProfilePath() {
+    return BASE_PATH + 'profile';
+}
+
+function isProfilePageOpen() {
+    const page = document.getElementById('profile-page');
+    return !!page && !page.classList.contains('hidden');
+}
+
 // ---------- Вход в личный кабинет ----------
+// Кабинет — обычная страница со своим адресом (/profile), поэтому «Назад»,
+// боковое меню и обновление страницы работают как на остальных разделах.
 async function openProfilePage(artistName = null) {
     const page = document.getElementById('profile-page');
     if (!page) return;
 
+    // При заходе сразу по адресу /profile вход мог ещё не завершиться
+    const urlBefore = window.location.href;
+    await authReady;
+    if (window.location.href !== urlBefore) return; // пока ждали, ушли на другую страницу
     if (!currentUser || !currentProfile) {
-        alert('Войдите, чтобы открыть личный кабинет');
+        if (getRelativePath() === '/profile') {
+            safeReplaceState(BASE_PATH);
+            showMainContent();
+        }
         return;
     }
 
-    if (typeof stopGlobalShuffle === 'function') stopGlobalShuffle();
+    safePushState(getProfilePath());
+    previousPath = getProfilePath();
 
-    page.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+    // Прячем всё, что могло быть открыто
+    modal.classList.add('hidden');
+    openedModalAlbum = null;
+    playlistModal.classList.add('hidden');
+    openedPlaylistTitle = null;
+    ['main-content', 'artist-page', 'reviews-page', 'guess-page'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+    });
+    if (typeof stopGuessGame === 'function') stopGuessGame();
+    updateSidebarActive();
+
+    const hasData = allAlbums.length > 0;
+    const alreadyOpen = isProfilePageOpen();
+    if (alreadyOpen && !artistName && __profileLoadedWithData === hasData) return;
+    __profileLoadedWithData = hasData;
 
     if (currentProfile.role === 'artist') {
         __profileViewArtist = currentProfile.artist_id || '';
     } else if (currentProfile.role === 'admin') {
-        __profileViewArtist = artistName || __profileViewArtist || currentProfile.artist_id || '';
+        __profileViewArtist = artistName || __profileViewArtist || currentProfile.artist_id || getProfileArtistNames()[0] || '';
     } else {
         __profileViewArtist = null;
+    }
+
+    if (!alreadyOpen) {
+        page.innerHTML = `
+            <div class="profile-inner">
+                ${renderProfileTopbar()}
+                <div class="profile-archive-empty">Загружаем кабинет…</div>
+            </div>
+        `;
+        page.querySelector('#profile-back-btn').addEventListener('click', leaveProfilePage);
+        page.classList.remove('hidden');
+        window.scrollTo(0, 0);
     }
 
     await renderProfilePage();
 }
 
+// Просто прячет кабинет (его вызывает роутер, когда открывается другая страница)
 function closeProfilePage() {
     const page = document.getElementById('profile-page');
     if (!page) return;
+    __profileRenderToken++;
     page.classList.add('hidden');
     page.innerHTML = '';
-    document.body.style.overflow = '';
+    document.getElementById('profile-all-tracks-modal')?.classList.add('hidden');
+    document.getElementById('profile-archive-modal')?.classList.add('hidden');
+    if (previousPath === getProfilePath()) previousPath = BASE_PATH;
+}
+
+// Уход из кабинета на главную
+function leaveProfilePage() {
+    closeProfilePage();
+    safePushState(BASE_PATH);
+    showMainContent();
+}
+
+function renderProfileTopbar() {
+    return `
+        <div class="profile-topbar">
+            <button class="profile-back-btn" id="profile-back-btn" type="button">← На главную</button>
+        </div>
+    `;
+}
+
+function getProfileArtistNames() {
+    const names = new Set(Object.keys(artistsMap));
+    allAlbums.forEach(a => names.add(a.artist));
+    if (__profileViewArtist) names.add(__profileViewArtist);
+    return [...names].filter(Boolean).sort((a, b) => a.localeCompare(b));
 }
 
 // ---------- Рендер ----------
@@ -43,24 +116,28 @@ async function renderProfilePage() {
     const page = document.getElementById('profile-page');
     if (!page) return;
 
+    const token = ++__profileRenderToken;
     const isArtist = currentProfile.role === 'artist';
     const isAdmin  = currentProfile.role === 'admin';
     const isStaff  = isArtist || isAdmin;
 
-    const userStats = await loadCurrentMonthStats();
+    const [userStats, totalSeconds30d, artistAvatarUrl, loadedPlaylists] = await Promise.all([
+        loadCurrentMonthStats(),
+        loadTotalSecondsLast30d(),
+        isStaff ? loadArtistAvatarUrl(__profileViewArtist) : null,
+        isAdmin ? loadAdminPlaylists() : null,
+    ]);
+    const staffSections = isStaff && __profileViewArtist
+        ? await renderStaffSections(__profileViewArtist)
+        : '';
+
+    // Пока грузились данные, кабинет закрыли или выбрали другого артиста
+    if (token !== __profileRenderToken || !currentProfile) return;
+
     const top5  = userStats.slice(0, 5);
     const top50 = userStats;
 
-    const favTracks = favorites.map(f => ({
-        file: f.file,
-        title: f.title,
-        artist: f.artist,
-        cover: f.cover || 'placeholder.jpg',
-    }));
-
-    const totalSeconds30d = await loadTotalSecondsLast30d();
-
-    const header = isStaff ? renderStaffHeader() : renderUserHeader();
+    const header = isStaff ? renderStaffHeader(artistAvatarUrl) : renderUserHeader();
 
     let body = '';
 
@@ -76,24 +153,7 @@ async function renderProfilePage() {
 
     body += `
         <section class="profile-section">
-            <div class="profile-favorites">
-                <div class="profile-favorites-title">Избранное</div>
-                ${favTracks.length > 0 ? `
-                    <div class="profile-favorites-track">
-                        ${favTracks.map(f => `
-                            <div class="profile-favorites-item" data-file="${escapeHtml(f.file)}">
-                                <img src="${resolveCoverUrl(f.cover)}" alt=""
-                                     onerror="this.src='photo/placeholder.jpg'">
-                                <button class="fav-play-btn" type="button" title="Слушать">
-                                    ${getPlaySvg(14)}
-                                </button>
-                                <div class="title">${escapeHtml(f.title)}</div>
-                                <div class="artist">${escapeHtml(f.artist || '')}</div>
-                            </div>
-                        `).join('')}
-                    </div>
-                ` : `<div class="profile-favorites-empty">Пока пусто. Добавляй треки в избранное, и они появятся здесь.</div>`}
-            </div>
+            <div class="profile-favorites" id="profile-favorites">${renderProfileFavoritesHTML()}</div>
         </section>
     `;
 
@@ -114,21 +174,23 @@ async function renderProfilePage() {
         </section>
     `;
 
-    if (isStaff && __profileViewArtist) {
-        body += await renderStaffSections(__profileViewArtist);
+    // ★ Только админу — раздел «Плейлисты» (не зависит от выбранного артиста)
+    const adminPlaylists = loadedPlaylists?.playlists || [];
+    if (isAdmin) body += renderAdminPlaylistsSection(adminPlaylists, loadedPlaylists.error);
+
+    if (isStaff) {
+        body += staffSections || `<div class="profile-archive-empty">К аккаунту не привязан артист. Напиши админу.</div>`;
     }
 
     page.innerHTML = `
         <div class="profile-inner">
-            <div class="profile-topbar">
-                <button class="profile-back-btn" id="profile-back-btn">← На главную</button>
-            </div>
+            ${renderProfileTopbar()}
             ${header}
             ${body}
         </div>
     `;
 
-    page.querySelector('#profile-back-btn')?.addEventListener('click', closeProfilePage);
+    page.querySelector('#profile-back-btn')?.addEventListener('click', leaveProfilePage);
     page.querySelector('#profile-show-all')?.addEventListener('click', () => openAllTracksModal(top50));
 
     page.querySelectorAll('.profile-track-row').forEach(row => {
@@ -137,24 +199,29 @@ async function renderProfilePage() {
         });
     });
 
-    // ★ Избранное — играет трек и делает очередь из всех избранных
-    page.querySelectorAll('.profile-favorites-item').forEach(item => {
-        item.addEventListener('click', (e) => {
-            if (e.target.closest('.fav-play-btn')) return;
-            const file = item.dataset.file;
-            playFavoritesFrom(file);
-        });
-    });
-    page.querySelectorAll('.fav-play-btn').forEach(btn => {
+    bindProfileFavorites();
+
+    // Play на карточках релизов
+    page.querySelectorAll('.album-card[data-album-title] .album-play-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
+            e.preventDefault();
             e.stopPropagation();
-            const item = btn.closest('.profile-favorites-item');
-            if (item) playFavoritesFrom(item.dataset.file);
+            const { albumTitle, albumArtist } = btn.closest('.album-card').dataset;
+            const album = allAlbums.find(a => a.title === albumTitle && a.artist === albumArtist);
+            if (album) handleCardPlayClick(album);
         });
     });
 
     page.querySelector('#profile-artist-avatar-edit')?.addEventListener('click', () => {
         openArtistAvatarEditor();
+    });
+
+    page.querySelector('#profile-new-playlist-btn')?.addEventListener('click', () => openPlaylistEditor());
+    page.querySelectorAll('.profile-playlist-card').forEach(card => {
+        const pl = adminPlaylists.find(p => String(p.id) === card.dataset.playlistId);
+        if (!pl) return;
+        applyPlaylistCover(card.querySelector('img'), { title: pl.title, cover: pl.cover_url, tracks: pl.tracks });
+        card.querySelector('.profile-playlist-edit-btn').addEventListener('click', () => openPlaylistEditor(pl));
     });
 
     page.querySelector('#profile-add-release-btn')?.addEventListener('click', () => {
@@ -170,7 +237,6 @@ async function renderProfilePage() {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const id = btn.dataset.releaseId;
-            closeProfilePage();
             if (typeof openDashboard === 'function') openDashboard({ editReleaseId: id });
         });
     });
@@ -185,10 +251,47 @@ async function renderProfilePage() {
     if (typeof updatePlaybackUI === 'function') updatePlaybackUI();
 }
 
+// ---------- Избранное ----------
+function renderProfileFavoritesHTML() {
+    return `
+        <div class="profile-favorites-title">Избранное</div>
+        ${favorites.length > 0 ? `
+            <div class="profile-favorites-track">
+                ${favorites.map(f => `
+                    <div class="profile-favorites-item" data-file="${escapeHtml(f.file)}">
+                        <img src="${resolveCoverUrl(f.cover || 'placeholder.jpg')}" alt=""
+                             onerror="this.src='photo/placeholder.jpg'">
+                        <button class="fav-play-btn" type="button" title="Слушать">
+                            ${getPlaySvg(14)}
+                        </button>
+                        <div class="title">${escapeHtml(f.title)}</div>
+                        <div class="artist">${escapeHtml(f.artist || '')}</div>
+                    </div>
+                `).join('')}
+            </div>
+        ` : `<div class="profile-favorites-empty">Пока пусто. Добавляй треки в избранное, и они появятся здесь.</div>`}
+    `;
+}
+
+// Клик по карточке играет трек и делает очередь из всех избранных
+function bindProfileFavorites() {
+    document.querySelectorAll('#profile-favorites .profile-favorites-item').forEach(item => {
+        item.addEventListener('click', () => playFavoritesFrom(item.dataset.file));
+    });
+}
+
+// Вызывается, когда трек лайкнули или разлайкнули при открытом кабинете
+function refreshProfileFavorites() {
+    const box = document.getElementById('profile-favorites');
+    if (!box) return;
+    box.innerHTML = renderProfileFavoritesHTML();
+    bindProfileFavorites();
+}
+
 // ---------- Шапка: юзер ----------
 function renderUserHeader() {
     return `
-        <header class="profile-header">
+        <div class="profile-header">
             <div class="profile-avatar-wrap">
                 <img class="profile-avatar" src="${currentProfile.avatar_url || 'photo/placeholder.jpg'}" alt=""
                      onerror="this.src='photo/placeholder.jpg'">
@@ -200,25 +303,22 @@ function renderUserHeader() {
                     <span class="profile-role-badge user">ПОЛЬЗОВАТЕЛЬ</span>
                 </div>
             </div>
-        </header>
+        </div>
     `;
 }
 
 // ---------- Шапка: артист / админ ----------
-function renderStaffHeader() {
+function renderStaffHeader(artistAvatarUrl) {
     const artistName = __profileViewArtist || currentProfile.artist_id || 'Артист';
     const artistData = artistsMap[artistName] || {};
     const artistPhoto =
-        currentProfile.artist_avatar_url ||
+        artistAvatarUrl ||
         artistData.photo ||
         artistData.avatar ||
         artistData.image ||
         'placeholder.jpg';
 
-    const artistOptions = Object.values(artistsMap)
-        .map(a => a.name)
-        .filter(Boolean)
-        .sort((a, b) => a.localeCompare(b));
+    const artistOptions = getProfileArtistNames();
 
     const selectHTML = currentProfile.role === 'admin' ? `
         <select class="profile-artist-select" id="profile-artist-select">
@@ -233,7 +333,7 @@ function renderStaffHeader() {
     `;
 
     return `
-        <header class="profile-header">
+        <div class="profile-header">
             <div class="profile-avatar-wrap">
                 <img class="profile-avatar profile-avatar-editable"
                      id="profile-artist-avatar-edit"
@@ -259,7 +359,7 @@ function renderStaffHeader() {
                     + Добавить релиз
                 </button>
             </div>
-        </header>
+        </div>
     `;
 }
 
@@ -280,7 +380,7 @@ async function renderStaffSections(artistName) {
                                      onerror="this.src='photo/placeholder.jpg'">
                                 <div class="title">${escapeHtml(r.title)}</div>
                                 <div class="artist">${escapeHtml(r.artist)}</div>
-                                <div class="date">Архив · ${r.tracks?.length || 0} треков</div>
+                                <div class="date">Архив · треков: ${r.tracks?.length || 0}</div>
                                 <button class="profile-archive-edit-btn" data-release-id="${escapeHtml(r.id)}" type="button">
                                     Редактировать
                                 </button>
@@ -291,12 +391,6 @@ async function renderStaffSections(artistName) {
             ` : `<div class="profile-archive-empty">Архив пуст. Отправь релиз в архив из меню загрузки.</div>`}
         </section>
     `;
-
-// ★ Только админу — раздел «Плейлисты»
-    if (currentProfile.role === 'admin') {
-        const playlists = await loadAdminPlaylists();
-        html += renderAdminPlaylistsSection(playlists);
-    }
 
     if (typeof getArtistDeduplicatedStats === 'function') {
         const stats = getArtistDeduplicatedStats(artistName);
@@ -376,11 +470,10 @@ async function loadCurrentMonthStats() {
         const { data: { user } } = await window.supabaseClient.auth.getUser();
         if (!user) return [];
 
-        const now = new Date();
-        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-        const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-        const monthFrom = monthStart.toISOString().split('T')[0];
-        const monthTo = monthEnd.toISOString().split('T')[0];
+        // Месяц по Москве, как и при записи статистики
+        const [year, month] = getCurrentMonthKey().split('-').map(Number);
+        const monthFrom = new Date(Date.UTC(year, month - 1, 1)).toISOString().split('T')[0];
+        const monthTo = new Date(Date.UTC(year, month, 1)).toISOString().split('T')[0];
 
         const { data, error } = await window.supabaseClient
             .from('user_track_stats')
@@ -613,8 +706,9 @@ async function openArchivedReleaseModal(releaseId) {
 
     const tracksList = modal.querySelector('#profile-archive-tracks');
     tracksList.innerHTML = '';
+    data.tracks = (data.tracks || []).sort((a, b) => (a.track_number || 0) - (b.track_number || 0));
 
-    (data.tracks || []).forEach((t, i) => {
+    data.tracks.forEach((t, i) => {
         const row = document.createElement('li');
         row.className = 'track-row';
         row.innerHTML = `
@@ -645,13 +739,28 @@ async function openArchivedReleaseModal(releaseId) {
         tracksList.appendChild(row);
     });
 
-    modal.querySelector('#profile-archive-edit-btn').addEventListener('click', () => {
+    // onclick, а не addEventListener: модалка одна на все релизы
+    modal.querySelector('#profile-archive-edit-btn').onclick = () => {
         modal.classList.add('hidden');
-        closeProfilePage();
         if (typeof openDashboard === 'function') openDashboard({ editReleaseId: releaseId });
-    });
+    };
 
     modal.classList.remove('hidden');
+}
+
+// ---------- Аватар артиста ----------
+async function loadArtistAvatarUrl(artistName) {
+    if (!artistName) return null;
+    if (currentProfile.artist_id === artistName) return currentProfile.artist_avatar_url || null;
+    try {
+        const { data } = await window.supabaseClient
+            .from('profiles')
+            .select('artist_avatar_url')
+            .eq('artist_id', artistName);
+        return (data || []).map(p => p.artist_avatar_url).find(Boolean) || null;
+    } catch (e) {
+        return null;
+    }
 }
 
 // ---------- Замена аватара артиста ----------
@@ -676,7 +785,7 @@ function openArtistAvatarEditor() {
             cropImg.src = event.target.result;
             cropModal.classList.remove('hidden');
 
-            let cropper = new Cropper(cropImg, {
+            const cropper = new Cropper(cropImg, {
                 aspectRatio: 1,
                 viewMode: 1,
                 background: false,
@@ -698,20 +807,19 @@ function openArtistAvatarEditor() {
                     }
                     const publicUrl = window.supabaseClient.storage.from('covers').getPublicUrl(filename).data.publicUrl;
 
-                    const { data: { user } } = await window.supabaseClient.auth.getUser();
-                    if (user) {
-                        await window.supabaseClient.from('profiles').update({
-                            artist_avatar_url: publicUrl
-                        }).eq('id', user.id);
+                    // Пишем в профиль того артиста, чей кабинет открыт
+                    const { data: saved, error: saveErr } = await window.supabaseClient
+                        .from('profiles')
+                        .update({ artist_avatar_url: publicUrl })
+                        .eq('artist_id', artistName)
+                        .select('id');
+                    if (saveErr || !saved?.length) {
+                        alert('Аватар не сохранён: ' + (saveErr ? saveErr.message : 'у этого артиста нет аккаунта или не хватает прав'));
+                        return;
                     }
+                    if (currentProfile.artist_id === artistName) currentProfile.artist_avatar_url = publicUrl;
 
-                    if (artistsMap[artistName]) {
-                        artistsMap[artistName].photo = publicUrl;
-                    }
-
-                    cropper.destroy();
-                    cropper = null;
-                    cropModal.classList.add('hidden');
+                    closeCropper();
                     renderProfilePage();
                 }, 'image/jpeg', 0.9);
             };
@@ -725,11 +833,15 @@ function openArtistAvatarEditor() {
 
             const newCancelBtn = cancelBtn.cloneNode(true);
             cancelBtn.parentNode.replaceChild(newCancelBtn, cancelBtn);
-            newCancelBtn.addEventListener('click', () => {
+            newCancelBtn.addEventListener('click', closeCropper);
+
+            // Возвращаем исходные кнопки: на них висит обрезка обложек релизов
+            function closeCropper() {
                 cropper.destroy();
-                cropper = null;
                 cropModal.classList.add('hidden');
-            });
+                newSaveBtn.replaceWith(saveBtn);
+                newCancelBtn.replaceWith(cancelBtn);
+            }
         };
         reader.readAsDataURL(file);
     });
@@ -756,11 +868,11 @@ async function loadAdminPlaylists() {
             .from('playlists')
             .select('*, playlist_tracks(*)')
             .order('created_at', { ascending: false });
-        if (error || !data) return [];
-        return data.map(pl => ({
+        if (error) throw error;
+        const playlists = (data || []).map(pl => ({
             id: pl.id,
             title: pl.title,
-            cover_url: pl.cover_url || 'photo/placeholder.jpg',
+            cover_url: pl.cover_url || 'auto',
             description: pl.description || '',
             tracks: (pl.playlist_tracks || [])
                 .sort((a, b) => (a.position || 0) - (b.position || 0))
@@ -771,17 +883,37 @@ async function loadAdminPlaylists() {
                     cover: t.track_cover || 'placeholder.jpg',
                 })),
         }));
+        return { playlists, error: null };
     } catch (e) {
         console.warn('[playlists] loadAdminPlaylists error:', e);
-        return [];
+        return { playlists: [], error: e };
     }
 }
 
-function renderAdminPlaylistsSection(playlists) {
+// Ошибки Supabase человеческим языком
+function describePlaylistError(err) {
+    const code = err?.code || '';
+    const msg = err?.message || String(err);
+    if (['42P01', '42703', 'PGRST200', 'PGRST204', 'PGRST205'].includes(code)) {
+        return `В базе не хватает таблиц или колонок для плейлистов. Запусти файл sql/playlists.sql в Supabase (SQL Editor). Ответ базы: ${msg}`;
+    }
+    if (code === '42501' || code === 'NO_ROWS') {
+        return `База не разрешила изменить плейлист. Проверь, что у аккаунта роль admin, и запусти sql/playlists.sql в Supabase (SQL Editor). Ответ базы: ${msg}`;
+    }
+    return 'Ошибка: ' + msg;
+}
+
+// При запрете RLS база молча меняет 0 строк — превращаем это в ошибку
+function requireChangedRows({ data, error }) {
+    if (error) throw error;
+    if (!data || data.length === 0) throw { code: 'NO_ROWS', message: 'изменено 0 строк' };
+    return data;
+}
+
+function renderAdminPlaylistsSection(playlists, loadError = null) {
     const cards = playlists.map(pl => `
         <div class="profile-playlist-card" data-playlist-id="${escapeHtml(pl.id)}">
-            <img src="${resolveCoverUrl(pl.cover_url || 'placeholder.jpg')}" alt=""
-                 onerror="this.src='photo/placeholder.jpg'">
+            <img alt="" onerror="this.onerror=null;this.src='photo/placeholder.jpg'">
             <div class="profile-playlist-card-title">${escapeHtml(pl.title)}</div>
             <div class="profile-playlist-card-meta">${pl.tracks.length} треков</div>
             <button class="profile-playlist-edit-btn" data-playlist-id="${escapeHtml(pl.id)}" type="button">
@@ -798,7 +930,8 @@ function renderAdminPlaylistsSection(playlists) {
                     + Создать плейлист
                 </button>
             </h2>
-            ${playlists.length > 0
+            ${loadError ? `<div class="playlist-editor-error">${escapeHtml(describePlaylistError(loadError))}</div>`
+                : playlists.length > 0
                 ? `<div class="profile-playlists-grid">${cards}</div>`
                 : `<div class="profile-archive-empty">Пока нет плейлистов. Нажми «+ Создать плейлист».</div>`}
         </section>
@@ -817,14 +950,23 @@ function openPlaylistEditor(playlistData = null) {
                 <span class="close" id="profile-playlist-editor-close">&times;</span>
                 <h2 style="margin-bottom: 20px; font-weight: 800; font-size: 22px;" id="profile-playlist-editor-title">Новый плейлист</h2>
 
-                <div class="dash-grid" style="margin-bottom: 16px;">
-                    <div class="dash-group">
-                        <label>Название плейлиста</label>
-                        <input type="text" id="playlist-editor-name" class="dash-input" placeholder="Например: Лучшее 2026">
-                    </div>
-                    <div class="dash-group">
-                        <label>Ссылка на обложку (необязательно)</label>
-                        <input type="text" id="playlist-editor-cover" class="dash-input" placeholder="photo/placeholder.jpg">
+                <div class="playlist-editor-top">
+                    <img id="playlist-editor-preview" class="playlist-editor-preview" alt="Обложка плейлиста"
+                         onerror="this.src='photo/placeholder.jpg'">
+                    <div class="playlist-editor-fields">
+                        <div>
+                            <label for="playlist-editor-name">Название плейлиста</label>
+                            <input type="text" id="playlist-editor-name" class="dash-input" maxlength="80" placeholder="Например: Лучшее 2026">
+                        </div>
+                        <div>
+                            <span class="playlist-editor-label">Обложка</span>
+                            <div class="playlist-editor-chips" id="playlist-editor-styles"></div>
+                        </div>
+                        <div class="playlist-editor-chips" id="playlist-editor-palettes"></div>
+                        <div>
+                            <label for="playlist-editor-cover">Или ссылка на свою картинку</label>
+                            <input type="text" id="playlist-editor-cover" class="dash-input" placeholder="https://…">
+                        </div>
                     </div>
                 </div>
 
@@ -839,6 +981,8 @@ function openPlaylistEditor(playlistData = null) {
                         <ul id="playlist-editor-results" class="playlist-editor-list"></ul>
                     </div>
                 </div>
+
+                <div class="playlist-editor-error" id="playlist-editor-error" role="alert" hidden></div>
 
                 <div class="dash-footer-actions" style="margin-top: 20px;">
                     <button type="button" id="playlist-editor-delete" class="dash-cancel-btn" style="display:none;">Удалить плейлист</button>
@@ -884,14 +1028,73 @@ function openPlaylistEditor(playlistData = null) {
     const titleEl = modal.querySelector('#profile-playlist-editor-title');
 
     nameInput.value = playlistData?.title || '';
-    coverInput.value = playlistData?.cover_url || '';
+    searchInput.value = '';
+
+    // ---------- обложка: рисованная (стиль + палитра) или своя ссылка ----------
+    const previewEl = modal.querySelector('#playlist-editor-preview');
+    const stylesEl = modal.querySelector('#playlist-editor-styles');
+    const palettesEl = modal.querySelector('#playlist-editor-palettes');
+    const errorEl = modal.querySelector('#playlist-editor-error');
+    errorEl.hidden = true;
+
+    let drawnCover = 'auto';
+    if (playlistData && isGeneratedCover(playlistData.cover_url)) drawnCover = playlistData.cover_url;
+    coverInput.value = playlistData && !isGeneratedCover(playlistData.cover_url) ? playlistData.cover_url : '';
+
+    const getCover = () => coverInput.value.trim() || drawnCover;
+
+    function renderCover() {
+        const title = nameInput.value.trim() || 'Новый плейлист';
+        const own = !!coverInput.value.trim();
+        const isAuto = !drawnCover.startsWith('style:');
+        const spec = getPlaylistCoverSpec(drawnCover, title);
+
+        stylesEl.innerHTML = `
+            <button type="button" class="playlist-editor-chip ${!own && isAuto ? 'active' : ''}" data-style="">Авто</button>
+        ` + Object.entries(PLAYLIST_COVER_STYLES).map(([key, st]) => `
+            <button type="button" class="playlist-editor-chip ${!own && !isAuto && spec.style === key ? 'active' : ''}" data-style="${key}">${st.label}</button>
+        `).join('');
+        palettesEl.innerHTML = PLAYLIST_COVER_PALETTES.map((p, i) => `
+            <button type="button" class="playlist-editor-swatch ${!own && spec.palette === i ? 'active' : ''}" data-palette="${i}"
+                    aria-label="Цвета ${i + 1}" style="background: conic-gradient(${p.bg} 0 33%, ${p.a} 0 66%, ${p.b} 0)"></button>
+        `).join('');
+
+        applyPlaylistCover(previewEl, { title, cover: getCover(), tracks: selectedTracks });
+    }
+
+    stylesEl.onclick = (e) => {
+        const btn = e.target.closest('[data-style]');
+        if (!btn) return;
+        const { palette } = getPlaylistCoverSpec(drawnCover, nameInput.value.trim());
+        drawnCover = btn.dataset.style ? `style:${btn.dataset.style}:${palette}` : 'auto';
+        coverInput.value = '';
+        renderCover();
+    };
+    palettesEl.onclick = (e) => {
+        const btn = e.target.closest('[data-palette]');
+        if (!btn) return;
+        const { style } = getPlaylistCoverSpec(drawnCover, nameInput.value.trim());
+        drawnCover = `style:${style}:${btn.dataset.palette}`;
+        coverInput.value = '';
+        renderCover();
+    };
+    nameInput.oninput = renderCover;
+    coverInput.oninput = renderCover;
+
+    function showError(text) {
+        errorEl.textContent = text;
+        errorEl.hidden = false;
+        errorEl.scrollIntoView({ block: 'nearest' });
+    }
+
     titleEl.textContent = playlistData ? 'Редактирование плейлиста' : 'Новый плейлист';
     deleteBtn.style.display = playlistData ? '' : 'none';
 
     function renderSelected() {
+        renderCover();
         countEl.textContent = selectedTracks.length;
         if (selectedTracks.length === 0) {
-            selectedEl.innerHTML = `<li class="playlist-editor-empty">Пока пусто. Добавь треки справа →</li>`;
+            selectedEl.innerHTML = `<li class="playlist-editor-empty">Пока пусто. Добавь треки из списка</li>`;
             return;
         }
         selectedEl.innerHTML = selectedTracks.map((t, i) => `
@@ -973,20 +1176,22 @@ function openPlaylistEditor(playlistData = null) {
         if (!currentId) return;
         if (!confirm('Удалить плейлист навсегда?')) return;
         try {
-            const { error } = await window.supabaseClient.from('playlists').delete().eq('id', currentId);
-            if (error) throw error;
-            alert('Плейлист удалён');
+            requireChangedRows(await window.supabaseClient
+                .from('playlists').delete().eq('id', currentId).select());
             modal.classList.add('hidden');
             renderProfilePage();
+            loadUserPlaylists();
         } catch (err) {
-            alert('Ошибка: ' + err.message);
+            showError(describePlaylistError(err));
         }
     };
 
     saveBtn.onclick = async () => {
         const title = nameInput.value.trim();
-        if (!title) return alert('Укажите название плейлиста');
-        const coverUrl = coverInput.value.trim() || 'photo/placeholder.jpg';
+        if (!title) return showError('Укажите название плейлиста');
+        if (selectedTracks.length === 0) return showError('Добавьте хотя бы один трек');
+        const coverUrl = getCover();
+        errorEl.hidden = true;
 
         saveBtn.disabled = true;
         const originalText = saveBtn.textContent;
@@ -995,11 +1200,11 @@ function openPlaylistEditor(playlistData = null) {
         try {
             let playlistId = currentId;
             if (currentId) {
-                const { error } = await window.supabaseClient
+                requireChangedRows(await window.supabaseClient
                     .from('playlists')
                     .update({ title, cover_url: coverUrl })
-                    .eq('id', currentId);
-                if (error) throw error;
+                    .eq('id', currentId)
+                    .select());
             } else {
                 const { data: created, error } = await window.supabaseClient
                     .from('playlists')
@@ -1016,10 +1221,11 @@ function openPlaylistEditor(playlistData = null) {
             }
 
             // пересобираем треки плейлиста
-            await window.supabaseClient
+            const { error: clearError } = await window.supabaseClient
                 .from('playlist_tracks')
                 .delete()
                 .eq('playlist_id', playlistId);
+            if (clearError) throw clearError;
 
             if (selectedTracks.length > 0) {
                 const rows = selectedTracks.map((t, i) => ({
@@ -1036,13 +1242,11 @@ function openPlaylistEditor(playlistData = null) {
                 if (error) throw error;
             }
 
-            alert('Плейлист сохранён');
             modal.classList.add('hidden');
             renderProfilePage();
-            // если есть функция обновления главной — можно вызвать
-            if (typeof loadUserPlaylists === 'function') loadUserPlaylists();
+            loadUserPlaylists(); // сразу обновляем раздел на главной
         } catch (err) {
-            alert('Ошибка: ' + (err.message || JSON.stringify(err)));
+            showError(describePlaylistError(err));
         } finally {
             saveBtn.disabled = false;
             saveBtn.textContent = originalText;
@@ -1052,6 +1256,7 @@ function openPlaylistEditor(playlistData = null) {
     renderSelected();
     renderResults('');
     modal.classList.remove('hidden');
+    modal.querySelector('.modal-content').scrollTop = 0;
 }
 
 window.openProfilePage = openProfilePage;

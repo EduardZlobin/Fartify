@@ -1,0 +1,182 @@
+/* ============================================================
+   Окна: релиз, плейлист, картинка, «Поделиться», загрузка релиза
+   ============================================================ */
+
+.modal {
+    position: fixed;
+    inset: 0 0 var(--player-h) 0;
+    z-index: 600;
+    display: flex;
+    padding: 32px 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: rgba(15, 11, 9, .82);
+}
+.modal-content {
+    position: relative;
+    width: 100%;
+    max-width: 860px;
+    margin: auto;
+    padding: 32px;
+    background: var(--bg-2);
+    border-radius: 20px;
+    animation: modalIn .35s var(--out);
+}
+@keyframes modalIn { from { opacity: 0; transform: translateY(28px) rotate(-.6deg); } }
+.close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--bg-3);
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform .3s var(--bounce), background .2s;
+}
+.close:hover { background: var(--tomato); color: var(--ink); transform: rotate(90deg); }
+body.lyrics-open .modal { right: var(--lyrics-width); }
+
+.modal-header, .playlist-header { display: flex; align-items: flex-end; gap: 28px; margin-bottom: 28px; padding-right: 48px; }
+#modal-cover, .playlist-modal-cover { flex: none; width: 230px; height: 230px; object-fit: cover; border-radius: 10px; cursor: zoom-in; }
+#modal-cover { box-shadow: 9px 9px 0 var(--tomato); }
+.playlist-modal-cover { box-shadow: 9px 9px 0 var(--mint); cursor: default; }
+.modal-info, .playlist-info { min-width: 0; }
+.modal-type-label, .playlist-type-label { font-weight: 600; color: var(--sun); }
+#modal-title, #playlist-modal-title, #profile-archive-title { margin: 4px 0 10px; font: 400 clamp(24px, 3.4vw, 42px)/1.08 var(--display); overflow-wrap: anywhere; }
+.modal-meta, .playlist-meta { display: flex; flex-wrap: wrap; gap: 2px 8px; color: var(--dim); }
+.modal-meta .separator { color: var(--faint); }
+.modal-artist-link { color: var(--text); font-weight: 600; cursor: pointer; }
+.modal-artist-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.modal-actions { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+.modal-play-btn, .artist-play-btn, .top-track-play-btn, .guess-play-btn {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: var(--sun);
+    color: var(--ink);
+    transition: transform .3s var(--bounce);
+}
+:is(.modal-play-btn, .artist-play-btn, .top-track-play-btn, .guess-play-btn):hover { transform: scale(1.1); }
+.playlist-info .modal-play-btn { margin-top: 18px; }
+.modal-share-btn, .top-track-share-btn { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--bg-3); }
+.modal-share-btn:hover, .top-track-share-btn:hover { background: var(--line); }
+.modal-rating { align-self: flex-start; margin-left: auto; padding: 6px 12px; border-radius: 8px; background: var(--mint); color: var(--ink); font: 400 20px var(--display); transform: rotate(4deg); white-space: nowrap; }
+.modal-rating:empty { display: none; }
+.modal-footer { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 20px; font-size: 13px; color: var(--faint); }
+.modal-critics { margin-top: 24px; padding: 20px; border-radius: 14px; background: var(--bg-3); }
+.modal-critics li { margin-top: 14px; }
+.critic-name { font-weight: 700; }
+.critic-rating { margin-left: 6px; color: var(--mint); }
+.critic-review { color: var(--dim); }
+
+/* ---------- Список треков ---------- */
+.tracks-header, .track-row { display: grid; align-items: center; gap: 12px; padding: 0 12px; }
+.tracks-header { height: 32px; font-size: 12px; color: var(--faint); }
+.tracks-header > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.track-row { min-height: 56px; border-radius: 8px; cursor: pointer; -webkit-touch-callout: none; }
+.track-row:hover { background: var(--bg-3); }
+.modal-tracks-table :is(.tracks-header, .track-row) { grid-template-columns: 26px minmax(0, 1fr) 100px 84px 40px; }
+#profile-archive-tracks .track-row { grid-template-columns: 26px minmax(0, 1fr) 60px; }
+.track-num { color: var(--faint); font-variant-numeric: tabular-nums; }
+.track-cover { width: 44px; height: 44px; object-fit: cover; border-radius: 5px; }
+.track-title-col { min-width: 0; }
+.track-title-col > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.track-title-col > span:first-child { font-weight: 600; }
+.track-artist, .track-artist-sub { font-size: 13px; color: var(--dim); }
+.track-album, .track-plays, .track-date-added, .track-duration { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.track-row .favorite-btn { color: var(--faint); }
+.track-row .favorite-btn.active { color: var(--tomato); }
+.track-row.is-blocked { opacity: .4; }
+.track-row.is-blocked .track-title-col > span:first-child { text-decoration: line-through; }
+/* Играющий трек: вместо номера прыгают столбики */
+.track-row.playing .track-title-col > span:first-child { color: var(--sun); }
+.track-row.playing .track-num { position: relative; height: 16px; font-size: 0; }
+.track-row.playing .track-num::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 16px;
+    background: linear-gradient(var(--sun) 0 0) 0 100% / 4px 50%, linear-gradient(var(--sun) 0 0) 50% 100% / 4px 100%, linear-gradient(var(--sun) 0 0) 100% 100% / 4px 70%;
+    background-repeat: no-repeat;
+    animation: bars .9s steps(4, jump-none) infinite alternate;
+}
+@keyframes bars {
+    0% { background-size: 4px 35%, 4px 100%, 4px 60%; }
+    50% { background-size: 4px 90%, 4px 45%, 4px 100%; }
+    100% { background-size: 4px 60%, 4px 80%, 4px 30%; }
+}
+
+/* ---------- Картинка на весь экран ---------- */
+.image-modal, #image-modal { z-index: 900; bottom: 0; }
+.image-modal-content { position: relative; margin: auto; }
+#image-modal-img { max-width: min(92vw, 900px); max-height: 86vh; border-radius: 10px; }
+
+/* ---------- Поделиться ---------- */
+#share-modal { z-index: 800; bottom: 0; }
+.share-modal-content { max-width: 440px; padding: 26px; }
+.share-modal-header { padding-right: 48px; }
+.share-modal-header h2, .dash-title { font: 400 25px/1.15 var(--display); }
+.share-modal-subtitle { color: var(--dim); }
+.share-preview-wrap { display: grid; place-items: center; min-height: 240px; margin: 18px 0; }
+.share-preview-img { max-width: 100%; max-height: 44vh; border-radius: 12px; }
+.share-preview-loader, .top-track-card-loader { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--dim); }
+.share-spinner, .top-track-card-spinner { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle, var(--bg) 0 12%, var(--tomato) 13% 34%, var(--line) 35% 60%, var(--faint) 61%); background-position: center; border-right: 4px solid var(--sun); animation: vinyl 1.1s linear infinite; }
+.share-actions { display: grid; gap: 8px; }
+.share-action-btn, .share-view-btn, .dash-submit-btn, .dash-cancel-btn, .dash-add-track-btn, #dash-archive-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 24px;
+    background: var(--bg-3);
+    font-weight: 700;
+    transition: background .2s, transform .25s var(--bounce);
+}
+:is(.share-action-btn, .share-view-btn, .dash-cancel-btn, .dash-add-track-btn, #dash-archive-btn):hover { background: var(--line); }
+:is(.share-action-btn, .share-view-btn).primary, .dash-submit-btn { background: var(--sun); color: var(--ink); }
+:is(.share-action-btn, .share-view-btn).primary:hover, .dash-submit-btn:hover { background: var(--text); }
+.share-link-input { width: 100%; height: 44px; margin-top: 12px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--bg); color: var(--dim); font-size: 14px; }
+
+/* ---------- Загрузка релиза ---------- */
+.dash-modal-content { max-width: 780px; }
+.dash-title { margin-bottom: 22px; padding-right: 48px; }
+.dash-form { display: flex; flex-direction: column; gap: 20px; }
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.dash-group { min-width: 0; }
+.dash-group label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--dim); }
+.dash-input { width: 100%; height: 48px; padding: 0 14px; background: var(--bg); border: 2px solid transparent; border-radius: 10px; outline: none; }
+.dash-input::placeholder { color: var(--faint); }
+.dash-input:focus { border-color: var(--sun); }
+.dash-file-wrapper, .track-audio-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 48px; padding: 5px; background: var(--bg); border-radius: 10px; cursor: pointer; }
+.dash-file-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 14px; border-radius: 7px; background: var(--bg-3); font-size: 14px; font-weight: 600; }
+.dash-file-wrapper:hover .dash-file-btn, .track-audio-wrap:hover .dash-file-btn { background: var(--line); }
+#rel-cover-name, .track-audio-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; color: var(--dim); }
+.dash-tracks-head h3 { margin-bottom: 10px; font: 400 19px var(--display); }
+.dash-tracks-list { display: grid; gap: 8px; margin-bottom: 12px; }
+.track-upload-row { display: grid; grid-template-columns: 20px 20px 40px minmax(0, 1fr) minmax(0, 210px) 40px; align-items: center; gap: 10px; padding: 8px; background: var(--bg-3); border-radius: 12px; }
+.track-upload-row.is-dragging { opacity: .5; }
+.track-drag-handle { color: var(--faint); cursor: grab; }
+.track-counter { font-weight: 700; color: var(--dim); }
+.track-play-btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--line); }
+.track-play-btn.is-playing { background: var(--sun); color: var(--ink); }
+.track-audio { display: none; }
+.remove-track-btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--dim); }
+.remove-track-btn:hover { background: var(--tomato); color: var(--ink); }
+.dash-footer-actions, .crop-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.dash-footer-actions .dash-submit-btn { flex: 1; }
+
+#crop-modal { z-index: 820; bottom: 0; }
+.crop-modal-content { max-width: 560px; }
+.crop-container { height: min(56vh, 440px); margin-bottom: 18px; background: var(--bg); overflow: hidden; }
+.crop-container img { max-width: 100%; }
+.crop-actions { justify-content: flex-end; }

@@ -28,11 +28,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('mobile-nav-profile')?.addEventListener('click', () => {
-        document.getElementById('auth-container').click();
+        if (currentUser && currentProfile) openProfilePage();
+        else loginWithDiscord();
     });
 
     // 1.2 Инициализация авторизации
-    initAuth();
+    authReady = initAuth();
 
     // 1.5 Левая панель навигации
     initSidebar();
@@ -226,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
             updatePlaybackUI();
         } catch (e) { console.error('Routing error:', e); }
 
-        if (!initialPath && (getRelativePath() === '/' || getRelativePath() === BASE_PATH.replace(/\/$/, ''))) {
+        if (!initialPath && (getRelativePath() === '/' || getRelativePath() === '/profile' || getRelativePath() === BASE_PATH.replace(/\/$/, ''))) {
             restorePlayerFromState();
         }
 

@@ -33,6 +33,7 @@ function showMainContent() {
     playlistModal.classList.add('hidden');
     openedPlaylistTitle = null;
     artistPage.classList.add('hidden');
+    closeProfilePage();
 
     const rvPage = document.getElementById('reviews-page');
     if (rvPage) rvPage.classList.add('hidden');
@@ -74,6 +75,7 @@ function handleRouting() {
         const shareTitle = sp.get('title');
 
         if (shareKind === 'track' && shareTitle) {
+            closeProfilePage();
             openTrackShareView(shareTitle);
             return;
         }
@@ -93,11 +95,18 @@ function handleRouting() {
         // /guess — Угадайка (★ Добавлено в самое начало роутинга)
         if (path === '/guess') {
             console.log('[router] → startGuessPage()');
+            closeProfilePage();
             if (typeof startGuessPage === 'function') {
                 startGuessPage();
             } else {
                 console.error('Функция startGuessPage не найдена. Проверьте подключение js/guess.js');
             }
+            return;
+        }
+
+        // /profile — Личный кабинет
+        if (path === '/profile') {
+            openProfilePage();
             return;
         }
 
@@ -152,6 +161,7 @@ function handleRouting() {
         if (segments[0] === 'track' && segments[1]) {
             const trackSlug = safeDecode(segments[1]);
             if (trackSlug) {
+                closeProfilePage();
                 openTrackShareView(trackSlug);
                 return;
             }

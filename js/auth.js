@@ -1,6 +1,7 @@
 // js/auth.js
 let currentUser = null;
 let currentProfile = null;
+let authReady = null; // промис первой проверки входа, ставится в main.js
 
 async function loginWithDiscord() {
     console.log("Нажата кнопка входа в Discord...");
@@ -41,7 +42,7 @@ function updateAuthUI() {
             <div class="auth-user-profile" id="auth-user-menu">
                 <img src="${currentProfile.avatar_url || 'photo/placeholder.jpg'}" class="auth-avatar" alt="">
                 <div class="auth-user-info">
-                    <span class="auth-name">${currentProfile.username}</span>
+                    <span class="auth-name">${escapeHtml(currentProfile.username || 'Пользователь')}</span>
                     ${roleBadge}
                 </div>
                 <div class="auth-dropdown hidden" id="auth-dropdown">
@@ -71,14 +72,10 @@ function updateAuthUI() {
             document.getElementById('auth-dropdown').classList.toggle('hidden');
         });
 
-        document.addEventListener('click', (e) => {
-            const dropdown = document.getElementById('auth-dropdown');
-            const menu = document.getElementById('auth-user-menu');
-            if (dropdown && menu && !menu.contains(e.target)) {
-                dropdown.classList.add('hidden');
-            }
-        });
     } else {
+        // Вышел из аккаунта — кабинет больше не показываем
+        if (isProfilePageOpen()) leaveProfilePage();
+
         authContainer.innerHTML = `
             <button class="auth-login-btn" id="btn-login-discord">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -91,6 +88,15 @@ function updateAuthUI() {
         document.getElementById('btn-login-discord')?.addEventListener('click', loginWithDiscord);
     }
 }
+
+// Клик мимо меню профиля закрывает его
+document.addEventListener('click', (e) => {
+    const dropdown = document.getElementById('auth-dropdown');
+    const menu = document.getElementById('auth-user-menu');
+    if (dropdown && menu && !menu.contains(e.target)) {
+        dropdown.classList.add('hidden');
+    }
+});
 
 async function initAuth() {
     console.log("Запуск initAuth...");

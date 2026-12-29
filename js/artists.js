@@ -76,6 +76,7 @@ function buildArtistAlbumCard(album) {
 function showArtistPage(artistName) {
     const artistPath = BASE_PATH + 'Artist/' + encodeURIComponent(artistName);
     safePushState(artistPath);
+    closeProfilePage();
     __artistPopularExpanded = false;
 
     const artistAlbums = allAlbums.filter(album => album.artist === artistName);

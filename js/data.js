@@ -118,6 +118,7 @@ function toggleFavorite(track) {
     else addFavorite(track);
     updateFavoriteButtons(track);
     buildPlaylists();
+    refreshProfileFavorites();
 }
 
 function updateFavoriteButtons(track) {

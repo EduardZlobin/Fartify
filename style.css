@@ -388,7 +388,7 @@ body > header {
 .rec-section .section-title { margin-bottom: 8px; }
 .rec-note { font: 400 14px/1.4 var(--body); color: var(--dim); }
 #rec-grid > * { flex-basis: 156px; }
-.rec-card { color: inherit; font: inherit; text-align: left; -webkit-touch-callout: none; }
+.rec-card { align-self: flex-start; color: inherit; font: inherit; text-align: left; -webkit-touch-callout: none; }
 .rec-card > :is(img, .artist) { display: block; }
 .rec-skeleton { height: 211px; border-radius: var(--r); background: linear-gradient(var(--bg-2) 156px, transparent 0); }
 

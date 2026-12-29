@@ -9,11 +9,11 @@
 .artist-page { padding: 12px var(--gutter) 0; }
 .artist-page h3 { margin-bottom: 18px; font: 400 24px/1.15 var(--display); }
 .artist-header { display: flex; align-items: center; gap: clamp(20px, 4vw, 48px); margin: 20px 0 44px; }
-.artist-avatar { flex: none; width: clamp(160px, 20vw, 260px); aspect-ratio: 1; object-fit: cover; border-radius: 50% 50% 16px 16px; box-shadow: 12px 12px 0 var(--tomato); cursor: pointer; }
+.artist-avatar { flex: none; width: clamp(160px, 20vw, 260px); aspect-ratio: 1; object-fit: cover; border-radius: 50% 50% 16px 16px; box-shadow: 12px 12px 0 var(--blue-mid); cursor: pointer; }
 .artist-info { min-width: 0; }
 .artist-name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; }
 #artist-name { font: 400 clamp(30px, 5vw, 68px)/1.02 var(--display); overflow-wrap: anywhere; }
-.verified-badge { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--mint); color: var(--ink); font-size: 15px; }
+.verified-badge { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--blue); color: var(--on-blue); font-size: 15px; }
 .artist-total-plays { margin: 10px 0 20px; font-size: 17px; color: var(--dim); }
 
 .artist-top-row { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 44px; align-items: start; }
@@ -37,9 +37,9 @@
 /* ---------- Угадайка ---------- */
 .guess-page { max-width: 760px; margin: 0 auto; padding: 12px var(--gutter) 0; }
 .guess-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 20px; }
-.guess-title { font: 400 clamp(34px, 6vw, 60px)/1 var(--display); color: var(--sun); transform: rotate(-2deg); }
+.guess-title { font: 400 clamp(34px, 6vw, 60px)/1 var(--display); color: var(--ice); transform: rotate(-2deg); }
 .guess-stats { display: flex; gap: 20px; font-weight: 600; }
-.guess-score-box span { font: 400 20px var(--display); color: var(--mint); }
+.guess-score-box span { font: 400 20px var(--display); color: var(--ice); }
 .guess-round { color: var(--dim); }
 .guess-main { display: flex; flex-direction: column; gap: 18px; padding: clamp(18px, 4vw, 36px); border-radius: 20px; background: var(--bg-2); }
 
@@ -51,12 +51,12 @@
     width: 132px;
     height: 132px;
     border-radius: 50%;
-    background: radial-gradient(circle, var(--tomato) 0 34%, transparent 34.5%), repeating-radial-gradient(circle, #100c0a 0 4px, #2f2925 4px 6px);
+    background: radial-gradient(circle, var(--blue-mid) 0 34%, transparent 34.5%), repeating-radial-gradient(circle, #05070b 0 4px, #1b2130 4px 6px);
     background-size: cover;
     background-position: center;
     transition: border-radius .4s var(--out);
 }
-.guess-cover::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font: 400 32px var(--display); color: var(--ink); }
+.guess-cover::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font: 400 32px var(--display); color: var(--on-blue); }
 .guess-cover.show { border-radius: 10px; animation: reveal .5s var(--bounce); }
 .guess-cover.show::after { display: none; }
 @keyframes reveal { from { transform: rotate(-20deg) scale(.7); } }
@@ -67,13 +67,13 @@
 
 .guess-progress-container { position: relative; display: grid; grid-template-columns: 1fr 2fr 2fr 3fr 5fr; height: 40px; overflow: hidden; border-radius: 10px; background: var(--bg); }
 .guess-segment { position: relative; z-index: 1; display: grid; place-items: center; font-size: 13px; font-weight: 700; border-right: 2px solid var(--bg-2); }
-.guess-progress-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--tomato); opacity: .75; }
+.guess-progress-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--blue); opacity: .75; }
 .guess-time-display { margin-top: -10px; text-align: right; font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums; }
 .guess-controls { display: flex; justify-content: center; }
 .guess-play-btn { width: 88px; height: 88px; }
 .guess-input-container, .guess-input-wrapper { position: relative; }
 .guess-input { width: 100%; height: 54px; padding: 0 48px 0 18px; background: var(--bg); border: 2px solid transparent; border-radius: 12px; outline: none; font-size: 16px; }
-.guess-input:focus { border-color: var(--sun); }
+.guess-input:focus { border-color: var(--blue); }
 .guess-input::placeholder { color: var(--faint); }
 .guess-clear-btn { position: absolute; top: 7px; right: 6px; width: 40px; height: 40px; font-size: 22px; color: var(--dim); }
 .guess-autocomplete { position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; z-index: 20; max-height: 290px; overflow-y: auto; padding: 6px; background: var(--bg-3); border-radius: 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); }
@@ -86,14 +86,14 @@
 .guess-skip-row { display: flex; justify-content: center; }
 .guess-skip-btn { min-height: 44px; padding: 0 20px; color: var(--dim); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .guess-skip-btn:hover { color: var(--text); }
-.guess-result-msg { padding: 14px 18px; border-radius: 12px; background: var(--mint); color: var(--ink); font-weight: 700; text-align: center; }
-.guess-result-msg.error { background: var(--tomato); }
+.guess-result-msg { padding: 14px 18px; border-radius: 12px; background: var(--blue); color: var(--on-blue); font-weight: 700; text-align: center; }
+.guess-result-msg.error { background: var(--danger); }
 .guess-end-screen { text-align: center; }
 .guess-end-screen h2 { margin-bottom: 10px; font: 400 30px var(--display); }
 .guess-results-list-wrapper { margin-top: 20px; text-align: left; }
 .guess-results-list li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.res-score { flex: none; color: var(--mint); font-weight: 700; }
-.guess-submit-btn { min-height: 52px; padding: 0 30px; border-radius: 26px; background: var(--sun); color: var(--ink); font-weight: 700; }
+.res-score { flex: none; color: var(--ice); font-weight: 700; }
+.guess-submit-btn { min-height: 52px; padding: 0 30px; border-radius: 26px; background: var(--blue); color: var(--on-blue); font-weight: 700; }
 /* Во время игры поиск выдал бы ответ */
 body.guessing-mode .search-wrapper { opacity: .35; pointer-events: none; }
 
@@ -106,7 +106,7 @@ body.guessing-mode .search-wrapper { opacity: .35; pointer-events: none; }
     display: flex;
     padding: 28px 16px;
     overflow-y: auto;
-    background: color-mix(in srgb, rgb(var(--share-c1-rgb)) 45%, #171412);
+    background: var(--blue-deep);
 }
 .share-view-bg, .share-view-grid { display: none; }
 .share-view-inner { display: flex; flex-direction: column; align-items: center; gap: 20px; width: min(100%, 440px); margin: auto; animation: modalIn .5s var(--out); }

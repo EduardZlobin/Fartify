@@ -5,35 +5,35 @@
 .profile-inner { padding: 12px var(--gutter) 0; }
 .profile-topbar { margin-bottom: 20px; }
 
-.profile-header { display: flex; align-items: center; flex-wrap: wrap; gap: 20px 28px; margin-bottom: 44px; padding: clamp(18px, 3vw, 32px); border-radius: 20px; background: var(--mint); color: var(--ink); }
+.profile-header { display: flex; align-items: center; flex-wrap: wrap; gap: 20px 28px; margin-bottom: 44px; padding: clamp(18px, 3vw, 32px); border-radius: 20px; background: var(--blue-deep); color: var(--on-blue); }
 .profile-avatar-wrap { position: relative; flex: none; }
 .profile-avatar { width: 124px; height: 124px; object-fit: cover; border-radius: 50% 50% 14px 14px; }
 .profile-avatar-editable { cursor: pointer; transition: transform .35s var(--bounce); }
 .profile-avatar-editable:hover { transform: rotate(-3deg) scale(1.04); }
-.profile-avatar-edit-hint { position: absolute; top: -4px; right: -8px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sun); pointer-events: none; }
-.profile-user-avatar-small { position: absolute; right: -10px; bottom: -8px; width: 46px; height: 46px; border-radius: 50%; border: 4px solid var(--mint); object-fit: cover; }
+.profile-avatar-edit-hint { position: absolute; top: -4px; right: -8px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--blue); pointer-events: none; }
+.profile-user-avatar-small { position: absolute; right: -10px; bottom: -8px; width: 46px; height: 46px; border-radius: 50%; border: 4px solid var(--blue-deep); object-fit: cover; }
 .profile-names { flex: 1 1 220px; min-width: 0; }
 .profile-name-main { font: 400 clamp(26px, 4vw, 48px)/1.05 var(--display); overflow-wrap: anywhere; }
 .profile-name-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-weight: 600; }
-.profile-role-badge { padding: 3px 10px; border-radius: 6px; background: var(--ink); color: var(--text); font-size: 12px; font-weight: 700; }
-.profile-role-badge.admin { background: var(--tomato); color: var(--ink); }
+.profile-role-badge { padding: 3px 10px; border-radius: 6px; background: var(--bg); color: var(--text); font-size: 12px; font-weight: 700; }
+.profile-role-badge.admin { background: var(--blue); color: var(--on-blue); }
 .profile-header-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.profile-artist-select { height: 48px; max-width: 100%; padding: 0 14px; border: 0; border-radius: 24px; background: var(--ink); color: var(--text); font-weight: 600; cursor: pointer; }
-.profile-add-release-btn { min-height: 48px; padding: 0 22px; border-radius: 24px; background: var(--sun); font-weight: 700; white-space: nowrap; transition: transform .25s var(--bounce); }
+.profile-artist-select { height: 48px; max-width: 100%; padding: 0 14px; border: 0; border-radius: 24px; background: var(--bg); color: var(--text); font-weight: 600; cursor: pointer; }
+.profile-add-release-btn { min-height: 48px; padding: 0 22px; border-radius: 24px; background: var(--blue); font-weight: 700; white-space: nowrap; transition: transform .25s var(--bounce); }
 .profile-add-release-btn:hover { transform: rotate(-1.5deg) scale(1.04); }
 
 .profile-section { margin-bottom: 48px; }
 .profile-section-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 16px; font: 400 24px/1.15 var(--display); }
 .profile-section-toggle, .profile-archive-edit-btn, .profile-playlist-edit-btn { min-height: 40px; padding: 0 16px; border-radius: 20px; background: var(--bg-3); font: 600 14px var(--body); }
 :is(.profile-section-toggle, .profile-archive-edit-btn, .profile-playlist-edit-btn):hover { background: var(--line); }
-#profile-new-playlist-btn { background: var(--sun); color: var(--ink); }
+#profile-new-playlist-btn { background: var(--blue); color: var(--on-blue); }
 
 .profile-track-row { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 6px 12px; border-radius: 10px; cursor: pointer; }
 .profile-track-row:hover { background: var(--bg-2); }
 .profile-track-num { width: 24px; font: 400 17px var(--display); color: var(--faint); }
-.profile-track-row:nth-child(1) .profile-track-num { color: var(--sun); }
-.profile-track-row:nth-child(2) .profile-track-num { color: var(--mint); }
-.profile-track-row:nth-child(3) .profile-track-num { color: var(--tomato); }
+.profile-track-row:nth-child(1) .profile-track-num { color: var(--ice); }
+.profile-track-row:nth-child(2) .profile-track-num { color: var(--ice); }
+.profile-track-row:nth-child(3) .profile-track-num { color: var(--ice); }
 .profile-track-cover { flex: none; width: 48px; height: 48px; object-fit: cover; border-radius: 6px; }
 .profile-track-info { flex: 1; min-width: 0; }
 .profile-track-title { font-weight: 600; }
@@ -47,15 +47,15 @@
 .profile-favorites-item { position: relative; flex: 0 0 140px; min-width: 0; cursor: pointer; }
 .profile-favorites-item img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r); transition: transform .3s var(--bounce); }
 .profile-favorites-item:hover img { transform: rotate(-2deg) scale(1.03); }
-.fav-play-btn { position: absolute; top: 90px; right: 8px; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--sun); color: var(--ink); opacity: 0; transition: opacity .15s; }
+.fav-play-btn { position: absolute; top: 90px; right: 8px; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--blue); color: var(--on-blue); opacity: 0; transition: opacity .15s; }
 .profile-favorites-item:hover .fav-play-btn, .fav-play-btn:focus-visible { opacity: 1; }
 .profile-favorites-item .title { margin-top: 8px; font-size: 14px; font-weight: 600; }
 .profile-favorites-item .artist { font-size: 13px; color: var(--dim); }
 .profile-favorites-item :is(.title, .artist) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .profile-favorites-empty, .profile-archive-empty { padding: 22px; border-radius: 14px; background: var(--bg-2); color: var(--dim); }
 
-.profile-total-card { display: flex; align-items: center; gap: 20px; padding: 22px 26px; border-radius: 20px; background: var(--sun); color: var(--ink); }
-.profile-total-icon { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--ink); }
+.profile-total-card { display: flex; align-items: center; gap: 20px; padding: 22px 26px; border-radius: 20px; background: var(--blue-deep); color: var(--on-blue); }
+.profile-total-icon { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--blue); }
 .profile-total-value { font: 400 clamp(26px, 4vw, 40px)/1.05 var(--display); }
 .profile-total-label { font-weight: 500; }
 
@@ -77,6 +77,6 @@
 .playlist-editor-item-title { font-weight: 600; }
 .playlist-editor-item-title, .playlist-editor-item-artist { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .playlist-editor-item-artist { font-size: 13px; color: var(--dim); }
-.playlist-editor-add, .playlist-editor-remove { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--sun); color: var(--ink); font-size: 22px; line-height: 1; }
+.playlist-editor-add, .playlist-editor-remove { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--blue); color: var(--on-blue); font-size: 22px; line-height: 1; }
 .playlist-editor-remove { background: var(--bg-3); color: var(--text); }
 .playlist-editor-empty { padding: 20px 12px; text-align: center; color: var(--faint); }

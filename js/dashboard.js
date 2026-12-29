@@ -1,562 +1,744 @@
-// js/dashboard.js
-console.log("✅ dashboard.js загружен!");
+// ============================================================
+// js/dashboard.js — загрузка и редактирование релиза
+// Разметка живого текста лежит в js/karaoke-editor.js
+// ============================================================
 
 let dashboardUser = null;
 let cropperInstance = null;
-let croppedBlob = null;
+let croppedBlob = null;          // новая обложка, ещё не в хранилище
+let releaseCoverUrl = '';        // обложка, которая уже в хранилище
 let editingReleaseId = null;
-let editingReleaseData = null;
+let releaseTracks = [];          // треки формы по порядку
+let releaseDirty = false;
+let trackExtrasReady = true;     // есть ли в базе поля из sql/track-lyrics.sql
+let dashboardSession = 0;        // защищает от ответов базы для уже закрытой формы
 
-// ---------- Открытие дашборда ----------
+const EXTRA_FIELDS = 'lyrics, live_lyrics, description, description_image';
+const dash = id => document.getElementById(id);
+
+// ---------- Открытие и закрытие ----------
 async function openDashboard(opts = {}) {
-    const modal = document.getElementById('dashboard-modal');
+    const modal = dash('dashboard-modal');
     if (!modal) return;
 
+    const session = ++dashboardSession;
     editingReleaseId = opts.editReleaseId || null;
-
+    resetReleaseForm();
+    setFormBusy(true);
+    setStatus('Загрузка…');
     modal.classList.remove('hidden');
-    await initDashboardRole();
-    await loadLabels();
-    await setupDashboardTracks();
-
-    const submitBtn = document.querySelector('#upload-release-form button[type="submit"]');
-    const archiveBtn = document.getElementById('dash-archive-btn');
-
-    if (archiveBtn) archiveBtn.style.display = 'inline-flex';
-
-    if (editingReleaseId) {
-        submitBtn.textContent = 'Опубликовать окончательно';
-    } else {
-        submitBtn.textContent = 'Опубликовать релиз';
-    }
-}
-
-// ---------- Роли ----------
-async function initDashboardRole() {
-    const form = document.getElementById('upload-release-form');
-    const artistInput = document.getElementById('rel-artist');
-
-    if (form) form.style.display = 'none';
 
     try {
-        const { data: { user } } = await window.supabaseClient.auth.getUser();
-        if (!user) return;
-        dashboardUser = user;
+        const profile = await loadUploaderProfile();
+        const [labels, extrasReady, release] = await Promise.all([
+            loadLabelNames(), checkTrackExtras(), loadEditedRelease(),
+        ]);
+        if (session !== dashboardSession) return;
 
-        const { data: profile } = await window.supabaseClient
-            .from('profiles').select('role, artist_id').eq('id', user.id).single();
+        trackExtrasReady = extrasReady;
+        dash('up-db-note').classList.toggle('hidden', extrasReady);
 
-        if (!profile) {
-            alert('Профиль не найден');
-            return;
-        }
+        const isAdmin = profile.role === 'admin';
+        dash('rel-artist-group').classList.toggle('hidden', !isAdmin);
+        if (!isAdmin) dash('rel-artist').value = profile.artist_id;
 
-        if (form) form.style.display = 'flex';
+        if (release) fillReleaseForm(release);
+        fillLabels(labels, release?.label);
 
-        if (profile.role === 'admin') {
-            if (artistInput) {
-                artistInput.style.display = 'block';
-                artistInput.readOnly = false;
-            }
-        } else if (profile.role === 'artist' && profile.artist_id) {
-            if (artistInput) {
-                artistInput.style.display = 'none';
-                artistInput.value = profile.artist_id;
-            }
-        } else {
-            alert('У вас нет прав на загрузку релизов');
-            document.getElementById('dashboard-modal').classList.add('hidden');
-        }
+        releaseDirty = false;
+        setStatus('');
+        setFormBusy(false);
     } catch (err) {
-        console.error('[dashboard] Ошибка:', err);
+        if (session !== dashboardSession) return;
+        console.error('[dashboard]', err);
+        setStatus(err.message || 'Не удалось открыть форму', true);
     }
 }
 
-// ---------- Лейблы ----------
-async function loadLabels() {
-    const select = document.getElementById('rel-label');
-    if (!select) return;
-
-    try {
-        const { data, error } = await window.supabaseClient.from('labels').select('name');
-        if (error) {
-            select.innerHTML = '<option value="">Ошибка БД</option>';
-            return;
-        }
-        select.innerHTML = '<option value="">Без лейбла</option>';
-        (data || []).forEach(l => {
-            select.innerHTML += `<option value="${escapeHtml(l.name)}">${escapeHtml(l.name)}</option>`;
-        });
-
-        if (editingReleaseData && editingReleaseData.label) {
-            select.value = editingReleaseData.label;
-        }
-    } catch (e) {
-        select.innerHTML = '<option value="">Ошибка сети</option>';
-    }
+function closeDashboard() {
+    if (releaseDirty && !confirm('Закрыть без сохранения? Всё, что вы ввели, пропадёт.')) return;
+    dashboardSession++;
+    releaseDirty = false;
+    dash('dashboard-modal').classList.add('hidden');
+    resetReleaseForm();
 }
 
-// ---------- Заполнение формы при редактировании ----------
-async function setupDashboardTracks() {
-    const container = document.getElementById('tracks-container');
-    const titleInput = document.getElementById('rel-title');
-    const artistInput = document.getElementById('rel-artist');
-    const coverPreviewArea = document.getElementById('cover-preview-area');
-    const coverUploadArea = document.getElementById('cover-upload-area');
-    const coverPreviewImg = document.getElementById('cover-preview-img');
+function resetReleaseForm() {
+    Karaoke.close();
+    Karaoke.stop();
+    releaseTracks.forEach(releaseObjectUrls);
+    releaseTracks = [];
+    croppedBlob = null;
+    releaseCoverUrl = '';
+    releaseDirty = false;
 
-    if (container) container.innerHTML = '';
-    editingReleaseData = null;
-
-    if (editingReleaseId) {
-        const { data, error } = await window.supabaseClient
-            .from('releases')
-            .select('*, tracks(*)')
-            .eq('id', editingReleaseId)
-            .single();
-
-        if (error || !data) {
-            alert('Не удалось загрузить релиз для редактирования');
-            document.getElementById('dashboard-modal').classList.add('hidden');
-            return;
-        }
-
-        editingReleaseData = data;
-        if (titleInput) titleInput.value = data.title || '';
-        if (artistInput) artistInput.value = data.artist || '';
-
-        if (data.cover_url && coverPreviewImg) {
-            coverPreviewImg.src = resolveCoverUrl(data.cover_url);
-            coverUploadArea.style.display = 'none';
-            coverPreviewArea.style.display = 'flex';
-            croppedBlob = null;
-        }
-
-        (data.tracks || []).sort((a, b) => (a.track_number || 0) - (b.track_number || 0)).forEach(t => {
-            addTrackField({
-                title: t.title,
-                file_url: t.file_url,
-                duration: t.duration,
-                id: t.id,
-            });
-        });
-
-        if (!data.tracks || data.tracks.length === 0) {
-            addTrackField();
-        }
-    } else {
-        if (titleInput) titleInput.value = '';
-        if (artistInput && currentProfile?.role === 'admin') artistInput.value = '';
-        coverPreviewArea.style.display = 'none';
-        coverUploadArea.style.display = 'flex';
-        coverPreviewImg.src = '';
-        croppedBlob = null;
-
-        addTrackField();
-    }
-
-    updateTrackCounters();
+    dash('upload-release-form').reset();
+    dash('tracks-container').innerHTML = '';
+    clearInvalid();
+    showCover('');
+    renderTrackTotals();
+    dash('dash-title').textContent = editingReleaseId ? 'Редактирование релиза' : 'Новый релиз';
 }
 
-// ---------- Обложка: выбор, кроппер, превью ----------
-const coverInput = document.getElementById('rel-cover');
-const coverUploadArea = document.getElementById('cover-upload-area');
-const coverPreviewArea = document.getElementById('cover-preview-area');
-const coverPreviewImg = document.getElementById('cover-preview-img');
+function setFormBusy(busy) {
+    dash('upload-release-form').querySelectorAll('.up-layout, .up-footer').forEach(el => { el.inert = busy; });
+}
 
-coverInput?.addEventListener('change', function(e) {
-    const file = e.target.files[0];
-    if (!file) return;
+function setStatus(text, isError = false) {
+    const el = dash('up-status');
+    el.textContent = text;
+    el.classList.toggle('is-error', isError);
+}
 
+function markDirty() {
+    releaseDirty = true;
+    if (dash('up-status').classList.contains('is-error')) setStatus('');
+}
+
+function clearInvalid() {
+    dash('upload-release-form').querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+}
+
+// ---------- Данные из базы ----------
+async function loadUploaderProfile() {
+    const { data: { user } } = await window.supabaseClient.auth.getUser();
+    if (!user) throw new Error('Войдите в аккаунт, чтобы загрузить релиз');
+    dashboardUser = user;
+
+    const { data: profile } = await window.supabaseClient
+        .from('profiles').select('role, artist_id').eq('id', user.id).single();
+    if (!profile) throw new Error('Профиль не найден');
+    if (profile.role !== 'admin' && !(profile.role === 'artist' && profile.artist_id)) {
+        throw new Error('У вас нет прав на загрузку релизов');
+    }
+    return profile;
+}
+
+async function loadLabelNames() {
+    const { data, error } = await window.supabaseClient.from('labels').select('name');
+    if (error) console.warn('[dashboard] лейблы:', error.message);
+    return (data || []).map(l => l.name);
+}
+
+function fillLabels(names, current) {
+    const all = current && !names.includes(current) ? [current, ...names] : names;
+    dash('rel-label').replaceChildren(
+        new Option('Без лейбла', ''),
+        ...all.map(name => new Option(name, name)),
+    );
+    dash('rel-label').value = current || '';
+}
+
+async function checkTrackExtras() {
+    const { error } = await window.supabaseClient.from('tracks').select(EXTRA_FIELDS).limit(1);
+    return !(error && ['42703', 'PGRST204'].includes(error.code));   // нет такого поля
+}
+
+async function loadEditedRelease() {
+    if (!editingReleaseId) return null;
+    const { data, error } = await window.supabaseClient
+        .from('releases').select('*, tracks(*)').eq('id', editingReleaseId).single();
+    if (error || !data) throw new Error('Не удалось загрузить релиз для редактирования');
+    return data;
+}
+
+function fillReleaseForm(release) {
+    dash('rel-title').value = release.title || '';
+    dash('rel-artist').value = release.artist || '';
+    releaseCoverUrl = release.cover_url || '';
+    if (releaseCoverUrl) showCover(resolveCoverUrl(releaseCoverUrl));
+
+    (release.tracks || [])
+        .sort((a, b) => (a.track_number || 0) - (b.track_number || 0))
+        .forEach(t => addTrack({
+            id: t.id,
+            title: t.title || '',
+            url: t.file_url,
+            duration: t.duration || '0:00',
+            lyrics: t.lyrics || '',
+            live: Array.isArray(t.live_lyrics) ? t.live_lyrics : [],
+            description: t.description || '',
+            imageUrl: t.description_image || '',
+        }));
+}
+
+// ---------- Обложка ----------
+function showCover(src) {
+    const img = dash('cover-preview-img');
+    if (src) img.src = src;
+    else img.removeAttribute('src');
+    img.classList.toggle('hidden', !src);
+    dash('cover-preview-area').classList.toggle('hidden', !src);
+}
+
+function setCoverFile(file) {
     croppedBlob = file;
+    showCover(URL.createObjectURL(file));
+    dash('cover-upload-area').classList.remove('is-invalid');
+    markDirty();
+}
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-        coverPreviewImg.src = event.target.result;
-        coverUploadArea.style.display = 'none';
-        coverPreviewArea.style.display = 'flex';
+function closeCropper() {
+    dash('crop-modal').classList.add('hidden');
+    cropperInstance?.destroy();
+    cropperInstance = null;
+}
+
+function openCropper() {
+    dash('crop-image').src = dash('cover-preview-img').src;
+    dash('crop-modal').classList.remove('hidden');
+    cropperInstance?.destroy();
+    cropperInstance = new Cropper(dash('crop-image'), {
+        aspectRatio: 1, viewMode: 1, background: false, autoCropArea: 1,
+    });
+}
+
+function applyCrop() {
+    cropperInstance?.getCroppedCanvas({ width: 800, height: 800, imageSmoothingQuality: 'high' })
+        .toBlob(blob => {
+            if (blob) setCoverFile(new File([blob], 'cover.jpg', { type: 'image/jpeg' }));
+            closeCropper();
+        }, 'image/jpeg', 0.9);
+}
+
+// ---------- Треки ----------
+function titleFromFileName(name) {
+    return name.replace(/\.[^.]+$/, '').replace(/_/g, ' ').replace(/^\s*\d{1,2}\s*[-.)]\s*/, '').trim();
+}
+
+function isAudioFile(file) {
+    return file.type.startsWith('audio/') || /\.(mp3|m4a|wav|ogg|flac|aac|opus)$/i.test(file.name);
+}
+
+function releaseObjectUrls(track) {
+    [track.objectUrl, track.imageObjectUrl].forEach(url => url && URL.revokeObjectURL(url));
+    track.objectUrl = track.imageObjectUrl = null;
+}
+
+async function setTrackFile(track, file) {
+    if (Karaoke.isLoaded(track)) Karaoke.stop();
+    if (track.objectUrl) URL.revokeObjectURL(track.objectUrl);
+    track.objectUrl = null;
+    track.file = file;
+    track.duration = '…';
+    renderTrack(track);
+    const duration = await getAudioDuration(file);
+    if (track.file !== file) return;
+    track.duration = duration;
+    renderTrack(track);
+    renderTrackTotals();
+}
+
+function addAudioFiles(files) {
+    const good = files.filter(isAudioFile);
+    good.forEach(file => {
+        const track = addTrack({ title: titleFromFileName(file.name) });
+        setTrackFile(track, file);
+    });
+    if (good.length) {
+        dash('add-track-btn').classList.remove('is-invalid');
+        markDirty();
+    }
+    if (good.length < files.length) setStatus('Часть файлов пропущена: это не музыка', true);
+}
+
+function addTrack(data) {
+    const track = {
+        id: null, title: '', file: null, url: '', duration: '0:00',
+        lyrics: '', live: [], description: '', imageFile: null, imageUrl: '',
+        tab: null, ...data,
     };
-    reader.readAsDataURL(file);
-});
-
-document.getElementById('btn-replace-cover')?.addEventListener('click', () => coverInput.click());
-
-document.getElementById('btn-edit-cover')?.addEventListener('click', () => {
-    if (!coverPreviewImg.src) return;
-    document.getElementById('crop-image').src = coverPreviewImg.src;
-    document.getElementById('crop-modal').classList.remove('hidden');
-
-    if (cropperInstance) cropperInstance.destroy();
-    cropperInstance = new Cropper(document.getElementById('crop-image'), {
-        aspectRatio: 1,
-        viewMode: 1,
-        background: false,
-        autoCropArea: 1,
-    });
-});
-
-document.getElementById('crop-cancel')?.addEventListener('click', () => {
-    document.getElementById('crop-modal').classList.add('hidden');
-    if (cropperInstance) {
-        cropperInstance.destroy();
-        cropperInstance = null;
-    }
-});
-
-document.getElementById('crop-save')?.addEventListener('click', () => {
-    if (!cropperInstance) return;
-    cropperInstance.getCroppedCanvas({
-        width: 800,
-        height: 800,
-        imageSmoothingQuality: 'high',
-    }).toBlob((blob) => {
-        croppedBlob = new File([blob], "cover.jpg", { type: "image/jpeg" });
-        coverPreviewImg.src = URL.createObjectURL(blob);
-        document.getElementById('crop-modal').classList.add('hidden');
-        cropperInstance.destroy();
-        cropperInstance = null;
-    }, 'image/jpeg', 0.9);
-});
-
-// ---------- Треки (drag&drop + play-кнопка) ----------
-function updateTrackCounters() {
-    const rows = document.querySelectorAll('.track-upload-row');
-    rows.forEach((row, index) => {
-        const counter = row.querySelector('.track-counter');
-        if (counter) counter.textContent = index + 1;
-
-        const removeBtn = row.querySelector('.remove-track-btn');
-        if (removeBtn) {
-            // Первую строку удалить нельзя. У всех остальных — можно.
-            if (index === 0) removeBtn.classList.add('hidden');
-            else removeBtn.classList.remove('hidden');
-        }
-    });
+    releaseTracks.push(track);
+    track.el = createTrackCard(track);
+    dash('tracks-container').appendChild(track.el);
+    renderTrack(track);
+    renderTrackTotals();
+    return track;
 }
 
-function addTrackField(initial = null) {
-    const container = document.getElementById('tracks-container');
-    if (!container) return;
+function removeTrack(track) {
+    const hasWork = track.lyrics || track.description || track.live.length;
+    if (hasWork && !confirm(`Убрать «${track.title}» из релиза вместе с текстом?`)) return;
+    if (track.tab === 'karaoke') Karaoke.close();
+    if (Karaoke.isLoaded(track)) Karaoke.stop();
+    releaseObjectUrls(track);
+    track.el.remove();
+    releaseTracks = releaseTracks.filter(t => t !== track);
+    markDirty();
+    renderTrackTotals();
+}
 
-    const div = document.createElement('div');
-    div.className = 'track-upload-row';
-    div.draggable = true;
-    if (initial && initial.id) div.dataset.trackId = initial.id;
+function renderTrackTotals() {
+    const n = releaseTracks.length;
+    dash('up-tracks-total').textContent = n
+        ? `${getAlbumType(n)}, ${getTotalDuration(releaseTracks.map(t => ({ duration: t.duration === '…' ? '0:00' : t.duration })))}`
+        : '';
+    releaseTracks.forEach((track, i) => { track.el.querySelector('.up-num').textContent = i + 1; });
+}
 
-    const fileId = 'audio-' + Date.now() + Math.random().toString(36).substr(2, 5);
+const TRACK_TABS = { lyrics: 'Текст', karaoke: 'Караоке', about: 'Описание' };
 
-    div.innerHTML = `
-        <span class="track-drag-handle" title="Перетащить" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                <circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/>
-                <circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/>
-                <circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/>
-            </svg>
-        </span>
-        <span class="track-counter"></span>
-        <button type="button" class="track-play-btn" title="Слушать">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="5,3 21,12 5,21"/>
-            </svg>
-        </button>
-        <input type="text" class="dash-input track-title" placeholder="Название трека" required>
-        <div class="track-audio-wrap" onclick="document.getElementById('${fileId}').click()">
-            <input type="file" id="${fileId}" class="track-audio" accept="audio/*">
-            <div class="dash-file-btn">Обзор...</div>
-            <span class="track-audio-name">Файл не выбран</span>
+function createTrackCard(track) {
+    const card = document.createElement('div');
+    card.className = 'up-track';
+    card.innerHTML = `
+        <div class="up-track-row">
+            <button type="button" class="up-grip" aria-label="Переместить трек: перетащите или нажмите стрелку вверх или вниз" title="Перетащить">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg>
+            </button>
+            <span class="up-num"></span>
+            <button type="button" class="up-round up-play" aria-label="Слушать"></button>
+            <input type="text" class="dash-input up-title" placeholder="Название трека" aria-label="Название трека" autocomplete="off">
+            <span class="up-duration"></span>
+            <button type="button" class="up-round up-remove" aria-label="Убрать трек" title="Убрать трек">&times;</button>
         </div>
-        <button type="button" class="remove-track-btn hidden" title="Удалить трек">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-        </button>
+        <div class="up-tabs">
+            ${Object.entries(TRACK_TABS).map(([tab, name]) => `
+                <button type="button" class="up-tab" data-tab="${tab}" aria-expanded="false">${name}<span class="up-tab-state"></span></button>`).join('')}
+            <button type="button" class="up-replace">Заменить файл</button>
+            <input type="file" class="up-replace-input" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" hidden>
+        </div>
+        <div class="up-panel hidden"></div>
     `;
+    const $ = sel => card.querySelector(sel);
 
-    const titleInput = div.querySelector('.track-title');
-    const fileInput = div.querySelector('.track-audio');
-    const fileNameSpan = div.querySelector('.track-audio-name');
-    const playBtn = div.querySelector('.track-play-btn');
-
-    if (initial) {
-        if (initial.title) titleInput.value = initial.title;
-        if (initial.file_url) {
-            fileNameSpan.textContent = initial.file_url.split('/').pop();
-            fileNameSpan.style.color = '#fff';
-            fileInput.removeAttribute('required');
-            div.dataset.existingFileUrl = initial.file_url;
-            div.dataset.existingDuration = initial.duration || '0:00';
-        }
-    } else {
-        fileInput.setAttribute('required', 'true');
-    }
-
-    fileInput.addEventListener('change', (e) => {
-        if (e.target.files.length > 0) {
-            fileNameSpan.textContent = e.target.files[0].name;
-            fileNameSpan.style.color = '#fff';
-            delete div.dataset.existingFileUrl;
-        }
+    $('.up-title').value = track.title;
+    $('.up-title').addEventListener('input', e => {
+        track.title = e.target.value;
+        e.target.classList.remove('is-invalid');
+        markDirty();
     });
-
-    let isPlayingThis = false;
-    playBtn.addEventListener('click', () => {
-        const url = div.dataset.existingFileUrl
-            || (fileInput.files[0] ? URL.createObjectURL(fileInput.files[0]) : null);
-        if (!url) return;
-
-        if (isPlayingThis) {
-            audio.pause();
-            isPlayingThis = false;
-            playBtn.classList.remove('is-playing');
-            playBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 21,12 5,21"/></svg>`;
-            return;
-        }
-
-        audio.pause();
-        audio.src = url;
-        audio.play().catch(() => {});
-
-        document.querySelectorAll('.track-play-btn').forEach(b => {
-            b.classList.remove('is-playing');
-            b.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 21,12 5,21"/></svg>`;
-        });
-
-        isPlayingThis = true;
-        playBtn.classList.add('is-playing');
-        playBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></svg>`;
+    $('.up-play').addEventListener('click', () => Karaoke.toggle(track));
+    $('.up-remove').addEventListener('click', () => removeTrack(track));
+    $('.up-replace').addEventListener('click', () => $('.up-replace-input').click());
+    $('.up-replace-input').addEventListener('change', e => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        setTrackFile(track, file);
+        markDirty();
     });
-
-    const removeBtn = div.querySelector('.remove-track-btn');
-    removeBtn.addEventListener('click', () => {
-        if (isPlayingThis) audio.pause();
-        div.remove();
-        updateTrackCounters();
+    card.querySelectorAll('.up-tab').forEach(btn => {
+        btn.addEventListener('click', () => openTrackTab(track, track.tab === btn.dataset.tab ? null : btn.dataset.tab));
     });
-
-    container.appendChild(div);
-    updateTrackCounters();
+    $('.up-grip').addEventListener('pointerdown', e => startTrackDrag(e, track));
+    $('.up-grip').addEventListener('keydown', e => {
+        const step = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        moveTrack(track, releaseTracks.indexOf(track) + step);
+        e.currentTarget.focus();
+    });
+    return card;
 }
 
-document.getElementById('add-track-btn')?.addEventListener('click', () => addTrackField());
+function renderTrack(track) {
+    const $ = sel => track.el.querySelector(sel);
+    const playing = Karaoke.isPlaying(track);
+    $('.up-play').innerHTML = playing ? getPauseSvg(14) : getPlaySvg(14);
+    $('.up-play').setAttribute('aria-label', playing ? 'Пауза' : 'Слушать');
+    $('.up-duration').textContent = track.duration;
 
-// ---------- Drag&drop треков ----------
-(function initTrackDragAndDrop() {
-    const container = document.getElementById('tracks-container');
-    if (!container) return;
-
-    let dragEl = null;
-
-    container.addEventListener('dragstart', (e) => {
-        const row = e.target.closest('.track-upload-row');
-        if (!row) return;
-        dragEl = row;
-        row.classList.add('is-dragging');
-        e.dataTransfer.effectAllowed = 'move';
-        // firefox требует хоть какие-то данные
-        try { e.dataTransfer.setData('text/plain', ''); } catch {}
+    const total = Karaoke.textToLines(track.lyrics).length;
+    const timed = track.live.filter(line => line.time !== null).length;
+    const states = {
+        lyrics: track.lyrics.trim() ? '✓' : '',
+        karaoke: !timed ? '' : timed >= total ? '✓' : `${timed}/${total}`,
+        about: track.description.trim() || track.imageFile || track.imageUrl ? '✓' : '',
+    };
+    track.el.querySelectorAll('.up-tab').forEach(btn => {
+        const open = btn.dataset.tab === track.tab;
+        btn.classList.toggle('is-open', open);
+        btn.setAttribute('aria-expanded', open);
+        btn.querySelector('.up-tab-state').textContent = states[btn.dataset.tab];
     });
+}
 
-    container.addEventListener('dragover', (e) => {
-        if (!dragEl) return;
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'move';
-
-        const afterEl = getDragAfterElement(container, e.clientY);
-        if (afterEl == null) container.appendChild(dragEl);
-        else if (afterEl !== dragEl) container.insertBefore(dragEl, afterEl);
+// Открыт всегда один раздел одного трека, чтобы форма не растягивалась
+function openTrackTab(track, tab) {
+    Karaoke.close();
+    releaseTracks.forEach(t => {
+        if (!t.tab) return;
+        t.tab = null;
+        t.el.querySelector('.up-panel').classList.add('hidden');
+        t.el.querySelector('.up-panel').innerHTML = '';
+        renderTrack(t);
     });
+    if (!tab) return;
 
-    container.addEventListener('drop', (e) => {
-        e.preventDefault();
-    });
+    track.tab = tab;
+    const panel = track.el.querySelector('.up-panel');
+    panel.classList.remove('hidden');
+    ({ lyrics: renderLyricsTab, karaoke: renderKaraokeTab, about: renderAboutTab })[tab](panel, track);
+    renderTrack(track);
+    track.el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
 
-    container.addEventListener('dragend', () => {
-        if (dragEl) dragEl.classList.remove('is-dragging');
-        dragEl = null;
-        updateTrackCounters();
-    });
+// ---------- Раздел «Текст» ----------
+function renderLyricsTab(panel, track) {
+    panel.innerHTML = `
+        <textarea class="dash-input up-textarea" rows="10" placeholder="Вставьте текст песни, каждую строку с новой строки" aria-label="Текст песни"></textarea>
+        <div class="up-panel-foot">
+            <button type="button" class="up-btn up-to-karaoke">Сделать караоке</button>
+            <button type="button" class="up-btn up-lrc">Загрузить .lrc</button>
+            <input type="file" accept=".lrc,.txt" hidden>
+        </div>
+        <p class="up-hint" role="status">Файл .lrc уже содержит время строк, караоке из него получится сразу.</p>
+    `;
+    const area = panel.querySelector('textarea');
+    const input = panel.querySelector('input[type="file"]');
+    const hint = panel.querySelector('.up-hint');
+    area.value = track.lyrics;
 
-    function getDragAfterElement(containerEl, y) {
-        const draggableEls = [...containerEl.querySelectorAll('.track-upload-row:not(.is-dragging)')];
-        return draggableEls.reduce((closest, child) => {
-            const box = child.getBoundingClientRect();
-            const offset = y - box.top - box.height / 2;
-            if (offset < 0 && offset > closest.offset) {
-                return { offset, element: child };
-            }
-            return closest;
-        }, { offset: Number.NEGATIVE_INFINITY, element: null }).element;
-    }
-})();
-
-document.getElementById('dashboard-close-btn')?.addEventListener('click', () => {
-    audio.pause();
-    document.querySelectorAll('.track-play-btn').forEach(b => {
-        b.classList.remove('is-playing');
-        b.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 21,12 5,21"/></svg>`;
-    });
-});
-
-// ---------- Общая функция сохранения релиза ----------
-async function saveReleaseToDb(mode) {
-    const submitBtn = document.querySelector('#upload-release-form button[type="submit"]');
-    const archiveBtn = document.getElementById('dash-archive-btn');
-
-    const title = document.getElementById('rel-title').value.trim();
-    const artist = document.getElementById('rel-artist').value.trim();
-    const label = document.getElementById('rel-label').value;
-
-    if (!title || !artist) {
-        alert('Заполните название релиза и имя артиста');
-        return;
-    }
-    if (!croppedBlob && !editingReleaseData?.cover_url) {
-        alert('Пожалуйста, загрузите обложку!');
-        return;
-    }
-
-    submitBtn.disabled = true;
-    if (archiveBtn) archiveBtn.disabled = true;
-
-    const originalSubmitText = submitBtn.textContent;
-    const originalArchiveText = archiveBtn ? archiveBtn.textContent : '';
-
-    if (mode === 'publish') submitBtn.textContent = 'Загрузка...';
-    else if (archiveBtn) archiveBtn.textContent = 'Сохранение...';
-
-    try {
-        const todayDate = new Date().toISOString().split('T')[0];
-
-        let coverUrl = editingReleaseData?.cover_url || '';
-        if (croppedBlob) {
-            const coverName = `${Date.now()}_${Math.random().toString(36).substring(7)}.jpg`;
-            const { error: coverErr } = await window.supabaseClient.storage
-                .from('covers').upload(coverName, croppedBlob);
-            if (coverErr) throw coverErr;
-            coverUrl = window.supabaseClient.storage.from('covers').getPublicUrl(coverName).data.publicUrl;
-        }
-
-        let release;
-        if (editingReleaseId) {
-            const updateData = {
-                title, artist,
-                cover_url: coverUrl,
-                label,
-                is_archived: mode === 'archive',
-            };
-            if (mode === 'publish') updateData.release_date = todayDate;
-
-            const { data: updated, error: relErr } = await window.supabaseClient
-                .from('releases')
-                .update(updateData)
-                .eq('id', editingReleaseId)
-                .select().single();
-            if (relErr) throw relErr;
-            release = updated;
+    const setLyrics = text => {
+        const timed = Karaoke.parseLrc(text);
+        if (timed) {
+            track.lyrics = timed.map(line => line.text).join('\n');
+            track.live = timed;
+            area.value = track.lyrics;
+            hint.textContent = 'Время строк найдено, караоке уже заполнено. Проверьте его на соседней вкладке.';
         } else {
-            const insertData = {
-                user_id: dashboardUser.id,
-                title, artist,
-                cover_url: coverUrl,
-                label,
-                is_archived: mode === 'archive',
-                release_date: mode === 'archive' ? null : todayDate,
-            };
-            const { data: created, error: relErr } = await window.supabaseClient
-                .from('releases')
-                .insert(insertData)
-                .select().single();
-            if (relErr) throw relErr;
-            release = created;
+            track.lyrics = text;
+            track.live = Karaoke.mergeLines(text, track.live);
         }
+        markDirty();
+        renderTrack(track);
+    };
 
-        const trackRows = document.querySelectorAll('.track-upload-row');
-        let trackIndex = 1;
+    // Время переносим, когда правка закончена: на полуслове строки не совпадут
+    area.addEventListener('input', () => {
+        if (Karaoke.parseLrc(area.value)) return setLyrics(area.value);
+        track.lyrics = area.value;
+        markDirty();
+        renderTrack(track);
+    });
+    area.addEventListener('change', () => setLyrics(area.value));
 
-        for (const row of trackRows) {
-            const trackTitle = row.querySelector('.track-title').value.trim();
-            const trackFile = row.querySelector('.track-audio').files[0];
-            const existingId = row.dataset.trackId;
-            const existingUrl = row.dataset.existingFileUrl;
+    panel.querySelector('.up-to-karaoke').addEventListener('click', () => openTrackTab(track, 'karaoke'));
+    panel.querySelector('.up-lrc').addEventListener('click', () => input.click());
+    input.addEventListener('change', async () => {
+        const file = input.files[0];
+        input.value = '';
+        if (!file) return;
+        if (track.lyrics.trim() && !confirm('Заменить текущий текст текстом из файла?')) return;
+        const text = await file.text();
+        area.value = text;
+        setLyrics(text);
+    });
+}
 
-            if (!trackTitle) continue;
+// ---------- Раздел «Караоке» ----------
+function renderKaraokeTab(panel, track) {
+    Karaoke.open(panel, track, {
+        onChange: () => { markDirty(); renderTrack(track); },
+        onInsertLine: (index, text) => {
+            // Проигрыш попадает и в обычный текст, перед строкой с этим номером
+            const raw = track.lyrics.split(/\r?\n/);
+            let seen = 0;
+            let at = raw.findIndex(line => Karaoke.textToLines(line).length && seen++ === index);
+            if (at === -1) at = raw.length;
+            raw.splice(at, 0, text);
+            track.lyrics = raw.join('\n');
+            track.live.splice(index, 0, { time: null, text });
+            markDirty();
+            renderKaraokeTab(panel, track);
+            renderTrack(track);
+        },
+    });
+}
 
-            let audioUrl = existingUrl;
-            let duration = row.dataset.existingDuration || '0:00';
+// ---------- Раздел «Описание» ----------
+function renderAboutTab(panel, track) {
+    panel.innerHTML = `
+        <div class="up-about">
+            <button type="button" class="up-about-image"><img class="hidden" alt="Картинка к описанию"><span>Картинка</span></button>
+            <textarea class="dash-input up-textarea" rows="6" placeholder="О чём песня, как она появилась" aria-label="Описание трека"></textarea>
+        </div>
+        <div class="up-panel-foot"><button type="button" class="up-btn up-about-clear">Убрать картинку</button></div>
+        <p class="up-hint">Описание появится в блоке «О релизе» рядом с текстом песни, как у «Кресло/Кулачек». Картинка необязательна.</p>
+        <input type="file" accept="image/*" hidden>
+    `;
+    const $ = sel => panel.querySelector(sel);
+    const input = $('input[type="file"]');
 
-            if (trackFile) {
-                const trackExt = trackFile.name.split('.').pop();
-                const trackName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${trackExt}`;
-                const { error: audioErr } = await window.supabaseClient.storage
-                    .from('music').upload(trackName, trackFile);
-                if (audioErr) throw audioErr;
-                audioUrl = window.supabaseClient.storage.from('music').getPublicUrl(trackName).data.publicUrl;
-                duration = await getAudioDuration(trackFile);
-            }
+    const renderImage = () => {
+        if (track.imageFile && !track.imageObjectUrl) track.imageObjectUrl = URL.createObjectURL(track.imageFile);
+        const src = track.imageObjectUrl || (track.imageUrl ? resolveCoverUrl(track.imageUrl) : '');
+        if (src) $('img').src = src;
+        $('img').classList.toggle('hidden', !src);
+        $('.up-about-image span').classList.toggle('hidden', !!src);
+        $('.up-about-clear').classList.toggle('hidden', !src);
+        renderTrack(track);
+    };
+    const setImage = file => {
+        if (track.imageObjectUrl) URL.revokeObjectURL(track.imageObjectUrl);
+        track.imageObjectUrl = null;
+        track.imageFile = file;
+        track.imageUrl = '';
+        markDirty();
+        renderImage();
+    };
 
-            if (!audioUrl) continue;
+    $('textarea').value = track.description;
+    $('textarea').addEventListener('input', e => {
+        track.description = e.target.value;
+        markDirty();
+        renderTrack(track);
+    });
+    $('.up-about-image').addEventListener('click', () => input.click());
+    $('.up-about-clear').addEventListener('click', () => setImage(null));
+    input.addEventListener('change', () => {
+        if (input.files[0]) setImage(input.files[0]);
+        input.value = '';
+    });
+    renderImage();
+}
 
-            if (existingId) {
-                await window.supabaseClient.from('tracks').update({
-                    title: trackTitle,
-                    file_url: audioUrl,
-                    duration,
-                    track_number: trackIndex,
-                }).eq('id', existingId);
-            } else {
-                await window.supabaseClient.from('tracks').insert({
-                    release_id: release.id,
-                    title: trackTitle,
-                    file_url: audioUrl,
-                    duration,
-                    track_number: trackIndex,
-                    feat_artists: [],
-                });
-            }
-            trackIndex++;
+// ---------- Порядок треков ----------
+function moveTrack(track, to) {
+    const from = releaseTracks.indexOf(track);
+    if (to < 0 || to >= releaseTracks.length || to === from) return;
+    const list = dash('tracks-container');
+    // Двигаем соседей, а не сам трек: иначе телефон теряет палец
+    const others = releaseTracks.filter(t => t !== track);
+    if (to > from) others.slice(from, to).forEach(t => list.insertBefore(t.el, track.el));
+    else others.slice(to, from).reverse().forEach(t => track.el.after(t.el));
+    others.splice(to, 0, track);
+    releaseTracks = others;
+    markDirty();
+    renderTrackTotals();
+}
+
+function startTrackDrag(e, track) {
+    if (e.button || releaseTracks.length < 2) return;
+    e.preventDefault();
+    openTrackTab(track, null);
+    const scroller = dash('dashboard-modal');
+    track.el.classList.add('is-dragging');
+
+    const onMove = ev => {
+        if (ev.pointerId !== e.pointerId) return;
+        const target = releaseTracks.filter(t => t !== track).filter(t => {
+            const box = t.el.getBoundingClientRect();
+            return ev.clientY > box.top + box.height / 2;
+        }).length;
+        moveTrack(track, target);
+
+        const view = scroller.getBoundingClientRect();
+        if (ev.clientY < view.top + 60) scroller.scrollBy(0, -12);
+        else if (ev.clientY > view.bottom - 110) scroller.scrollBy(0, 12);
+    };
+    const onEnd = ev => {
+        if (ev.pointerId !== e.pointerId) return;
+        track.el.classList.remove('is-dragging');
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onEnd);
+        document.removeEventListener('pointercancel', onEnd);
+    };
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', onEnd);
+    document.addEventListener('pointercancel', onEnd);
+}
+
+// ---------- Сохранение ----------
+function validateRelease(mode) {
+    clearInvalid();
+    const problems = [];
+    const need = (ok, el, text) => { if (!ok) { el.classList.add('is-invalid'); problems.push({ el, text }); } };
+
+    need(croppedBlob || releaseCoverUrl, dash('cover-upload-area'), 'Добавьте обложку');
+    need(dash('rel-title').value.trim(), dash('rel-title'), 'Напишите название релиза');
+    need(dash('rel-artist').value.trim(), dash('rel-artist'), 'Укажите артиста');
+    if (mode === 'publish') need(releaseTracks.length, dash('add-track-btn'), 'Добавьте хотя бы один трек');
+    releaseTracks.forEach((track, i) => {
+        need(track.title.trim(), track.el.querySelector('.up-title'), `Напишите название трека ${i + 1}`);
+        need(track.file || track.url, track.el, `У трека ${i + 1} нет файла`);
+    });
+
+    if (!problems.length) return true;
+    setStatus(problems[0].text, true);
+    problems[0].el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    problems[0].el.focus({ preventScroll: true });
+    return false;
+}
+
+async function uploadToStorage(bucket, file, fallbackExt) {
+    const ext = (file.name?.match(/\.([a-z0-9]+)$/i)?.[1] || fallbackExt).toLowerCase();
+    const name = `${Date.now()}_${Math.random().toString(36).substring(2, 9)}.${ext}`;
+    const storage = window.supabaseClient.storage.from(bucket);
+    const { error } = await storage.upload(name, file);
+    if (error) throw error;
+    return storage.getPublicUrl(name).data.publicUrl;
+}
+
+// Загруженное запоминаем сразу: после обрыва сети повторная попытка продолжит с того же места
+async function uploadReleaseFiles() {
+    if (croppedBlob) {
+        setStatus('Загружаем обложку…');
+        releaseCoverUrl = await uploadToStorage('covers', croppedBlob, 'jpg');
+        croppedBlob = null;
+    }
+    for (const [i, track] of releaseTracks.entries()) {
+        if (track.file) {
+            setStatus(`Загружаем трек ${i + 1} из ${releaseTracks.length}…`);
+            const file = track.file;
+            if (track.duration === '…') track.duration = await getAudioDuration(file);
+            track.url = await uploadToStorage('music', file, 'mp3');
+            track.objectUrl = track.objectUrl || URL.createObjectURL(file);
+            track.file = null;
         }
-
-        alert(mode === 'archive' ? 'Релиз сохранён в архив' : 'Релиз опубликован!');
-        document.getElementById('dashboard-modal').classList.add('hidden');
-        audio.pause();
-        window.location.reload();
-    } catch (err) {
-        alert('Ошибка: ' + (err.message || JSON.stringify(err)));
-    } finally {
-        submitBtn.textContent = originalSubmitText;
-        submitBtn.disabled = false;
-        if (archiveBtn) {
-            archiveBtn.disabled = false;
-            archiveBtn.textContent = originalArchiveText || 'В архив';
+        if (track.imageFile && trackExtrasReady) {
+            setStatus(`Загружаем картинку к треку ${i + 1}…`);
+            track.imageUrl = await uploadToStorage('covers', track.imageFile, 'jpg');
+            track.imageFile = null;
         }
     }
 }
 
-document.getElementById('upload-release-form')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    await saveReleaseToDb('publish');
-});
+function trackToRow(track, number) {
+    const row = {
+        title: track.title.trim(),
+        file_url: track.url,
+        duration: track.duration,
+        track_number: number,
+    };
+    if (!trackExtrasReady) return row;
 
-document.getElementById('dash-archive-btn')?.addEventListener('click', async () => {
-    const msg = editingReleaseId
-        ? 'Отправить релиз в архив? Он будет виден только в вашем профиле.'
-        : 'Сохранить релиз сразу в архив? Он будет виден только в вашем профиле.';
+    const live = Karaoke.mergeLines(track.lyrics, track.live);
+    return {
+        ...row,
+        lyrics: track.lyrics.trim() || null,
+        live_lyrics: live.some(line => line.time !== null) ? live : null,
+        description: track.description.trim() || null,
+        description_image: track.imageUrl || null,
+    };
+}
 
-    if (!confirm(msg)) return;
-    await saveReleaseToDb('archive');
-});
+async function saveReleaseRow(mode) {
+    const row = {
+        title: dash('rel-title').value.trim(),
+        artist: dash('rel-artist').value.trim(),
+        cover_url: releaseCoverUrl,
+        label: dash('rel-label').value,
+        is_archived: mode === 'archive',
+    };
+    if (mode === 'publish') row.release_date = new Date().toISOString().split('T')[0];
+
+    const releases = window.supabaseClient.from('releases');
+    const { data, error } = editingReleaseId
+        ? await releases.update(row).eq('id', editingReleaseId).select().single()
+        : await releases.insert({ user_id: dashboardUser.id, ...row }).select().single();
+    if (error) throw error;
+    editingReleaseId = data.id;
+}
+
+async function saveTrackRows() {
+    for (const [i, track] of releaseTracks.entries()) {
+        const row = trackToRow(track, i + 1);
+        const tracks = window.supabaseClient.from('tracks');
+        const { data, error } = track.id
+            ? await tracks.update(row).eq('id', track.id).select('id')
+            : await tracks.insert({ release_id: editingReleaseId, feat_artists: [], ...row }).select('id');
+        if (error) throw error;
+        if (!data.length) throw new Error(`база не разрешила изменить трек «${row.title}»`);
+        track.id = data[0].id;
+    }
+}
+
+async function saveReleaseToDb(mode) {
+    if (!validateRelease(mode)) return;
+
+    const hasExtras = releaseTracks.some(t => t.lyrics.trim() || t.description.trim() || t.imageFile);
+    if (!trackExtrasReady && hasExtras
+        && !confirm('В базе ещё нет полей для текстов и описаний, поэтому они не сохранятся. Сохранить релиз без них?')) return;
+
+    Karaoke.stop();
+    setFormBusy(true);
+    try {
+        await uploadReleaseFiles();
+        setStatus('Сохраняем релиз…');
+        await saveReleaseRow(mode);
+        await saveTrackRows();
+
+        releaseDirty = false;
+        setStatus(mode === 'archive' ? 'Релиз сохранён в архив' : 'Релиз опубликован!');
+        setTimeout(() => window.location.reload(), 900);
+    } catch (err) {
+        console.error('[dashboard]', err);
+        setStatus(`Не сохранилось: ${err.message || err}. Попробуйте ещё раз, введённое на месте.`, true);
+        setFormBusy(false);
+    }
+}
 
 function getAudioDuration(file) {
-    return new Promise((resolve) => {
-        const audioEl = new Audio();
-        audioEl.src = URL.createObjectURL(file);
-        audioEl.onloadedmetadata = () => {
-            const mins = Math.floor(audioEl.duration / 60);
-            const secs = Math.floor(audioEl.duration % 60);
-            resolve(`${mins}:${secs.toString().padStart(2, '0')}`);
-        };
-        audioEl.onerror = () => resolve('0:00');
+    return new Promise(resolve => {
+        const probe = new Audio();
+        const url = URL.createObjectURL(file);
+        const finish = value => { URL.revokeObjectURL(url); resolve(value); };
+        probe.onloadedmetadata = () => finish(Number.isFinite(probe.duration) ? formatSecondsToDuration(probe.duration) : '0:00');
+        probe.onerror = () => finish('0:00');
+        probe.src = url;
     });
 }
+
+// ---------- Обработчики формы ----------
+(function initDashboardForm() {
+    const form = dash('upload-release-form');
+    if (!form) return;
+
+    form.addEventListener('submit', e => { e.preventDefault(); saveReleaseToDb('publish'); });
+    dash('dash-archive-btn').addEventListener('click', () => saveReleaseToDb('archive'));
+    dash('dashboard-close-btn').addEventListener('click', closeDashboard);
+
+    ['rel-title', 'rel-artist', 'rel-label'].forEach(id => dash(id).addEventListener('input', e => {
+        e.target.classList.remove('is-invalid');
+        markDirty();
+    }));
+
+    const coverInput = dash('rel-cover');
+    dash('cover-upload-area').addEventListener('click', () => coverInput.click());
+    dash('btn-replace-cover').addEventListener('click', () => coverInput.click());
+    coverInput.addEventListener('change', () => {
+        if (coverInput.files[0]) setCoverFile(coverInput.files[0]);
+        coverInput.value = '';
+    });
+    dash('btn-edit-cover').addEventListener('click', openCropper);
+    dash('crop-cancel').addEventListener('click', closeCropper);
+    dash('crop-save').addEventListener('click', applyCrop);
+
+    const audioInput = dash('up-audio-input');
+    dash('add-track-btn').addEventListener('click', () => audioInput.click());
+    audioInput.addEventListener('change', () => {
+        addAudioFiles([...audioInput.files]);
+        audioInput.value = '';
+    });
+
+    // Файлы можно бросить в любое место окна: картинка станет обложкой, музыка — треками
+    const modal = dash('dashboard-modal');
+    const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+    modal.addEventListener('dragover', e => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        form.classList.add('is-dropping');
+    });
+    modal.addEventListener('dragleave', e => {
+        if (!modal.contains(e.relatedTarget)) form.classList.remove('is-dropping');
+    });
+    modal.addEventListener('drop', e => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        form.classList.remove('is-dropping');
+        if (form.querySelector('.up-layout').inert) return;
+        const files = [...e.dataTransfer.files];
+        const image = files.find(f => f.type.startsWith('image/'));
+        if (image) setCoverFile(image);
+        const rest = files.filter(f => !f.type.startsWith('image/'));
+        if (rest.length) addAudioFiles(rest);
+    });
+
+    Karaoke.onPlayerChange(() => releaseTracks.forEach(renderTrack));
+
+    window.addEventListener('beforeunload', e => { if (releaseDirty) e.preventDefault(); });
+})();
 
 window.openDashboard = openDashboard;

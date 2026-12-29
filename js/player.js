@@ -242,6 +242,7 @@ function updatePageBackground(coverFile) {
         }
     };
     img.onerror = () => {
+        if (useFullCover(img)) return;
         document.documentElement.style.setProperty('--accent-c1', '255, 255, 255');
         document.documentElement.style.setProperty('--accent-c2', '200, 200, 200');
     };
@@ -338,7 +339,7 @@ function updateMediaSession(track) {
         title: track.title || 'Неизвестный трек',
         artist: formatTrackArtists(track.file, track.artist || 'Неизвестный исполнитель'),
         album: track.albumTitle || '',
-        artwork: [{ src: coverSrc, sizes: '512x512', type: 'image/jpeg' }]
+        artwork: [{ src: coverSrc, sizes: '512x512' }]
     });
 }
 

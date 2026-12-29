@@ -142,10 +142,10 @@ function extractCoverColors(coverFile) {
                 resolve(null);
             }
         };
-        img.onerror = () => resolve(null);
+        img.onerror = () => { if (!useFullCover(img)) resolve(null); };
         
         // ★ ИЗМЕНЕННАЯ СТРОКА:
-        img.src = coverFile.startsWith('http') ? coverFile : `photo/${coverFile}`;
+        img.src = resolveCoverUrl(coverFile);
     });
 }
 

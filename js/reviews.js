@@ -228,7 +228,7 @@ function buildReviewCard(config) {
 
     card.innerHTML = `
         <div class="rv-cover-wrap">
-            <img class="rv-cover" src="photo/${escapeHtml(cover || 'placeholder.jpg')}"
+            <img class="rv-cover" src="${escapeHtml(resolveCoverUrl(cover))}"
                  alt="" loading="lazy"
                  onerror="this.src='photo/placeholder.jpg'">
             <span class="rv-type-badge">${escapeHtml(releaseType || '')}</span>

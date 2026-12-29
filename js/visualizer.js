@@ -476,8 +476,8 @@ function initVisualizer() {
             ? resolveTrackCover(currentTrackMeta, currentAlbum)
             : (currentTrackMeta.cover || 'placeholder.jpg');
 
-        const coverSrc = `photo/${coverFile}`;
-        cover.src = coverSrc;
+        const coverSrc = resolveCoverUrl(coverFile);
+        showFullCover(cover, coverFile);
         cover.onerror = () => { cover.src = 'photo/placeholder.jpg'; };
 
         await setAccentFromCover(coverSrc);

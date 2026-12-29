@@ -120,14 +120,51 @@ function safeFileName(str, fallback = 'file') {
 }
 
 // ★ Универсальная функция для путей обложек
-function resolveCoverUrl(path) {
+// Полная картинка: нужна только там, где обложка крупная
+function resolveFullCoverUrl(path) {
     if (!path) return 'photo/placeholder.jpg';
     // Если путь начинается с http, возвращаем как есть (ссылка из БД)
     if (path.startsWith('http') || path.startsWith('data:') || path.startsWith('/')) {
         return path;
     }
     // Иначе это локальный файл
-    return `photo/${path}`;
+    return path.startsWith('photo/') ? path : `photo/${path}`;
+}
+
+// Уменьшенная копия локальной обложки (их делает tools/make-thumbs.py).
+// Если копии нет, картинка сама переключится на полную — см. useFullCover
+function resolveCoverUrl(path) {
+    const full = resolveFullCoverUrl(path);
+    return /^photo\/[^/]+\.(png|jpe?g)$/i.test(full)
+        ? full.replace('photo/', 'photo/thumb/') + '.webp'
+        : full;
+}
+
+// Не нашлась уменьшенная копия — ставим полную. false: это была не копия
+function useFullCover(img) {
+    const src = img.getAttribute('src') || '';
+    if (!/^photo\/thumb\/.+\.webp$/.test(src)) return false;
+    img.src = src.replace('photo/thumb/', 'photo/').replace(/\.webp$/, '');
+    return true;
+}
+
+// Срабатывает раньше onerror самой картинки, который ставит заглушку
+window.addEventListener('error', (e) => {
+    if (e.target instanceof HTMLImageElement && useFullCover(e.target)) e.stopImmediatePropagation();
+}, true);
+
+// Крупная обложка: сразу показываем уменьшенную, полную подставляем, когда скачается
+function showFullCover(img, path) {
+    const full = resolveFullCoverUrl(path);
+    const small = resolveCoverUrl(path);
+    img.dataset.fullCover = full;
+    img.src = small;
+    if (small === full) return;
+    const loader = new Image();
+    loader.onload = () => {
+        if (img.dataset.fullCover === full && img.getAttribute('src') === small) img.src = full;
+    };
+    loader.src = full;
 }
 
 // ---------- Длинный текст в карточке релиза и плейлиста ----------

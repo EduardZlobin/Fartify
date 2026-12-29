@@ -226,7 +226,7 @@ function renderSearchResults(query) {
         results.artists.forEach(artist => {
             html += `
                 <div class="search-result-item" data-type="artist" data-name="${escapeHtml(artist.name)}">
-                    <img class="search-result-avatar" src="photo/${artist.avatar}" onerror="this.src='photo/placeholder.jpg'" alt="">
+                    <img class="search-result-avatar" src="${resolveCoverUrl(artist.avatar)}" onerror="this.src='photo/placeholder.jpg'" alt="">
                     <div class="search-result-info">
                         <div class="search-result-title">${escapeHtml(artist.name)}</div>
                         <div class="search-result-meta">

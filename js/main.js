@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1.5 Левая панель навигации и нижнее меню на телефоне
     initSidebar();
     initMobile();
+    initModalTextFit();
 
     // 2. Общие настройки плеера
     audio.volume = 0.7;

@@ -15,8 +15,8 @@
     --rv-text: var(--text);
     --rv-text-dim: var(--dim);
     --rv-text-faint: var(--faint);
-    --rv-star: var(--sun);
-    --rv-star-dim: rgba(255, 209, 102, 0.22);
+    --rv-star: var(--blue);
+    --rv-star-dim: rgba(157, 188, 255, 0.22);
     color: var(--rv-text);
 }
 
@@ -134,11 +134,11 @@
 }
 
 .rv-card.is-rated {
-    border-color: rgba(255, 209, 102, 0.22);
+    border-color: rgba(157, 188, 255, 0.22);
 }
 
 .rv-card.is-rated:hover {
-    border-color: rgba(255, 209, 102, 0.36);
+    border-color: rgba(157, 188, 255, 0.36);
 }
 
 /* ── Обложка ── */

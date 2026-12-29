@@ -466,6 +466,7 @@ function updatePlaybackUI() {
     renderQueue();
 
     if (typeof updateHeroPlayState === 'function') updateHeroPlayState();
+    updateRecPlayState();
 
     const topTrackBtn = document.getElementById('top-track-play-btn');
     if (topTrackBtn) {

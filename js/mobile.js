@@ -118,7 +118,7 @@ function initLongPress() {
     document.addEventListener('touchstart', (e) => {
         fired = false;
         clearTimeout(timer);
-        const row = e.target.closest('.track-row, .queue-item');
+        const row = e.target.closest('.track-row, .queue-item, .rec-card');
         if (!row || e.touches.length > 1) return;
         x = e.touches[0].clientX;
         y = e.touches[0].clientY;

@@ -133,8 +133,9 @@ function trackSlug(track) {
     return twin ? slug + '-' + pageSlug(track.file.split('/').pop().replace(/\.[^.]+$/, '')) : slug;
 }
 
+// Не /track/: эти адреса перехватывает обработчик на Cloudflare и подставляет свою картинку
 function trackPath(track) {
-    return BASE_PATH + 'track/' + trackSlug(track);
+    return BASE_PATH + 'song/' + trackSlug(track);
 }
 
 // Старые ссылки с полным названием тоже работают

@@ -36,7 +36,7 @@ function updatePageTitle() {
     if (section === 'guess') title = 'Угадайка: угадай песню по отрывку | Fartify';
     else if (section === 'chart') title = 'Топ-50 треков | Fartify';
     else if (section === 'releases') title = 'Все релизы | Fartify';
-    else if (name && ['release', 'Artist', 'track'].includes(section)) {
+    else if (name && ['release', 'Artist', 'song', 'track'].includes(section)) {
         if (section === 'release') {
             const album = findReleaseByPath(name);
             title = album && `${album.title.trim()} — ${album.artist} | Fartify`;
@@ -182,8 +182,8 @@ function handleRouting() {
             }
         }
 
-        // /track/<slug> — легаси
-        if (segments[0] === 'track' && segments[1]) {
+        // /song/<slug>, раньше было /track/<slug>
+        if ((segments[0] === 'song' || segments[0] === 'track') && segments[1]) {
             const trackSlug = safeDecode(segments[1]);
             if (trackSlug) {
                 closeProfilePage();

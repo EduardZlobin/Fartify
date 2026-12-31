@@ -13,7 +13,9 @@ on:
       - index.html
       - '*.json'
       - tools/build-*.py
-      - js/share.js
+      - js/**
+      - css/**
+      - style.css
       - .github/workflows/update-pages.yml
 
 permissions:
@@ -52,7 +54,7 @@ jobs:
 
       - name: Опубликовать
         run: |
-          git add about.html llms.txt catalog.json sitemap.xml guess.html chart.html releases.html release Artist track
+          git add index.html about.html llms.txt catalog.json sitemap.xml guess.html chart.html releases.html release Artist song
           [ -d cards ] && git add cards
           if git diff --cached --quiet; then echo 'Ничего не изменилось'; exit 0; fi
           git config user.name 'github-actions[bot]'

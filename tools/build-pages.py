@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Собирает страницы, по которым поисковики, ИИ и мессенджеры узнают о Fartify:
 about.html, llms.txt, catalog.json, sitemap.xml, guess.html, chart.html, releases.html
-и по странице на каждый релиз, исполнителя и трек (папки release, Artist, track).
+и по странице на каждый релиз, исполнителя и трек (папки release, Artist, song).
 
 Страницы релизов — это тот же index.html, но со своим заголовком, картинкой и текстом.
 Запускает .github/workflows/update-pages.yml, вручную:  python3 tools/build-pages.py
@@ -105,7 +105,7 @@ def build_catalog(db):
 
     def track_url(t):
         s = slug(t['title'])
-        return f'{SITE}/track/' + (s if len(files[s]) == 1 else s + '-' + slug(re.sub(r'\.[^.]+$', '', t['file'].split('/')[-1])))
+        return f'{SITE}/song/' + (s if len(files[s]) == 1 else s + '-' + slug(re.sub(r'\.[^.]+$', '', t['file'].split('/')[-1])))
 
     def release_url(r):
         s = slug(r['title'])
@@ -367,6 +367,22 @@ def shell(index, path, title, description, image, text, ld, og='website'):
     return out.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n    <base href="/">', 1)
 
 
+def stamp_index():
+    """Дописывает к адресам скриптов и стилей метку содержимого (?v=...).
+    Без неё браузер и Cloudflare до четырёх часов отдают старые файлы, и сайт работает вперемешку."""
+    f = ROOT / 'index.html'
+    old = f.read_bytes().decode('utf-8')
+
+    def mark(m):
+        file = ROOT / m[2]
+        return f'{m[1]}="{m[2]}?v={hashlib.sha1(file.read_bytes()).hexdigest()[:8]}"' if file.exists() else m[0]
+
+    new = re.sub(r'(src|href)="((?:js|css)/[\w.-]+\.(?:js|css)|style\.css)(?:\?v=\w+)?"', mark, old)
+    if new != old:
+        f.write_bytes(new.encode('utf-8'))
+    return new.replace('\r\n', '\n')
+
+
 def pages(c, index, image):
     e = html.escape
     link = lambda x, name: f'<a href="{x["url"]}">{e(name)}</a>'
@@ -457,7 +473,7 @@ def main():
         cover = wanted[path]['cover']
         return cover if cover.startswith('http') else f'{SITE}/cards/home.jpg' if cover.startswith('style:') else f"{SITE}/{cover if cover.startswith('photo/') else 'photo/' + cover}"
 
-    index = (ROOT / 'index.html').read_text('utf-8')
+    index = stamp_index()
     files = pages(c, index, image)
     files.update({'about.html': about(c, now), 'llms.txt': llms(c, now), 'sitemap.xml': sitemap(c, now, image),
                   'catalog.json': json.dumps({**data, 'updated': now}, ensure_ascii=False, indent=1) + '\n'})
@@ -468,7 +484,7 @@ def main():
             f.parent.mkdir(exist_ok=True)
             f.write_text(text, 'utf-8')
             changed += 1
-    for folder in ('release', 'Artist', 'track'):  # страницы того, чего больше нет
+    for folder in ('release', 'Artist', 'song'):  # страницы того, чего больше нет
         for f in (ROOT / folder).glob('*.html'):
             if f'{folder}/{f.name}' not in files:
                 f.unlink()

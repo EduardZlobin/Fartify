@@ -222,7 +222,7 @@ function isRouteReady(hasDbData) {
     if (!name) return true;
     if (section === 'release') return !!findReleaseByPath(name);
     if (section === 'Artist') return !!findArtistByPath(name);
-    if (section === 'track') return !!findTrackBySlug(name);
+    if (section === 'song' || section === 'track') return !!findTrackBySlug(name);
     if (section === 'playlist') return [...autoPlaylists, ...customPlaylists].some(p => String(p.id) === name);
     return true;
 }

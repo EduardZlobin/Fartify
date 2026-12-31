@@ -45,7 +45,7 @@ function updateSidebarActive() {
     else if (path.startsWith('/playlist/')) active = 'home';
     else if (path.startsWith('/release/')) active = 'home';
     else if (path.startsWith('/Artist/')) active = 'home';
-    else if (path.startsWith('/track/')) active = 'home';
+    else if (path.startsWith('/song/') || path.startsWith('/track/')) active = 'home';
     else active = 'home';
 
     links.forEach(link => {

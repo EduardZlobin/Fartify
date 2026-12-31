@@ -67,7 +67,7 @@ function renderAlbums(albums) {
         const isNew = isFreshRelease(album.date);
         const card = document.createElement('a');
         card.className = 'album-card';
-        card.href = BASE_PATH + 'release/' + encodeURIComponent(album.title);
+        card.href = releasePath(album);
         card.dataset.albumTitle = album.title;
         card.dataset.albumArtist = album.artist;
         card.innerHTML = `
@@ -94,8 +94,7 @@ function renderAlbums(albums) {
 
 // ---------- Модалка альбома ----------
 function openModal(album, type) {
-    const releasePath = BASE_PATH + 'release/' + encodeURIComponent(album.title);
-    safePushState(releasePath);
+    safePushState(releasePath(album));
     openedModalAlbum = album;
 
     showFullCover(modalCover, album.cover);

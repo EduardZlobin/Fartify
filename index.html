@@ -5,15 +5,23 @@
     <link rel="icon" type="image/png" href="favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#090b10">
+    <!-- seo: в страницах релизов, исполнителей и треков этот блок заменяет tools/build-pages.py -->
     <title>Fartify — Слушайте музыку наххер</title>
     <meta name="description" content="Fartify — бесплатный музыкальный сайт-стриминг с юмористической, пародийной и мемной музыкой: релизы, чарт топ-50, плейлисты, караоке и угадайка.">
+    <meta name="robots" content="max-image-preview:large">
+    <link rel="canonical" href="https://fartify.vip/">
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Описание Fartify для ИИ">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Fartify">
     <meta property="og:title" content="Fartify">
     <meta property="og:description" content="Fartify — бесплатный музыкальный сайт-стриминг с юмористической, пародийной и мемной музыкой: релизы, чарт топ-50, плейлисты, караоке и угадайка.">
     <meta property="og:url" content="https://fartify.vip/">
-    <link rel="alternate" type="text/plain" href="/llms.txt" title="Описание Fartify для ИИ">
+    <meta property="og:image" content="https://fartify.vip/cards/home.jpg">
+    <meta property="og:image:width" content="1080">
+    <meta property="og:image:height" content="1350">
+    <meta name="twitter:card" content="summary_large_image">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Fartify", "alternateName": ["Фартифай", "fartify.vip"], "url": "https://fartify.vip/", "description": "Fartify — бесплатный музыкальный сайт-стриминг с юмористической, пародийной и мемной музыкой: релизы, чарт топ-50, плейлисты, караоке и угадайка.", "inLanguage": "ru"}</script>
+    <!-- /seo -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
 
@@ -55,11 +63,14 @@
     <link rel="stylesheet" href="css/newyear.css">
 </head>
 <body>
-    <noscript>
+    <!-- seo-text: текст для тех, кто читает сайт без JavaScript -->
+    <div id="seo-text">
         <h1>Fartify</h1>
         <p>Fartify — бесплатный музыкальный сайт-стриминг с юмористической, пародийной и мемной музыкой: релизы, чарт топ-50, плейлисты, караоке и угадайка.</p>
-        <p>Плееру нужен JavaScript. Описание проекта, чарт, исполнители и все релизы текстом: <a href="/about.html">О проекте Fartify</a>.</p>
-    </noscript>
+        <p><a href="/releases">Все релизы</a>, <a href="/chart">Топ-50 треков</a>, <a href="/guess">Угадайка</a>, <a href="/about.html">О проекте</a></p>
+    </div>
+    <!-- /seo-text -->
+    <script>document.getElementById('seo-text').remove();</script>
     <div id="bg-layer1" class="bg-layer"></div>
     <div id="bg-layer2" class="bg-layer"></div>
 

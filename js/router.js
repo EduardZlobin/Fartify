@@ -12,6 +12,7 @@ function safePushState(path) {
     if (current === path) return false;
     try {
         window.history.pushState({}, '', path);
+        updatePageTitle();
         return true;
     } catch (e) {
         console.warn('[router] pushState failed:', e);
@@ -23,8 +24,31 @@ function safeReplaceState(path) {
     if (typeof path !== 'string' || !path.startsWith('/')) return;
     const current = window.location.pathname + window.location.search;
     if (current === path) return;
-    try { window.history.replaceState({}, '', path); }
+    try { window.history.replaceState({}, '', path); updatePageTitle(); }
     catch (e) { console.warn('[router] replaceState failed:', e); }
+}
+
+// Заголовок вкладки. Такие же заголовки у готовых страниц, см. tools/build-pages.py
+function updatePageTitle() {
+    const [section, raw] = getRelativePath().replace(/^\/+/, '').split('/');
+    const name = safeDecode(raw || '');
+    let title = 'Fartify — Слушайте музыку наххер';
+    if (section === 'guess') title = 'Угадайка: угадай песню по отрывку | Fartify';
+    else if (section === 'chart') title = 'Топ-50 треков | Fartify';
+    else if (section === 'releases') title = 'Все релизы | Fartify';
+    else if (name && ['release', 'Artist', 'track'].includes(section)) {
+        if (section === 'release') {
+            const album = findReleaseByPath(name);
+            title = album && `${album.title.trim()} — ${album.artist} | Fartify`;
+        } else if (section === 'Artist') {
+            const artist = findArtistByPath(name);
+            title = artist && `${artist}: треки и релизы | Fartify`;
+        } else {
+            const found = findTrackBySlug(name);
+            title = found && `${found.track.title.trim()} — ${found.track.artist || found.album.artist} | Fartify`;
+        }
+    }
+    if (title) document.title = title; // каталог ещё не загрузился — оставляем заголовок страницы
 }
 
 function showMainContent() {
@@ -149,8 +173,9 @@ function handleRouting() {
 
         // /Artist/<name>
         if (segments[0] === 'Artist' && segments[1]) {
-            const artistName = safeDecode(segments[1]);
+            const artistName = findArtistByPath(safeDecode(segments[1]));
             if (artistName) {
+                safeReplaceState(artistPath(artistName)); // старая ссылка с полным именем
                 stopGlobalShuffle();
                 showArtistPage(artistName);
                 return;
@@ -170,14 +195,23 @@ function handleRouting() {
         // /release/<title>
         if (segments[0] === 'release' && segments[1]) {
             const releaseTitle = safeDecode(segments[1]);
-            const album = releaseTitle
-                ? allAlbums.find(a => a.title === releaseTitle)
-                : null;
+            const album = releaseTitle ? findReleaseByPath(releaseTitle) : null;
             if (album) {
+                safeReplaceState(releasePath(album)); // старая ссылка с полным названием
                 stopGlobalShuffle();
                 openModal(album, getAlbumType(album.tracks.length));
                 return;
             }
+        }
+
+        // /releases — все релизы: раздел «Для вас» на главной
+        if (path === '/releases') {
+            showMainContent();
+            requestAnimationFrame(() => {
+                const section = document.getElementById('for-you-section');
+                if (section) window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY - 90);
+            });
+            return;
         }
 
         // Неизвестный путь / корень → тихо главная
@@ -188,5 +222,6 @@ function handleRouting() {
         showMainContent();
     } finally {
         __routerBusy = false;
+        updatePageTitle();
     }
 }

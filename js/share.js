@@ -177,6 +177,9 @@ function initShareFeature() {
         canvas.width = W; canvas.height = H;
         const ctx = canvas.getContext('2d');
 
+        // Шрифт сайта должен успеть загрузиться, иначе холст нарисует системным
+        try { await Promise.all([500, 800].map(w => document.fonts.load(`${w} 40px "Golos Text"`, 'Аa'))); } catch (e) {}
+
         let coverImg = null;
         if (config.cover) {
             try { coverImg = await loadImage(resolveFullCoverUrl(config.cover)); } catch (e) {}
@@ -220,7 +223,7 @@ function initShareFeature() {
         ctx.fillRect(0, 0, W, H);
 
         ctx.textAlign = 'left';
-        ctx.font = '800 42px Inter, -apple-system, system-ui, sans-serif';
+        ctx.font = '800 42px "Golos Text", Inter, -apple-system, system-ui, sans-serif';
         const brandGrad = ctx.createLinearGradient(80, 80, 420, 80);
         brandGrad.addColorStop(0, '#ffffff');
         brandGrad.addColorStop(1, `rgba(${colorB[0]},${colorB[1]},${colorB[2]},1)`);
@@ -228,7 +231,7 @@ function initShareFeature() {
         ctx.fillText('FARTIFY', 80, 122);
 
         ctx.textAlign = 'right';
-        ctx.font = '600 22px Inter, -apple-system, system-ui, sans-serif';
+        ctx.font = '600 22px "Golos Text", Inter, -apple-system, system-ui, sans-serif';
         ctx.fillStyle = 'rgba(255,255,255,0.45)';
 
         let labelText = 'NOW PLAYING';
@@ -241,7 +244,7 @@ function initShareFeature() {
             else if (rt === 'ep') labelText = 'EP';
             else labelText = 'ALBUM';
         }
-        ctx.fillText(labelText, W - 80, 120);
+        ctx.fillText(config.label || labelText, W - 80, 120);
 
         const coverSize = 680;
         const coverX = (W - coverSize) / 2;
@@ -294,7 +297,7 @@ function initShareFeature() {
         ctx.restore();
 
         ctx.textAlign = 'left';
-        ctx.font = '800 64px Inter, -apple-system, system-ui, sans-serif';
+        ctx.font = '800 64px "Golos Text", Inter, -apple-system, system-ui, sans-serif';
         ctx.fillStyle = '#ffffff';
         const titleMax = W - 160;
         const titleLines = wrapText(ctx, config.title || 'Без названия', titleMax, 2);
@@ -304,9 +307,13 @@ function initShareFeature() {
         });
 
         const artistY = titleStartY + titleLines.length * 76 + 26;
-        ctx.font = '500 36px Inter, -apple-system, system-ui, sans-serif';
-        ctx.fillStyle = `rgba(${colorA[0]},${colorA[1]},${colorA[2]},1)`;
-        ctx.fillText(config.artist || '', 80, artistY);
+        ctx.font = '500 36px "Golos Text", Inter, -apple-system, system-ui, sans-serif';
+        // Тёмный цвет обложки на тёмном фоне не прочитать: подмешиваем белый
+        const light = (colorA[0] * 0.3 + colorA[1] * 0.59 + colorA[2] * 0.11) / 255;
+        const white = Math.max(0, Math.min(1, (0.62 - light) / (1 - light)));
+        ctx.fillStyle = `rgb(${colorA.map(v => Math.round(v + (255 - v) * white)).join(',')})`;
+        // справа стоит кнопка «Слушать», до неё и пишем
+        ctx.fillText(wrapText(ctx, config.artist || '', W - 160 - 370, 1)[0] || '', 80, artistY);
 
         const metaY = H - 130;
         const metaParts = [];
@@ -314,16 +321,16 @@ function initShareFeature() {
         if (config.metaDuration) metaParts.push(config.metaDuration);
         if (config.metaDate) metaParts.push(config.metaDate);
         if (config.metaTracks) metaParts.push(config.metaTracks);
-        if (config.metaLabel) metaParts.push(config.metaLabel);
+        if (config.metaLabel) metaParts.push(config.metaLabel.split('\u2800')[0].trim()); // «© …», без повтора «℗ …»
         if (metaParts.length) {
-            ctx.font = '500 24px Inter, -apple-system, system-ui, sans-serif';
+            ctx.font = '500 24px "Golos Text", Inter, -apple-system, system-ui, sans-serif';
             ctx.fillStyle = 'rgba(255,255,255,0.55)';
             ctx.textAlign = 'left';
-            ctx.fillText(metaParts.join('   •   '), 80, metaY);
+            ctx.fillText(wrapText(ctx, metaParts.join('   •   '), W - 160, 1)[0] || '', 80, metaY);
         }
 
         const chipText = '▶  Слушать на Fartify';
-        ctx.font = '700 26px Inter, -apple-system, system-ui, sans-serif';
+        ctx.font = '700 26px "Golos Text", Inter, -apple-system, system-ui, sans-serif';
         const chipTextWidth = ctx.measureText(chipText).width;
         const chipW = chipTextWidth + 60;
         const chipH = 62;
@@ -377,6 +384,20 @@ function initShareFeature() {
             url.searchParams.set('title', data.title);
         }
         return url.toString();
+    }
+
+    // Ссылка на готовую страницу: по ней мессенджеры показывают карточку.
+    // У только что загруженного релиза страницы ещё нет, тогда ссылка по-старому
+    async function getShareUrl(oldUrl, path, dataUrl) {
+        try {
+            const page = await fetch(path, { method: 'HEAD' });
+            if (page.ok) return window.location.origin + path;
+        } catch (e) {}
+        const imageUrl = await uploadCardToR2(dataUrl);
+        if (!imageUrl) return oldUrl;
+        const u = new URL(oldUrl);
+        u.searchParams.set('image', imageUrl);
+        return u.toString();
     }
 
     // ────────────────────────────────────────────────────────
@@ -567,15 +588,7 @@ function initShareFeature() {
             const safeName = safeFileName(track.title || 'track', 'track');
             const fileName = `fartify-${safeName}.png`;
 
-            // Загружаем карточку в R2, чтобы при шаринге в Telegram
-            // показывалась именно она, а не просто обложка
-            let finalShareUrl = shareUrl;
-            const imageUrl = await uploadCardToR2(dataUrl);
-            if (imageUrl) {
-                const u = new URL(shareUrl);
-                u.searchParams.set('image', imageUrl);
-                finalShareUrl = u.toString();
-            }
+            const finalShareUrl = await getShareUrl(shareUrl, trackPath(track), dataUrl);
 
             if (sharePreviewLoader) sharePreviewLoader.classList.add('hidden');
             if (sharePreviewImg) {
@@ -680,13 +693,7 @@ function initShareFeature() {
             const safeName = safeFileName(album.title, 'release');
             const fileName = `fartify-${safeName}.png`;
 
-            let finalShareUrl = shareUrl;
-            const imageUrl = await uploadCardToR2(dataUrl);
-            if (imageUrl) {
-                const u = new URL(shareUrl);
-                u.searchParams.set('image', imageUrl);
-                finalShareUrl = u.toString();
-            }
+            const finalShareUrl = await getShareUrl(shareUrl, releasePath(album), dataUrl);
 
             if (sharePreviewLoader) sharePreviewLoader.classList.add('hidden');
             if (sharePreviewImg) {
@@ -853,8 +860,7 @@ function initShareFeature() {
                     document.body.classList.remove('share-view-open');
                     document.body.style.paddingBottom = '';
                     shareView.classList.add('hidden');
-                    const releasePath = BASE_PATH + 'release/' + encodeURIComponent(album.title);
-                    safeReplaceState(releasePath);
+                    safeReplaceState(releasePath(album));
                     mainContent.classList.remove('hidden');
                     openModal(album, releaseType);
                     callFitAfterRender();
@@ -990,6 +996,9 @@ function initShareFeature() {
             }
         },
 
+        // Карточка по готовому описанию: ею пользуется tools/build-cards.py
+        card: (config) => generateShareCard(config),
+
         // ★ Публичный генератор карточки трека.
         // Возвращает { dataUrl, colors } — используется на странице артиста.
         generateTrackCard: async (track, album) => {
@@ -1065,7 +1074,7 @@ function initShareFeature() {
             if (!title) {
                 const rel = getRelativePath();
                 const seg = rel.replace(/^\//, '').split('/');
-                if (seg[0] === 'release' && seg[1]) title = decodeURIComponent(seg[1]);
+                if (seg[0] === 'release' && seg[1]) title = findReleaseByPath(decodeURIComponent(seg[1]))?.title;
             }
             if (!title) return;
 
@@ -1073,7 +1082,7 @@ function initShareFeature() {
             if (!album) return;
 
             const type = getAlbumType(album.tracks.length);
-            const expectedPath = BASE_PATH + 'release/' + encodeURIComponent(album.title);
+            const expectedPath = releasePath(album);
             if (window.location.pathname !== expectedPath) {
                 stopGlobalShuffle();
                 openModal(album, type);

@@ -1,0 +1,66 @@
+# Обновляет страницы для поисковиков, ИИ и мессенджеров: about.html, llms.txt, catalog.json,
+# страницы релизов, исполнителей и треков, карточки. Если ничего не изменилось, коммита не будет.
+# Расписание GitHub берёт только из главной ветки, поэтому файл лежит и в main, и в test.
+name: Обновить страницы
+
+on:
+  schedule:
+    - cron: '17 */3 * * *' # каждые три часа
+  workflow_dispatch:
+  push:
+    branches: [test]
+    paths:
+      - index.html
+      - '*.json'
+      - tools/build-*.py
+      - js/share.js
+      - .github/workflows/update-pages.yml
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: update-pages
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: test # отсюда собирается fartify.vip
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/music/
+            !/*.mp3
+
+      - name: Собрать страницы
+        run: |
+          python3 tools/build-pages.py --todo "$RUNNER_TEMP/todo.json"
+          echo "cards=$(python3 -c "import json,sys; print(len(json.load(open(sys.argv[1]))))" "$RUNNER_TEMP/todo.json")" >> "$GITHUB_ENV"
+
+      - name: Нарисовать недостающие карточки
+        if: env.cards != '0'
+        run: |
+          pip install --quiet playwright
+          playwright install --with-deps chromium > /dev/null
+          python3 tools/build-cards.py "$RUNNER_TEMP/todo.json"
+          python3 tools/build-pages.py
+
+      - name: Опубликовать
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add about.html llms.txt catalog.json sitemap.xml guess.html chart.html releases.html release Artist track
+          [ -d cards ] && git add cards
+          if git diff --cached --quiet; then echo 'Ничего не изменилось'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m 'Обновить статистику и страницы'
+          git push origin HEAD:test || { git pull --rebase origin test && git push origin HEAD:test; }
+          # Коммит из этой задачи сам сборку сайта не запускает
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

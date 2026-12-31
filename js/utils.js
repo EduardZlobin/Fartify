@@ -95,6 +95,61 @@ function getRelativePath() {
     return p;
 }
 
+// ---------- Адреса страниц ----------
+// /release/vse-grehi-eduarda-zlobina. По этим адресам лежат готовые страницы для поисковиков
+// и мессенджеров, их делает tools/build-pages.py. Правила здесь и там должны совпадать.
+const SLUG_LETTERS = {
+    а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm',
+    н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sch',
+    ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya', і: 'i', ї: 'yi', є: 'ye', ґ: 'g'
+};
+
+function pageSlug(text) {
+    return String(text || '').toLowerCase()
+        .replace(/[а-яёіїєґ]/g, c => SLUG_LETTERS[c])
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'x';
+}
+
+function artistPath(name) {
+    return BASE_PATH + 'Artist/' + pageSlug(name);
+}
+
+// Одно название у двух исполнителей — добавляем имя
+function releaseSlug(album) {
+    const slug = pageSlug(album.title);
+    const twin = allAlbums.some(a => a.artist !== album.artist && pageSlug(a.title) === slug);
+    return twin ? slug + '-' + pageSlug(album.artist) : slug;
+}
+
+function releasePath(album) {
+    return BASE_PATH + 'release/' + releaseSlug(album);
+}
+
+// Одно название у двух разных треков — добавляем имя файла
+function trackSlug(track) {
+    const slug = pageSlug(track.title);
+    const twin = allAlbums.some(a => a.tracks.some(t => t.file !== track.file && pageSlug(t.title) === slug));
+    return twin ? slug + '-' + pageSlug(track.file.split('/').pop().replace(/\.[^.]+$/, '')) : slug;
+}
+
+function trackPath(track) {
+    return BASE_PATH + 'track/' + trackSlug(track);
+}
+
+// Старые ссылки с полным названием тоже работают
+function findReleaseByPath(name) {
+    return allAlbums.find(a => a.title === name)
+        || allAlbums.find(a => releaseSlug(a) === name)
+        || allAlbums.find(a => pageSlug(a.title) === name)
+        || null;
+}
+
+function findArtistByPath(name) {
+    const album = allAlbums.find(a => a.artist === name) || allAlbums.find(a => pageSlug(a.artist) === name);
+    return album ? album.artist : null;
+}
+
 // ---------- Slug для треков ----------
 function normalizeTrackSlug(str) {
     return String(str || '')

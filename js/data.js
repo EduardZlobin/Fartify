@@ -231,6 +231,11 @@ function toggleBlockedTrack(file) {
 function findTrackBySlug(slug) {
     const target = normalizeTrackSlug(slug);
     if (!target) return null;
+    const plain = pageSlug(slug);
+    for (const album of allAlbums) {
+        const track = plain === slug && album.tracks.find(t => t.title && plain.startsWith(pageSlug(t.title)) && trackSlug(t) === plain);
+        if (track) return { track, album };
+    }
     for (const album of allAlbums) {
         if (!album || !Array.isArray(album.tracks)) continue;
         for (const track of album.tracks) {

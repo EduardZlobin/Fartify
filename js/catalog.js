@@ -220,8 +220,8 @@ function isRouteReady(hasDbData) {
     const name = safeDecode(raw || '');
     if (section === 'profile') return hasDbData; // в кабинете артиста нужны релизы из базы
     if (!name) return true;
-    if (section === 'release') return allAlbums.some(a => a.title === name);
-    if (section === 'Artist') return allAlbums.some(a => a.artist === name);
+    if (section === 'release') return !!findReleaseByPath(name);
+    if (section === 'Artist') return !!findArtistByPath(name);
     if (section === 'track') return !!findTrackBySlug(name);
     if (section === 'playlist') return [...autoPlaylists, ...customPlaylists].some(p => String(p.id) === name);
     return true;

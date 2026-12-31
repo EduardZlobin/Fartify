@@ -36,7 +36,7 @@ function renderArtists(artists) {
     artists.forEach(artist => {
         const card = document.createElement('a');
         card.className = 'artist-card';
-        card.href = BASE_PATH + 'Artist/' + encodeURIComponent(artist.name);
+        card.href = artistPath(artist.name);
         card.innerHTML = `
             <img src="${resolveCoverUrl(artist.cover)}" alt="${escapeHtml(artist.name)}" onerror="this.src='photo/placeholder.jpg'">
             <div class="artist-name">${escapeHtml(artist.name)}</div>
@@ -52,7 +52,7 @@ function buildArtistAlbumCard(album) {
     const isNew = isFreshRelease(album.date);
     const card = document.createElement('a');
     card.className = 'album-card';
-    card.href = BASE_PATH + 'release/' + encodeURIComponent(album.title);
+    card.href = releasePath(album);
     card.dataset.albumTitle = album.title;
     card.dataset.albumArtist = album.artist;
     card.innerHTML = `
@@ -74,8 +74,7 @@ function buildArtistAlbumCard(album) {
 }
 
 function showArtistPage(artistName) {
-    const artistPath = BASE_PATH + 'Artist/' + encodeURIComponent(artistName);
-    safePushState(artistPath);
+    safePushState(artistPath(artistName));
     closeProfilePage();
     __artistPopularExpanded = false;
 

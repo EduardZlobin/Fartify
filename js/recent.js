@@ -58,7 +58,7 @@ function renderRecent() {
 
         const card = document.createElement('a');
         card.className = 'album-card';
-        card.href = BASE_PATH + 'release/' + encodeURIComponent(item.title);
+        card.href = releasePath(item);
         card.dataset.albumTitle = item.title;
         card.dataset.albumArtist = item.artist;
         card.innerHTML = `

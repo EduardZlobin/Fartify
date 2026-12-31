@@ -10,7 +10,7 @@
    "url": "https://fartify.vip/Artist/radiogladoon",
    "releases": 21,
    "tracks": 113,
-   "plays": 169934,
+   "plays": 170162,
    "top_tracks": [
     "Болит Голова",
     "Гладун Пиздун",
@@ -726,14 +726,14 @@
      "title": "Молодой, Богат, Красив",
      "feat": [],
      "duration": "1:05",
-     "plays": 1328,
+     "plays": 1334,
      "url": "https://fartify.vip/track/molodoy-bogat-krasiv"
     },
     {
      "title": "С новым годом на рабочей !",
      "feat": [],
      "duration": "1:04",
-     "plays": 1338,
+     "plays": 1344,
      "url": "https://fartify.vip/track/s-novym-godom-na-rabochey"
     },
     {
@@ -747,39 +747,39 @@
      "title": "Что в сумке?",
      "feat": [],
      "duration": "2:17",
-     "plays": 1206,
+     "plays": 1219,
      "url": "https://fartify.vip/track/chto-v-sumke"
     },
     {
      "title": "Бизнесмен от Бога",
      "feat": [],
      "duration": "2:52",
-     "plays": 1290,
+     "plays": 1306,
      "url": "https://fartify.vip/track/biznesmen-ot-boga"
     },
     {
      "title": "Эксбиционисты",
      "feat": [],
      "duration": "2:38",
-     "plays": 1398,
+     "plays": 1416,
      "url": "https://fartify.vip/track/eksbicionisty"
     },
     {
      "title": "Каждой тваре по гармате",
      "feat": [],
      "duration": "1:32",
-     "plays": 1315,
+     "plays": 1457,
      "url": "https://fartify.vip/track/kazhdoy-tvare-po-garmate"
     },
     {
      "title": "Паздравляба ну прям всех с Новым годом!",
      "feat": [],
      "duration": "1:23",
-     "plays": 316,
+     "plays": 322,
      "url": "https://fartify.vip/track/pazdravlyaba-nu-pryam-vseh-s-novym-godom"
     }
    ],
-   "plays": 10509
+   "plays": 10716
   },
   {
    "title": "Гороховый реактор",
@@ -2318,7 +2318,7 @@
      "title": "Калiтка буде бита",
      "feat": [],
      "duration": "0:30",
-     "plays": 957,
+     "plays": 978,
      "url": "https://fartify.vip/track/kalitka-bude-bita"
     },
     {
@@ -2399,7 +2399,7 @@
      "url": "https://fartify.vip/track/kolybelnaya"
     }
    ],
-   "plays": 6880
+   "plays": 6901
   },
   {
    "title": "Калiтка буде бита",
@@ -2413,11 +2413,11 @@
      "title": "Калiтка буде бита",
      "feat": [],
      "duration": "0:30",
-     "plays": 957,
+     "plays": 978,
      "url": "https://fartify.vip/track/kalitka-bude-bita"
     }
    ],
-   "plays": 957
+   "plays": 978
   },
   {
    "title": "ТЫЦН-ДЫЦН",
@@ -2438,5 +2438,5 @@
    "plays": 2335
   }
  ],
- "updated": "2026-12-31T18:56+02:00"
+ "updated": "2026-12-31T18:58+02:00"
 }

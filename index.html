@@ -6,6 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#090b10">
     <title>Fartify — Слушайте музыку наххер</title>
+    <meta name="description" content="Fartify — бесплатный музыкальный сайт-стриминг с юмористической, пародийной и мемной музыкой: релизы, чарт топ-50, плейлисты, караоке и угадайка.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Fartify">
+    <meta property="og:title" content="Fartify">
+    <meta property="og:description" content="Fartify — бесплатный музыкальный сайт-стриминг с юмористической, пародийной и мемной музыкой: релизы, чарт топ-50, плейлисты, караоке и угадайка.">
+    <meta property="og:url" content="https://fartify.vip/">
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Описание Fartify для ИИ">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Fartify", "alternateName": ["Фартифай", "fartify.vip"], "url": "https://fartify.vip/", "description": "Fartify — бесплатный музыкальный сайт-стриминг с юмористической, пародийной и мемной музыкой: релизы, чарт топ-50, плейлисты, караоке и угадайка.", "inLanguage": "ru"}</script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
 
@@ -47,6 +55,11 @@
     <link rel="stylesheet" href="css/newyear.css">
 </head>
 <body>
+    <noscript>
+        <h1>Fartify</h1>
+        <p>Fartify — бесплатный музыкальный сайт-стриминг с юмористической, пародийной и мемной музыкой: релизы, чарт топ-50, плейлисты, караоке и угадайка.</p>
+        <p>Плееру нужен JavaScript. Описание проекта, чарт, исполнители и все релизы текстом: <a href="/about.html">О проекте Fartify</a>.</p>
+    </noscript>
     <div id="bg-layer1" class="bg-layer"></div>
     <div id="bg-layer2" class="bg-layer"></div>
 
@@ -250,6 +263,8 @@
                     <div class="sponsors-marquee-track" id="sponsors-marquee-track"></div>
                 </div>
             </section>
+
+            <a class="about-link" href="/about.html" target="_blank" rel="noopener">О проекте</a>
 
         </div>
 
@@ -624,6 +639,7 @@
                 <div class="lyrics-now-text">
                     <div id="lyrics-now-title" class="lyrics-now-title">Название трека</div>
                     <div id="lyrics-now-artist" class="lyrics-now-artist">Исполнитель</div>
+                    <div id="lyrics-now-plays" class="lyrics-now-plays"></div>
                 </div>
                 <div class="lyrics-now-actions">
                     <button id="lyrics-fav-btn" class="lyrics-action-btn" type="button" title="В избранное" aria-label="В избранное">

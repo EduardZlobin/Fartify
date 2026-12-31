@@ -133,7 +133,7 @@ function restorePlayerFromState() {
             });
         }
 
-        audio.volume = state.volume || 0.7;
+        audio.volume = isPhone() ? 1 : state.volume || 0.7;
         updateVolumeUI();
         updatePlayPauseIcon(false);
 

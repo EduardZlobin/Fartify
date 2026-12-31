@@ -231,7 +231,7 @@ function showPlaylistModal(config) {
 
         let rowHTML = `<span class="track-num">${index + 1}</span>`;
         rowHTML += `<img class="track-cover" src="${resolveCoverUrl(track.cover)}" alt="" onerror="this.style.display='none'">`;
-            rowHTML += `<div class="track-title-col"><span>${escapeHtml(track.title)}</span><span class="track-artist">${formatTrackArtistsHtml(track.file, track.artist)}</span></div>`;
+            rowHTML += `<div class="track-title-col"><span>${escapeHtml(track.title)}</span><span class="track-sub"><span class="track-artist">${formatTrackArtistsHtml(track.file, track.artist)}</span>${trackPlaysNote(track)}</span></div>`;
         if (showAlbum) rowHTML += `<span class="track-album">${track.albumTitle || ''}</span>`;
         if (showPlays) rowHTML += `<span class="track-plays">${track.plays || ''}</span>`;
         if (showDate) rowHTML += `<span class="track-date-added">${track.dateAdded || ''}</span>`;

@@ -93,6 +93,7 @@ body.lyrics-open .modal { right: var(--lyrics-width); }
 .track-title-col > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .track-title-col > span:first-child { font-weight: 600; }
 .track-artist, .track-artist-sub { font-size: 13px; color: var(--dim); }
+.track-plays-note, .lyrics-now-plays { display: none; } /* только на телефоне, см. mobile.css */
 .track-album, .track-plays, .track-date-added, .track-duration { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums; }
 .track-row .favorite-btn { color: var(--faint); }
 .track-row .favorite-btn.active { color: var(--ice); }

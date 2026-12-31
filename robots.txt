@@ -1,0 +1,7 @@
+# Fartify открыт для поисковиков и ИИ.
+# Описание проекта: https://fartify.vip/about.html, коротко для ИИ: https://fartify.vip/llms.txt
+User-agent: *
+Content-Signal: search=yes, ai-input=yes
+Allow: /
+
+Sitemap: https://fartify.vip/sitemap.xml

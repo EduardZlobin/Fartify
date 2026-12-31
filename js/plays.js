@@ -284,6 +284,12 @@ function getPlayCount(track) {
     return Number(track.plays) || 0;
 }
 
+// Прослушивания под названием трека: видны только на телефоне, на компьютере для них есть столбец
+function trackPlaysNote(track) {
+    const count = (track && __playCounts && __playCounts[track.file]) || parsePlaysVal(track && track.plays);
+    return count ? `<span class="track-plays-note" title="Прослушивания">${count.toLocaleString('ru-RU')}</span>` : '';
+}
+
 window.getPersonalStats = getPersonalStats;
 window.getPlayCount = getPlayCount;
 window.loadPlayCounts = loadPlayCounts;

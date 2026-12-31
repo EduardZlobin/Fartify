@@ -12,6 +12,11 @@ function getPauseSvg(size) {
 }
 
 // ---------- Экранирование ----------
+// Телефон, в том числе повёрнутый набок. Те же условия, что в css/mobile.css
+function isPhone() {
+    return window.matchMedia('(max-width: 768px), (pointer: coarse) and (max-height: 500px)').matches;
+}
+
 function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'

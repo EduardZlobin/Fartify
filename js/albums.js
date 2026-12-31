@@ -173,7 +173,7 @@ function openModal(album, type) {
                 <span class="track-num">${index + 1}</span>
                 <div class="track-title-col">
                     <span class="track-title-main">${escapeHtml(track.title)}</span>
-                    <span class="track-artist-sub">${escapeHtml(formatTrackArtists(track.file, album.artist))}</span>
+                    <span class="track-sub"><span class="track-artist-sub">${escapeHtml(formatTrackArtists(track.file, album.artist))}</span>${trackPlaysNote(track)}</span>
                 </div>
                 <span class="track-plays">${track.plays || ''}</span>
             <span class="track-duration">${track.duration || ''}</span>

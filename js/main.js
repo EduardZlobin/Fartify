@@ -20,9 +20,11 @@ document.addEventListener('DOMContentLoaded', () => {
     initSidebar();
     initMobile();
     initModalTextFit();
+    // Приложение для Android открывает по любому адресу сам плеер, поэтому ссылка там не нужна
+    if (window.FartifyNative) document.querySelector('.about-link')?.remove();
 
     // 2. Общие настройки плеера
-    audio.volume = 0.7;
+    audio.volume = isPhone() ? 1 : 0.7; // на телефоне громкость меняют кнопками самого телефона
     updateVolumeUI();
 
     // 3. Локальные данные

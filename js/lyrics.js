@@ -45,6 +45,11 @@ function updateLyricsNowPlaying(track) {
         );
         lyricsNowArtist.title = 'Открыть профиль';
     }
+    const nowPlays = document.getElementById('lyrics-now-plays');
+    if (nowPlays) {
+        const count = getPlayCount(track);
+        nowPlays.textContent = count ? `Прослушивания: ${count.toLocaleString('ru-RU')}` : '';
+    }
 
     // Синхронизация сердечка в сайдбаре с избранным
     const lyricsFavBtn = document.getElementById('lyrics-fav-btn');

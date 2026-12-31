@@ -212,7 +212,7 @@ function renderArtistPopularTracks(artistName, topTracks, artistAlbums, avatarFi
                 <span class="track-num">${idx + 1}</span>
                 <div class="track-title-col">
                     <span class="track-title-main">${escapeHtml(track.title || '')}</span>
-                    <span class="track-artist-sub">${artistsHtml}</span>
+                    <span class="track-sub"><span class="track-artist-sub">${artistsHtml}</span>${trackPlaysNote(track)}</span>
                 </div>
                 <span class="track-plays">${playsText}</span>
                 <span class="track-duration">${escapeHtml(track.duration || '')}</span>

@@ -1,0 +1,2056 @@
+{
+ "name": "Fartify",
+ "url": "https://fartify.vip/",
+ "description": "Fartify — бесплатный музыкальный сайт-стриминг с юмористической, пародийной и мемной музыкой. Здесь выходят собственные релизы авторов Fartify: песни-шутки, пародии, фонк и новогодние выпуски, в основном на русском и украинском.",
+ "notice": "Песни на Fartify шуточные. Герои песен и события в них — часть юмора, это не факты о реальных людях. Некоторые имена исполнителей совпадают с именами известных людей: страницы на Fartify не являются их официальными страницами.",
+ "counter_meaning": "Число прослушиваний на Fartify — это сумма секунд, которые вошедшие в аккаунт слушатели провели за треком, а не количество запусков. Поэтому сравнивать его с цифрами других сервисов нельзя.",
+ "updated": "2026-12-31",
+ "track_count": 169,
+ "artists": [
+  {
+   "name": "RadioGladoon",
+   "url": "https://fartify.vip/Artist/RadioGladoon",
+   "tracks": 113,
+   "counter": 169934,
+   "releases": 21,
+   "top_tracks": [
+    "Болит Голова",
+    "Гладун Пиздун",
+    "Гармата Гладун"
+   ]
+  },
+  {
+   "name": "ГоzZаказ (ОПГ MUSIC)",
+   "url": "https://fartify.vip/Artist/%D0%93%D0%BEzZ%D0%B0%D0%BA%D0%B0%D0%B7%20%28%D0%9E%D0%9F%D0%93%20MUSIC%29",
+   "tracks": 25,
+   "counter": 25141,
+   "releases": 4,
+   "top_tracks": [
+    "Дальнобой крутий! (PER. DEL REMIX)",
+    "Инвалид с детства",
+    "Подлая музыка на Батюка"
+   ]
+  },
+  {
+   "name": "Вонючий ловелас",
+   "url": "https://fartify.vip/Artist/%D0%92%D0%BE%D0%BD%D1%8E%D1%87%D0%B8%D0%B9%20%D0%BB%D0%BE%D0%B2%D0%B5%D0%BB%D0%B0%D1%81",
+   "tracks": 15,
+   "counter": 15690,
+   "releases": 4,
+   "top_tracks": [
+    "Гоблин из Вращенец",
+    "Звук Какахи",
+    "Звук Какахи (sad remix)"
+   ]
+  },
+  {
+   "name": "Дима Гладун",
+   "url": "https://fartify.vip/Artist/%D0%94%D0%B8%D0%BC%D0%B0%20%D0%93%D0%BB%D0%B0%D0%B4%D1%83%D0%BD",
+   "tracks": 3,
+   "counter": 8923,
+   "releases": 3,
+   "top_tracks": [
+    "Кто убил Злобина? (prod. by Вонючий Ловелас)",
+    "Дальнобой крутий!",
+    "ZLObnaya roja (prod. by Вонючий ловелас)"
+   ]
+  },
+  {
+   "name": "Vasilich",
+   "url": "https://fartify.vip/Artist/Vasilich",
+   "tracks": 7,
+   "counter": 8404,
+   "releases": 3,
+   "top_tracks": [
+    "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
+    "Lay-lay (b.y Fizuk БАССI+ПОВIЛЬНО)",
+    "Kolotushka (b.y Fizuk,gladoon БАССI)"
+   ]
+  },
+  {
+   "name": "БОРИК",
+   "url": "https://fartify.vip/Artist/%D0%91%D0%9E%D0%A0%D0%98%D0%9A",
+   "tracks": 1,
+   "counter": 2335,
+   "releases": 1,
+   "top_tracks": [
+    "ТЫЦН-ДЫЦН"
+   ]
+  },
+  {
+   "name": "Гарик Харламов",
+   "url": "https://fartify.vip/Artist/%D0%93%D0%B0%D1%80%D0%B8%D0%BA%20%D0%A5%D0%B0%D1%80%D0%BB%D0%B0%D0%BC%D0%BE%D0%B2",
+   "tracks": 1,
+   "counter": 974,
+   "releases": 1,
+   "top_tracks": [
+    "Я Гарик Харламов"
+   ]
+  },
+  {
+   "name": "MC Zelya",
+   "url": "https://fartify.vip/Artist/MC%20Zelya",
+   "tracks": 1,
+   "counter": 831,
+   "releases": 1,
+   "top_tracks": [
+    "2CAP"
+   ]
+  },
+  {
+   "name": "Паша Техник",
+   "url": "https://fartify.vip/Artist/%D0%9F%D0%B0%D1%88%D0%B0%20%D0%A2%D0%B5%D1%85%D0%BD%D0%B8%D0%BA",
+   "tracks": 1,
+   "counter": 752,
+   "releases": 1,
+   "top_tracks": [
+    "Я вернувся"
+   ]
+  },
+  {
+   "name": "Claude",
+   "url": "https://fartify.vip/Artist/Claude",
+   "tracks": 2,
+   "counter": 531,
+   "releases": 2,
+   "top_tracks": [
+    "Гороховый реактор",
+    "Без ушей"
+   ]
+  }
+ ],
+ "top_tracks": [
+  {
+   "title": "Болит Голова",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Болит Голова",
+   "duration": "2:30",
+   "counter": 10905
+  },
+  {
+   "title": "Гладун Пиздун",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Гладун под ЛСД",
+   "duration": "0:30",
+   "counter": 6797
+  },
+  {
+   "title": "Гоблин из Вращенец",
+   "artist": "Вонючий ловелас",
+   "feat": [],
+   "release": "Исихия Гладуна",
+   "duration": "2:04",
+   "counter": 6360
+  },
+  {
+   "title": "Дальнобой крутий! (PER. DEL REMIX)",
+   "artist": "ГоzZаказ (ОПГ MUSIC)",
+   "feat": [
+    "Дима Гладун"
+   ],
+   "release": "3Gladoon3 feat Deluxe",
+   "duration": "1:54",
+   "counter": 5398
+  },
+  {
+   "title": "Гармата Гладун",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Инвалиды с детства 2",
+   "duration": "1:37",
+   "counter": 5277
+  },
+  {
+   "title": "Кто убил Злобина? (prod. by Вонючий Ловелас)",
+   "artist": "Дима Гладун",
+   "feat": [
+    "Вонючий ловелас"
+   ],
+   "release": "Кто убил Злобина?",
+   "duration": "9:42",
+   "counter": 4757
+  },
+  {
+   "title": "Вокруг Гладуны",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Вокруг Гладуны",
+   "duration": "3:34",
+   "counter": 4149
+  },
+  {
+   "title": "Гомер выпустил Баратов (Эдику пиздец)",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Инвалиды с детства 2",
+   "duration": "2:39",
+   "counter": 3907
+  },
+  {
+   "title": "Марсиане",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Все грехи Эдуарда Злобина",
+   "duration": "2:30",
+   "counter": 3364
+  },
+  {
+   "title": "Решетников на службе",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Инвалиды с детства 2",
+   "duration": "3:22",
+   "counter": 3336
+  },
+  {
+   "title": "Дальнобой крутий!",
+   "artist": "Дима Гладун",
+   "feat": [],
+   "release": "Дальнобой крутий!",
+   "duration": "2:29",
+   "counter": 3058
+  },
+  {
+   "title": "Доставка от Гладуна (ИИ)",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Бог Грома И Вони",
+   "duration": "3:16",
+   "counter": 3055
+  },
+  {
+   "title": "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
+   "artist": "Vasilich",
+   "feat": [],
+   "release": "Krasavchik",
+   "duration": "1:49",
+   "counter": 3030
+  },
+  {
+   "title": "Насмеши Смешного",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Хунта с Хухры",
+   "duration": "2:44",
+   "counter": 2986
+  },
+  {
+   "title": "Воистину воскрес!",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Бог Грома И Вони",
+   "duration": "3:17",
+   "counter": 2713
+  },
+  {
+   "title": "Всех паздравляба !",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Все грехи Эдуарда Злобина",
+   "duration": "2:35",
+   "counter": 2660
+  },
+  {
+   "title": "Не плачь Физрук",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "POXER&NAXER",
+   "duration": "1:17",
+   "counter": 2641
+  },
+  {
+   "title": "Кресло/Кулачек",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Кресло/Кулачек",
+   "duration": "2:15",
+   "counter": 2622
+  },
+  {
+   "title": "Додому бiстро 2",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Хунта с Хухры",
+   "duration": "2:44",
+   "counter": 2619
+  },
+  {
+   "title": "Шайтан Гладун",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Хунта с Хухры",
+   "duration": "2:14",
+   "counter": 2593
+  },
+  {
+   "title": "Эдюарды",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Хунта с Хухры",
+   "duration": "2:51",
+   "counter": 2525
+  },
+  {
+   "title": "Дорогие Джинсы",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Все грехи Эдуарда Злобина",
+   "duration": "1:42",
+   "counter": 2466
+  },
+  {
+   "title": "Эдик intro Vakho prod. (iblan MIX)",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Все грехи Эдуарда Злобина",
+   "duration": "2:27",
+   "counter": 2440
+  },
+  {
+   "title": "ТЫЦН-ДЫЦН",
+   "artist": "БОРИК",
+   "feat": [],
+   "release": "ТЫЦН-ДЫЦН",
+   "duration": "0:30",
+   "counter": 2335
+  },
+  {
+   "title": "Кто не скачет",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Инвалиды с детства 2",
+   "duration": "3:14",
+   "counter": 2290
+  },
+  {
+   "title": "Инвалид с детства",
+   "artist": "ГоzZаказ (ОПГ MUSIC)",
+   "feat": [],
+   "release": "3Gladoon3 feat Deluxe",
+   "duration": "1:40",
+   "counter": 2276
+  },
+  {
+   "title": "Эдуард дровосек",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Хунта с Хухры",
+   "duration": "2:31",
+   "counter": 2199
+  },
+  {
+   "title": "Вахо злий на мене!",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Инвалиды с детства 2",
+   "duration": "2:25",
+   "counter": 2198
+  },
+  {
+   "title": "Мазелов (ИИ)",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Бог Грома И Вони",
+   "duration": "3:29",
+   "counter": 2148
+  },
+  {
+   "title": "SIX SEVEN",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "SIX SEVEN",
+   "duration": "0:47",
+   "counter": 2138
+  },
+  {
+   "title": "Эдик плачет",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Эдик плачет",
+   "duration": "2:29",
+   "counter": 2138
+  },
+  {
+   "title": "Эдь прикупил огромный байк",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Все грехи Эдуарда Злобина",
+   "duration": "2:17",
+   "counter": 2111
+  },
+  {
+   "title": "Подлая музыка на Батюка",
+   "artist": "ГоzZаказ (ОПГ MUSIC)",
+   "feat": [],
+   "release": "3Gladoon3 feat Deluxe",
+   "duration": "1:41",
+   "counter": 2103
+  },
+  {
+   "title": "Движуха",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Хунта с Хухры",
+   "duration": "1:56",
+   "counter": 2043
+  },
+  {
+   "title": "Эдик возьми телефон",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Хунта с Хухры",
+   "duration": "2:05",
+   "counter": 2039
+  },
+  {
+   "title": "Здравствуй Эдик в облаках",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Бог Грома И Вони",
+   "duration": "2:21",
+   "counter": 2016
+  },
+  {
+   "title": "Lay-lay (b.y Fizuk БАССI+ПОВIЛЬНО)",
+   "artist": "Vasilich",
+   "feat": [],
+   "release": "Бассуха в Фольцвагене",
+   "duration": "2:24",
+   "counter": 1955
+  },
+  {
+   "title": "Эдик любит, ты смирись",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Все грехи Эдуарда Злобина",
+   "duration": "1:59",
+   "counter": 1950
+  },
+  {
+   "title": "Привет сосед",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Привет сосед",
+   "duration": "1:16",
+   "counter": 1940
+  },
+  {
+   "title": "Патрик Бейтман из Атырки",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Инвалиды с детства 2",
+   "duration": "2:53",
+   "counter": 1896
+  },
+  {
+   "title": "Танцуй Пахметолаг!",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Хунта с Хухры",
+   "duration": "2:20",
+   "counter": 1885
+  },
+  {
+   "title": "Бог со мной",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Все грехи Эдуарда Злобина",
+   "duration": "3:03",
+   "counter": 1870
+  },
+  {
+   "title": "Эдика подставили",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Все грехи Эдуарда Злобина",
+   "duration": "2:19",
+   "counter": 1845
+  },
+  {
+   "title": "Любовный треугольник",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Инвалиды с детства 2",
+   "duration": "3:09",
+   "counter": 1843
+  },
+  {
+   "title": "Санта Клаус",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Тупица по имени Гладун (Новогодний выпуск)",
+   "duration": "2:02",
+   "counter": 1805
+  },
+  {
+   "title": "Турбо срака",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Инвалиды с детства 2",
+   "duration": "2:20",
+   "counter": 1803
+  },
+  {
+   "title": "ГЛАДУНЬКО",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "ГЛАДУНЬКО",
+   "duration": "1:48",
+   "counter": 1800
+  },
+  {
+   "title": "Гладун толкин",
+   "artist": "ГоzZаказ (ОПГ MUSIC)",
+   "feat": [],
+   "release": "3Gladoon3 feat Deluxe",
+   "duration": "1:34",
+   "counter": 1755
+  },
+  {
+   "title": "Мне похуй на фiзру",
+   "artist": "ГоzZаказ (ОПГ MUSIC)",
+   "feat": [],
+   "release": "2Gladoon2 feat Deluxe",
+   "duration": "1:46",
+   "counter": 1726
+  },
+  {
+   "title": "В Хухре Хунта",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Хунта с Хухры",
+   "duration": "2:06",
+   "counter": 1717
+  }
+ ],
+ "releases": [
+  {
+   "title": "Тупица по имени Гладун: Новогодний выпуск. Часть 2",
+   "artist": "RadioGladoon",
+   "type": "Альбом",
+   "date": "2026-12-31",
+   "url": "https://fartify.vip/release/%D0%A2%D1%83%D0%BF%D0%B8%D1%86%D0%B0%20%D0%BF%D0%BE%20%D0%B8%D0%BC%D0%B5%D0%BD%D0%B8%20%D0%93%D0%BB%D0%B0%D0%B4%D1%83%D0%BD%3A%20%D0%9D%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE%D0%B4%D0%BD%D0%B8%D0%B9%20%D0%B2%D1%8B%D0%BF%D1%83%D1%81%D0%BA.%20%D0%A7%D0%B0%D1%81%D1%82%D1%8C%202",
+   "tracks": [
+    {
+     "title": "Я краще тебе в компах шарю",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 351
+    },
+    {
+     "title": "Эдик Шмэдiк на робочiй",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 240
+    },
+    {
+     "title": "Полный рот",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 216
+    },
+    {
+     "title": "Петренко VIP",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 342
+    },
+    {
+     "title": "Молодой, Богат, Красив",
+     "feat": [],
+     "duration": "1:05",
+     "counter": 1328
+    },
+    {
+     "title": "С новым годом на рабочей !",
+     "feat": [],
+     "duration": "1:04",
+     "counter": 1338
+    },
+    {
+     "title": "Новогодняя 2026-2027",
+     "feat": [],
+     "duration": "2:40",
+     "counter": 1169
+    },
+    {
+     "title": "Что в сумке?",
+     "feat": [],
+     "duration": "2:17",
+     "counter": 1206
+    },
+    {
+     "title": "Бизнесмен от Бога",
+     "feat": [],
+     "duration": "2:52",
+     "counter": 1290
+    },
+    {
+     "title": "Эксбиционисты",
+     "feat": [],
+     "duration": "2:38",
+     "counter": 1398
+    },
+    {
+     "title": "Каждой тваре по гармате",
+     "feat": [],
+     "duration": "1:32",
+     "counter": 1315
+    },
+    {
+     "title": "Паздравляба ну прям всех с Новым годом!",
+     "feat": [],
+     "duration": "1:23",
+     "counter": 316
+    }
+   ],
+   "counter": 10509
+  },
+  {
+   "title": "Гороховый реактор",
+   "artist": "Claude",
+   "type": "Сингл",
+   "date": "2026-12-29",
+   "url": "https://fartify.vip/release/%D0%93%D0%BE%D1%80%D0%BE%D1%85%D0%BE%D0%B2%D1%8B%D0%B9%20%D1%80%D0%B5%D0%B0%D0%BA%D1%82%D0%BE%D1%80",
+   "tracks": [
+    {
+     "title": "Гороховый реактор",
+     "feat": [],
+     "duration": "2:06",
+     "counter": 404
+    }
+   ],
+   "counter": 404
+  },
+  {
+   "title": "Без ушей",
+   "artist": "Claude",
+   "type": "Сингл",
+   "date": "2026-12-29",
+   "url": "https://fartify.vip/release/%D0%91%D0%B5%D0%B7%20%D1%83%D1%88%D0%B5%D0%B9",
+   "tracks": [
+    {
+     "title": "Без ушей",
+     "feat": [],
+     "duration": "1:29",
+     "counter": 127
+    }
+   ],
+   "counter": 127
+  },
+  {
+   "title": "Bez prav na volkswagen",
+   "artist": "Vasilich",
+   "type": "Сингл",
+   "date": "2026-12-29",
+   "url": "https://fartify.vip/release/Bez%20prav%20na%20volkswagen",
+   "tracks": [
+    {
+     "title": "Bez prava na BASS (b.y Fizuk СЛАБIНЬКI БАССI)",
+     "feat": [],
+     "duration": "1:58",
+     "counter": 676
+    }
+   ],
+   "counter": 676
+  },
+  {
+   "title": "Звук Какахи",
+   "artist": "Вонючий ловелас",
+   "type": "Макси-сингл",
+   "date": "2026-12-15",
+   "url": "https://fartify.vip/release/%D0%97%D0%B2%D1%83%D0%BA%20%D0%9A%D0%B0%D0%BA%D0%B0%D1%85%D0%B8",
+   "tracks": [
+    {
+     "title": "Звук Какахи",
+     "feat": [],
+     "duration": "2:22",
+     "counter": 1671
+    },
+    {
+     "title": "Звук Какахи (sad remix)",
+     "feat": [],
+     "duration": "2:29",
+     "counter": 1322
+    }
+   ],
+   "counter": 2993
+  },
+  {
+   "title": "Krasavchik",
+   "artist": "Vasilich",
+   "type": "Сингл",
+   "date": "2026-12-08",
+   "url": "https://fartify.vip/release/Krasavchik%20",
+   "tracks": [
+    {
+     "title": "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
+     "feat": [],
+     "duration": "1:49",
+     "counter": 3030
+    }
+   ],
+   "counter": 3030
+  },
+  {
+   "title": "2CAP",
+   "artist": "MC Zelya",
+   "type": "Сингл",
+   "date": "2026-12-08",
+   "url": "https://fartify.vip/release/2CAP",
+   "tracks": [
+    {
+     "title": "2CAP",
+     "feat": [],
+     "duration": "0:50",
+     "counter": 831
+    }
+   ],
+   "counter": 831
+  },
+  {
+   "title": "Бассуха в Фольцвагене",
+   "artist": "Vasilich",
+   "type": "EP",
+   "date": "2026-12-07",
+   "url": "https://fartify.vip/release/%D0%91%D0%B0%D1%81%D1%81%D1%83%D1%85%D0%B0%20%D0%B2%20%D0%A4%D0%BE%D0%BB%D1%8C%D1%86%D0%B2%D0%B0%D0%B3%D0%B5%D0%BD%D0%B5%20",
+   "tracks": [
+    {
+     "title": "Lay-lay (b.y Fizuk БАССI+ПОВIЛЬНО)",
+     "feat": [],
+     "duration": "2:24",
+     "counter": 1955
+    },
+    {
+     "title": "Ne zavaj'ay (b.y Fizuk БАССI ПIЗДА)",
+     "feat": [],
+     "duration": "0:59",
+     "counter": 727
+    },
+    {
+     "title": "Kolotushka (b.y Fizuk,gladoon БАССI)",
+     "feat": [],
+     "duration": "1:05",
+     "counter": 1011
+    },
+    {
+     "title": "Burd'skoe (b.y Fizuk,Peter БАССI)",
+     "feat": [],
+     "duration": "0:52",
+     "counter": 974
+    },
+    {
+     "title": "Outro (b.y EduardTheCreator)",
+     "feat": [],
+     "duration": "0:08",
+     "counter": 31
+    }
+   ],
+   "counter": 4698
+  },
+  {
+   "title": "Я Гарик Харламов",
+   "artist": "Гарик Харламов",
+   "type": "Сингл",
+   "date": "2026-12-06",
+   "url": "https://fartify.vip/release/%D0%AF%20%D0%93%D0%B0%D1%80%D0%B8%D0%BA%20%D0%A5%D0%B0%D1%80%D0%BB%D0%B0%D0%BC%D0%BE%D0%B2",
+   "tracks": [
+    {
+     "title": "Я Гарик Харламов",
+     "feat": [],
+     "duration": "1:36",
+     "counter": 974
+    }
+   ],
+   "counter": 974
+  },
+  {
+   "title": "3Gladoon3 feat Deluxe",
+   "artist": "ГоzZаказ (ОПГ MUSIC)",
+   "type": "EP",
+   "date": "2026-12-06",
+   "url": "https://fartify.vip/release/3Gladoon3%20feat%20Deluxe",
+   "tracks": [
+    {
+     "title": "Инвалид с детства",
+     "feat": [],
+     "duration": "1:40",
+     "counter": 2276
+    },
+    {
+     "title": "Повбивать",
+     "feat": [],
+     "duration": "2:00",
+     "counter": 1567
+    },
+    {
+     "title": "Подлая музыка на Батюка",
+     "feat": [],
+     "duration": "1:41",
+     "counter": 2103
+    },
+    {
+     "title": "Я люблю Бога",
+     "feat": [],
+     "duration": "0:42",
+     "counter": 469
+    },
+    {
+     "title": "Дальнобой крутий! (PER. DEL REMIX)",
+     "feat": [
+      "Дима Гладун"
+     ],
+     "duration": "1:54",
+     "counter": 5398
+    },
+    {
+     "title": "Гладун толкин",
+     "feat": [],
+     "duration": "1:34",
+     "counter": 1755
+    },
+    {
+     "title": "Физрук на взводеы",
+     "feat": [],
+     "duration": "0:56",
+     "counter": 474
+    }
+   ],
+   "counter": 14042
+  },
+  {
+   "title": "ZLObnaya roja",
+   "artist": "Дима Гладун",
+   "type": "Сингл",
+   "date": "2026-12-04",
+   "url": "https://fartify.vip/release/ZLObnaya%20roja",
+   "tracks": [
+    {
+     "title": "ZLObnaya roja (prod. by Вонючий ловелас)",
+     "feat": [
+      "Вонючий ловелас"
+     ],
+     "duration": "2:00",
+     "counter": 1108
+    }
+   ],
+   "counter": 1108
+  },
+  {
+   "title": "Кто убил Злобина?",
+   "artist": "Дима Гладун",
+   "type": "Сингл",
+   "date": "2026-11-28",
+   "url": "https://fartify.vip/release/%D0%9A%D1%82%D0%BE%20%D1%83%D0%B1%D0%B8%D0%BB%20%D0%97%D0%BB%D0%BE%D0%B1%D0%B8%D0%BD%D0%B0%3F",
+   "tracks": [
+    {
+     "title": "Кто убил Злобина? (prod. by Вонючий Ловелас)",
+     "feat": [
+      "Вонючий ловелас"
+     ],
+     "duration": "9:42",
+     "counter": 4757
+    }
+   ],
+   "counter": 4757
+  },
+  {
+   "title": "Дальнобой крутий!",
+   "artist": "Дима Гладун",
+   "type": "Сингл",
+   "date": "2026-11-10",
+   "url": "https://fartify.vip/release/%D0%94%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B1%D0%BE%D0%B9%20%D0%BA%D1%80%D1%83%D1%82%D0%B8%D0%B9%21",
+   "tracks": [
+    {
+     "title": "Дальнобой крутий!",
+     "feat": [],
+     "duration": "2:29",
+     "counter": 3058
+    }
+   ],
+   "counter": 3058
+  },
+  {
+   "title": "Бог Грома И Вони",
+   "artist": "RadioGladoon",
+   "type": "Альбом",
+   "date": "2026-11-10",
+   "url": "https://fartify.vip/release/%D0%91%D0%BE%D0%B3%20%D0%93%D1%80%D0%BE%D0%BC%D0%B0%20%D0%98%20%D0%92%D0%BE%D0%BD%D0%B8",
+   "tracks": [
+    {
+     "title": "На Диком Запахе",
+     "feat": [],
+     "duration": "3:30",
+     "counter": 1119
+    },
+    {
+     "title": "Доставка от Гладуна (ИИ)",
+     "feat": [],
+     "duration": "3:16",
+     "counter": 3055
+    },
+    {
+     "title": "Астральный Эдуард (ИИ)",
+     "feat": [],
+     "duration": "2:55",
+     "counter": 1264
+    },
+    {
+     "title": "Мазелов (ИИ)",
+     "feat": [],
+     "duration": "3:29",
+     "counter": 2148
+    },
+    {
+     "title": "Песня запрещённая во всём мире",
+     "feat": [],
+     "duration": "2:31",
+     "counter": 1385
+    },
+    {
+     "title": "Воистину воскрес!",
+     "feat": [],
+     "duration": "3:17",
+     "counter": 2713
+    },
+    {
+     "title": "Эдик дрифтанул",
+     "feat": [],
+     "duration": "2:32",
+     "counter": 1320
+    },
+    {
+     "title": "Эдик плачет",
+     "feat": [],
+     "duration": "2:29",
+     "counter": 2138
+    },
+    {
+     "title": "Сказка про горох",
+     "feat": [],
+     "duration": "2:15",
+     "counter": 1327
+    },
+    {
+     "title": "Бог Грома И Вони",
+     "feat": [],
+     "duration": "2:58",
+     "counter": 1206
+    },
+    {
+     "title": "На майдане в сарафане",
+     "feat": [],
+     "duration": "2:13",
+     "counter": 913
+    },
+    {
+     "title": "Здравствуй Эдик в облаках",
+     "feat": [],
+     "duration": "2:21",
+     "counter": 2016
+    },
+    {
+     "title": "Гороховая пушка",
+     "feat": [],
+     "duration": "1:40",
+     "counter": 915
+    },
+    {
+     "title": "Случай в Белом доме",
+     "feat": [],
+     "duration": "2:15",
+     "counter": 1425
+    }
+   ],
+   "counter": 22944
+  },
+  {
+   "title": "Эдик плачет",
+   "artist": "RadioGladoon",
+   "type": "Сингл",
+   "date": "2026-11-04",
+   "url": "https://fartify.vip/release/%D0%AD%D0%B4%D0%B8%D0%BA%20%D0%BF%D0%BB%D0%B0%D1%87%D0%B5%D1%82",
+   "tracks": [
+    {
+     "title": "Эдик плачет",
+     "feat": [],
+     "duration": "2:29",
+     "counter": 2138
+    }
+   ],
+   "counter": 2138
+  },
+  {
+   "title": "сектор зазы",
+   "artist": "Вонючий ловелас",
+   "type": "Сингл",
+   "date": "2026-10-20",
+   "url": "https://fartify.vip/release/%D1%81%D0%B5%D0%BA%D1%82%D0%BE%D1%80%20%D0%B7%D0%B0%D0%B7%D1%8B",
+   "tracks": [
+    {
+     "title": "сектор зазы",
+     "feat": [],
+     "duration": "1:42",
+     "counter": 370
+    }
+   ],
+   "counter": 370
+  },
+  {
+   "title": "Хроники ДЕБИЛОВ",
+   "artist": "RadioGladoon",
+   "type": "EP",
+   "date": "2026-10-15",
+   "url": "https://fartify.vip/release/%D0%A5%D1%80%D0%BE%D0%BD%D0%B8%D0%BA%D0%B8%20%D0%94%D0%95%D0%91%D0%98%D0%9B%D0%9E%D0%92",
+   "tracks": [
+    {
+     "title": "Chevrolet Tractor",
+     "feat": [],
+     "duration": "2:12",
+     "counter": 1085
+    },
+    {
+     "title": "200 в час",
+     "feat": [],
+     "duration": "2:53",
+     "counter": 912
+    },
+    {
+     "title": "нИГИЛист",
+     "feat": [],
+     "duration": "2:56",
+     "counter": 527
+    },
+    {
+     "title": "Омайгад",
+     "feat": [],
+     "duration": "3:19",
+     "counter": 658
+    },
+    {
+     "title": "Дабстеп молитва",
+     "feat": [],
+     "duration": "2:07",
+     "counter": 931
+    }
+   ],
+   "counter": 4113
+  },
+  {
+   "title": "Вокруг Гладуны",
+   "artist": "RadioGladoon",
+   "type": "Сингл",
+   "date": "2026-10-05",
+   "url": "https://fartify.vip/release/%D0%92%D0%BE%D0%BA%D1%80%D1%83%D0%B3%20%D0%93%D0%BB%D0%B0%D0%B4%D1%83%D0%BD%D1%8B",
+   "tracks": [
+    {
+     "title": "Вокруг Гладуны",
+     "feat": [],
+     "duration": "3:34",
+     "counter": 4149
+    }
+   ],
+   "counter": 4149
+  },
+  {
+   "title": "Хунта с Хухры",
+   "artist": "RadioGladoon",
+   "type": "Альбом",
+   "date": "2026-10-03",
+   "url": "https://fartify.vip/release/%D0%A5%D1%83%D0%BD%D1%82%D0%B0%20%D1%81%20%D0%A5%D1%83%D1%85%D1%80%D1%8B",
+   "tracks": [
+    {
+     "title": "В Хухре Хунта",
+     "feat": [],
+     "duration": "2:06",
+     "counter": 1717
+    },
+    {
+     "title": "Движуха",
+     "feat": [],
+     "duration": "1:56",
+     "counter": 2043
+    },
+    {
+     "title": "Додому бiстро 2",
+     "feat": [],
+     "duration": "2:44",
+     "counter": 2619
+    },
+    {
+     "title": "Танцуй Пахметолаг!",
+     "feat": [],
+     "duration": "2:20",
+     "counter": 1885
+    },
+    {
+     "title": "Шайтан Гладун",
+     "feat": [],
+     "duration": "2:14",
+     "counter": 2593
+    },
+    {
+     "title": "Кресло/Кулачек",
+     "feat": [],
+     "duration": "2:15",
+     "counter": 2622
+    },
+    {
+     "title": "Эдюарды",
+     "feat": [],
+     "duration": "2:51",
+     "counter": 2525
+    },
+    {
+     "title": "Эдик возьми телефон",
+     "feat": [],
+     "duration": "2:05",
+     "counter": 2039
+    },
+    {
+     "title": "Пьянство",
+     "feat": [],
+     "duration": "1:54",
+     "counter": 1321
+    },
+    {
+     "title": "Эдуард дровосек",
+     "feat": [],
+     "duration": "2:31",
+     "counter": 2199
+    },
+    {
+     "title": "Насмеши Смешного",
+     "feat": [],
+     "duration": "2:44",
+     "counter": 2986
+    }
+   ],
+   "counter": 24549
+  },
+  {
+   "title": "EbLanPhonk",
+   "artist": "ГоzZаказ (ОПГ MUSIC)",
+   "type": "EP",
+   "date": "2026-09-30",
+   "url": "https://fartify.vip/release/EbLanPhonk",
+   "tracks": [
+    {
+     "title": "Glud on",
+     "feat": [],
+     "duration": "1:03",
+     "counter": 491
+    },
+    {
+     "title": "Per dungla dun",
+     "feat": [],
+     "duration": "1:07",
+     "counter": 936
+    },
+    {
+     "title": "Produ lovbiotua leti",
+     "feat": [],
+     "duration": "1:00",
+     "counter": 215
+    },
+    {
+     "title": "ZlO bin izra bo chi",
+     "feat": [],
+     "duration": "1:06",
+     "counter": 169
+    },
+    {
+     "title": "Za broda nara boti (sad outro)",
+     "feat": [],
+     "duration": "2:31",
+     "counter": 1152
+    }
+   ],
+   "counter": 2963
+  },
+  {
+   "title": "Кресло/Кулачек",
+   "artist": "RadioGladoon",
+   "type": "Сингл",
+   "date": "2026-09-21",
+   "url": "https://fartify.vip/release/%D0%9A%D1%80%D0%B5%D1%81%D0%BB%D0%BE%2F%D0%9A%D1%83%D0%BB%D0%B0%D1%87%D0%B5%D0%BA",
+   "tracks": [
+    {
+     "title": "Кресло/Кулачек",
+     "feat": [],
+     "duration": "2:15",
+     "counter": 2622
+    }
+   ],
+   "counter": 2622
+  },
+  {
+   "title": "Исихия Гладуна",
+   "artist": "Вонючий ловелас",
+   "type": "EP",
+   "date": "2026-09-21",
+   "url": "https://fartify.vip/release/%D0%98%D1%81%D0%B8%D1%85%D0%B8%D1%8F%20%D0%93%D0%BB%D0%B0%D0%B4%D1%83%D0%BD%D0%B0",
+   "tracks": [
+    {
+     "title": "Гладун Дiма",
+     "feat": [],
+     "duration": "1:12",
+     "counter": 915
+    },
+    {
+     "title": "Сергей Физрун",
+     "feat": [],
+     "duration": "2:24",
+     "counter": 247
+    },
+    {
+     "title": "Падла",
+     "feat": [
+      "ГоzZаказ (ОПГ MUSIC)"
+     ],
+     "duration": "1:31",
+     "counter": 492
+    },
+    {
+     "title": "Гоблин из Вращенец",
+     "feat": [],
+     "duration": "2:04",
+     "counter": 6360
+    },
+    {
+     "title": "Дохтур ПАХметолог",
+     "feat": [],
+     "duration": "1:47",
+     "counter": 228
+    },
+    {
+     "title": "Неожиданно приятный гость",
+     "feat": [],
+     "duration": "3:07",
+     "counter": 189
+    },
+    {
+     "title": "ЭдоАпокалипсис",
+     "feat": [],
+     "duration": "1:46",
+     "counter": 653
+    }
+   ],
+   "counter": 9084
+  },
+  {
+   "title": "Я вернувся",
+   "artist": "Паша Техник",
+   "type": "Сингл",
+   "date": "2026-09-15",
+   "url": "https://fartify.vip/release/%D0%AF%20%D0%B2%D0%B5%D1%80%D0%BD%D1%83%D0%B2%D1%81%D1%8F",
+   "tracks": [
+    {
+     "title": "Я вернувся",
+     "feat": [],
+     "duration": "1:40",
+     "counter": 752
+    }
+   ],
+   "counter": 752
+  },
+  {
+   "title": "Инвалиды с детства 2",
+   "artist": "RadioGladoon",
+   "type": "Альбом",
+   "date": "2026-07-24",
+   "url": "https://fartify.vip/release/%D0%98%D0%BD%D0%B2%D0%B0%D0%BB%D0%B8%D0%B4%D1%8B%20%D1%81%20%D0%B4%D0%B5%D1%82%D1%81%D1%82%D0%B2%D0%B0%202",
+   "tracks": [
+    {
+     "title": "Это второй!",
+     "feat": [],
+     "duration": "2:13",
+     "counter": 1262
+    },
+    {
+     "title": "Гармата Гладун",
+     "feat": [],
+     "duration": "1:37",
+     "counter": 5277
+    },
+    {
+     "title": "Гомер выпустил Баратов (Эдику пиздец)",
+     "feat": [],
+     "duration": "2:39",
+     "counter": 3907
+    },
+    {
+     "title": "Вахо злий на мене!",
+     "feat": [],
+     "duration": "2:25",
+     "counter": 2198
+    },
+    {
+     "title": "Турбо срака",
+     "feat": [],
+     "duration": "2:20",
+     "counter": 1803
+    },
+    {
+     "title": "ГЛАДУНЬКО",
+     "feat": [],
+     "duration": "1:48",
+     "counter": 1800
+    },
+    {
+     "title": "Любовный треугольник",
+     "feat": [],
+     "duration": "3:09",
+     "counter": 1843
+    },
+    {
+     "title": "Решетников на службе",
+     "feat": [],
+     "duration": "3:22",
+     "counter": 3336
+    },
+    {
+     "title": "SIX SEVEN 2",
+     "feat": [],
+     "duration": "1:33",
+     "counter": 1101
+    },
+    {
+     "title": "Патрик Бейтман из Атырки",
+     "feat": [],
+     "duration": "2:53",
+     "counter": 1896
+    },
+    {
+     "title": "НАТО",
+     "feat": [],
+     "duration": "2:48",
+     "counter": 1698
+    },
+    {
+     "title": "Кто не скачет",
+     "feat": [],
+     "duration": "3:14",
+     "counter": 2290
+    },
+    {
+     "title": "Рабоча минус (bonus track)",
+     "feat": [],
+     "duration": "3:38",
+     "counter": 1658
+    }
+   ],
+   "counter": 30069
+  },
+  {
+   "title": "Неразлучимые",
+   "artist": "Вонючий ловелас",
+   "type": "EP",
+   "date": "2026-07-20",
+   "url": "https://fartify.vip/release/%D0%9D%D0%B5%D1%80%D0%B0%D0%B7%D0%BB%D1%83%D1%87%D0%B8%D0%BC%D1%8B%D0%B5",
+   "tracks": [
+    {
+     "title": "Шляпа Гладуна",
+     "feat": [],
+     "duration": "2:34",
+     "counter": 752
+    },
+    {
+     "title": "Шляпа дырявая",
+     "feat": [],
+     "duration": "3:02",
+     "counter": 522
+    },
+    {
+     "title": "Тень под полями шляпы (приквел)",
+     "feat": [],
+     "duration": "4:39",
+     "counter": 787
+    },
+    {
+     "title": "Рваная цена (возмездие)",
+     "feat": [],
+     "duration": "4:01",
+     "counter": 933
+    },
+    {
+     "title": "Неразлучимые (Туз и Шляпа)",
+     "feat": [],
+     "duration": "4:07",
+     "counter": 249
+    }
+   ],
+   "counter": 3243
+  },
+  {
+   "title": "ГЛАДУНЬКО",
+   "artist": "RadioGladoon",
+   "type": "Сингл",
+   "date": "2026-07-20",
+   "url": "https://fartify.vip/release/%D0%93%D0%9B%D0%90%D0%94%D0%A3%D0%9D%D0%AC%D0%9A%D0%9E",
+   "tracks": [
+    {
+     "title": "ГЛАДУНЬКО",
+     "feat": [],
+     "duration": "1:48",
+     "counter": 1800
+    }
+   ],
+   "counter": 1800
+  },
+  {
+   "title": "SIX SEVEN 2",
+   "artist": "RadioGladoon",
+   "type": "Сингл",
+   "date": "2026-07-16",
+   "url": "https://fartify.vip/release/SIX%20SEVEN%202",
+   "tracks": [
+    {
+     "title": "SIX SEVEN 2",
+     "feat": [],
+     "duration": "1:33",
+     "counter": 1101
+    }
+   ],
+   "counter": 1101
+  },
+  {
+   "title": "Инвалиды с детства",
+   "artist": "RadioGladoon",
+   "type": "Альбом",
+   "date": "2026-07-12",
+   "url": "https://fartify.vip/release/%D0%98%D0%BD%D0%B2%D0%B0%D0%BB%D0%B8%D0%B4%D1%8B%20%D1%81%20%D0%B4%D0%B5%D1%82%D1%81%D1%82%D0%B2%D0%B0",
+   "tracks": [
+    {
+     "title": "Привет сосед",
+     "feat": [],
+     "duration": "1:16",
+     "counter": 1940
+    },
+    {
+     "title": "Йобнутий гонщик",
+     "feat": [],
+     "duration": "3:19",
+     "counter": 1666
+    },
+    {
+     "title": "Остров Эпштейна",
+     "feat": [],
+     "duration": "0:34",
+     "counter": 915
+    },
+    {
+     "title": "Я Гладун",
+     "feat": [],
+     "duration": "1:19",
+     "counter": 470
+    },
+    {
+     "title": "NAVI",
+     "feat": [],
+     "duration": "2:23",
+     "counter": 742
+    },
+    {
+     "title": "SIX SEVEN",
+     "feat": [],
+     "duration": "0:47",
+     "counter": 2138
+    },
+    {
+     "title": "КТО НАСРАЛ МНЕ В ШТАНЫ???",
+     "feat": [],
+     "duration": "3:09",
+     "counter": 1151
+    },
+    {
+     "title": "Парол Пітер",
+     "feat": [],
+     "duration": "2:32",
+     "counter": 1184
+    },
+    {
+     "title": "Измена",
+     "feat": [],
+     "duration": "1:20",
+     "counter": 421
+    },
+    {
+     "title": "Самый тупой человек на планете земля",
+     "feat": [],
+     "duration": "2:49",
+     "counter": 1357
+    },
+    {
+     "title": "МАНЬЯКИЧ",
+     "feat": [],
+     "duration": "2:21",
+     "counter": 1140
+    },
+    {
+     "title": "Українські пісні  для тих хто не пердить до утра",
+     "feat": [],
+     "duration": "2:52",
+     "counter": 890
+    }
+   ],
+   "counter": 14014
+  },
+  {
+   "title": "Привет сосед",
+   "artist": "RadioGladoon",
+   "type": "Сингл",
+   "date": "2026-07-04",
+   "url": "https://fartify.vip/release/%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82%20%D1%81%D0%BE%D1%81%D0%B5%D0%B4",
+   "tracks": [
+    {
+     "title": "Привет сосед",
+     "feat": [],
+     "duration": "1:16",
+     "counter": 1940
+    }
+   ],
+   "counter": 1940
+  },
+  {
+   "title": "Все грехи Эдуарда Злобина",
+   "artist": "RadioGladoon",
+   "type": "Альбом",
+   "date": "2026-07-01",
+   "url": "https://fartify.vip/release/%D0%92%D1%81%D0%B5%20%D0%B3%D1%80%D0%B5%D1%85%D0%B8%20%D0%AD%D0%B4%D1%83%D0%B0%D1%80%D0%B4%D0%B0%20%D0%97%D0%BB%D0%BE%D0%B1%D0%B8%D0%BD%D0%B0",
+   "tracks": [
+    {
+     "title": "Эдик intro Vakho prod. (iblan MIX)",
+     "feat": [],
+     "duration": "2:27",
+     "counter": 2440
+    },
+    {
+     "title": "Всех паздравляба !",
+     "feat": [],
+     "duration": "2:35",
+     "counter": 2660
+    },
+    {
+     "title": "Дорогие Джинсы",
+     "feat": [],
+     "duration": "1:42",
+     "counter": 2466
+    },
+    {
+     "title": "Эдь прикупил огромный байк",
+     "feat": [],
+     "duration": "2:17",
+     "counter": 2111
+    },
+    {
+     "title": "Эдик любит, ты смирись",
+     "feat": [],
+     "duration": "1:59",
+     "counter": 1950
+    },
+    {
+     "title": "Марсиане",
+     "feat": [],
+     "duration": "2:30",
+     "counter": 3364
+    },
+    {
+     "title": "Болит Голова",
+     "feat": [],
+     "duration": "2:12",
+     "counter": 10905
+    },
+    {
+     "title": "Эдика подставили",
+     "feat": [],
+     "duration": "2:19",
+     "counter": 1845
+    },
+    {
+     "title": "Грешный Эдик",
+     "feat": [],
+     "duration": "1:06",
+     "counter": 348
+    },
+    {
+     "title": "Тамбов",
+     "feat": [],
+     "duration": "3:22",
+     "counter": 1200
+    },
+    {
+     "title": "Бог со мной",
+     "feat": [],
+     "duration": "3:03",
+     "counter": 1870
+    },
+    {
+     "title": "Меня кстати Эдуард зовут !",
+     "feat": [],
+     "duration": "1:42",
+     "counter": 1355
+    }
+   ],
+   "counter": 32514
+  },
+  {
+   "title": "СХИК 3",
+   "artist": "Кишлак",
+   "type": "Макси-сингл",
+   "date": "2026-06-29",
+   "url": "https://fartify.vip/release/%D0%A1%D0%A5%D0%98%D0%9A%203",
+   "tracks": [
+    {
+     "title": "Опионариум",
+     "feat": [],
+     "duration": "2:30",
+     "counter": 1539
+    },
+    {
+     "title": "Я превращаюсь в физюка",
+     "feat": [],
+     "duration": "2:06",
+     "counter": 1523
+    },
+    {
+     "title": "Мне похуй на фiзру",
+     "feat": [],
+     "duration": "1:46",
+     "counter": 1726
+    }
+   ],
+   "counter": 4788
+  },
+  {
+   "title": "Остров Эпштейна",
+   "artist": "RadioGladoon",
+   "type": "Сингл",
+   "date": "2026-06-29",
+   "url": "https://fartify.vip/release/%D0%9E%D1%81%D1%82%D1%80%D0%BE%D0%B2%20%D0%AD%D0%BF%D1%88%D1%82%D0%B5%D0%B9%D0%BD%D0%B0",
+   "tracks": [
+    {
+     "title": "Остров Эпштейна",
+     "feat": [],
+     "duration": "0:34",
+     "counter": 915
+    }
+   ],
+   "counter": 915
+  },
+  {
+   "title": "SIX SEVEN",
+   "artist": "RadioGladoon",
+   "type": "Сингл",
+   "date": "2026-06-29",
+   "url": "https://fartify.vip/release/SIX%20SEVEN",
+   "tracks": [
+    {
+     "title": "SIX SEVEN",
+     "feat": [],
+     "duration": "0:47",
+     "counter": 2138
+    }
+   ],
+   "counter": 2138
+  },
+  {
+   "title": "Болит Голова",
+   "artist": "RadioGladoon",
+   "type": "Сингл",
+   "date": "2026-06-28",
+   "url": "https://fartify.vip/release/%D0%91%D0%BE%D0%BB%D0%B8%D1%82%20%D0%93%D0%BE%D0%BB%D0%BE%D0%B2%D0%B0",
+   "tracks": [
+    {
+     "title": "Болит Голова",
+     "feat": [],
+     "duration": "2:30",
+     "counter": 10905
+    }
+   ],
+   "counter": 10905
+  },
+  {
+   "title": "2Gladoon2 feat Deluxe",
+   "artist": "ГоzZаказ (ОПГ MUSIC)",
+   "type": "EP",
+   "date": "2026-06-20",
+   "url": "https://fartify.vip/release/2Gladoon2%20feat%20Deluxe",
+   "tracks": [
+    {
+     "title": "Зацепила (фристайл)",
+     "feat": [],
+     "duration": "1:14",
+     "counter": 364
+    },
+    {
+     "title": "Я превращаюсь в физюка",
+     "feat": [],
+     "duration": "2:06",
+     "counter": 1523
+    },
+    {
+     "title": "Дохтур похметолог я, да",
+     "feat": [],
+     "duration": "0:26",
+     "counter": 61
+    },
+    {
+     "title": "Мне похуй на фiзру",
+     "feat": [],
+     "duration": "1:46",
+     "counter": 1726
+    },
+    {
+     "title": "Давай Кинем Барыгу",
+     "feat": [],
+     "duration": "0:55",
+     "counter": 637
+    },
+    {
+     "title": "Не могу",
+     "feat": [],
+     "duration": "0:54",
+     "counter": 354
+    },
+    {
+     "title": "Пiдар ***** Уёбок",
+     "feat": [],
+     "duration": "0:51",
+     "counter": 353
+    }
+   ],
+   "counter": 5018
+  },
+  {
+   "title": "POXER&NAXER",
+   "artist": "RadioGladoon",
+   "type": "Альбом",
+   "date": "2026-04-11",
+   "url": "https://fartify.vip/release/POXER%26NAXER",
+   "tracks": [
+    {
+     "title": "Десять и один Гладун",
+     "feat": [],
+     "duration": "1:14",
+     "counter": 832
+    },
+    {
+     "title": "Эдик верит в перемогу",
+     "feat": [],
+     "duration": "0:36",
+     "counter": 406
+    },
+    {
+     "title": "Шоколадница ВСЁ",
+     "feat": [],
+     "duration": "0:56",
+     "counter": 1211
+    },
+    {
+     "title": "Гигабайт",
+     "feat": [],
+     "duration": "1:14",
+     "counter": 971
+    },
+    {
+     "title": "Помолился но не помылся",
+     "feat": [],
+     "duration": "1:02",
+     "counter": 1278
+    },
+    {
+     "title": "Родинка на попе",
+     "feat": [],
+     "duration": "0:34",
+     "counter": 589
+    },
+    {
+     "title": "Колонка",
+     "feat": [],
+     "duration": "2:00",
+     "counter": 1407
+    },
+    {
+     "title": "Не плачь Физрук",
+     "feat": [],
+     "duration": "1:17",
+     "counter": 2641
+    },
+    {
+     "title": "Блять, горох разлетелся (autro)",
+     "feat": [],
+     "duration": "0:34",
+     "counter": 1038
+    }
+   ],
+   "counter": 10373
+  },
+  {
+   "title": "Гладун под ЛСД",
+   "artist": "RadioGladoon",
+   "type": "Альбом",
+   "date": "2026-04-05",
+   "url": "https://fartify.vip/release/%D0%93%D0%BB%D0%B0%D0%B4%D1%83%D0%BD%20%D0%BF%D0%BE%D0%B4%20%D0%9B%D0%A1%D0%94",
+   "tracks": [
+    {
+     "title": "Гладуну завтра до Заброды",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 336
+    },
+    {
+     "title": "Завтра рано до Заброды",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 227
+    },
+    {
+     "title": "В дурку",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 460
+    },
+    {
+     "title": "В дурку (REMIX)",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 392
+    },
+    {
+     "title": "Шоколадницу взломали",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 309
+    },
+    {
+     "title": "Котлеты",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 359
+    },
+    {
+     "title": "Гладун Пиздун",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 6797
+    },
+    {
+     "title": "Эдик хочет в Тамбов",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 181
+    },
+    {
+     "title": "Все паздравляба",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 293
+    },
+    {
+     "title": "Сказочный мальчик",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 94
+    },
+    {
+     "title": "Давайте Эдикам",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 214
+    },
+    {
+     "title": "Давайте Гладунам",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 158
+    }
+   ],
+   "counter": 9820
+  },
+  {
+   "title": "Шоколадница ВСЁ",
+   "artist": "RadioGladoon",
+   "type": "Сингл",
+   "date": "2026-04-03",
+   "url": "https://fartify.vip/release/%D0%A8%D0%BE%D0%BA%D0%BE%D0%BB%D0%B0%D0%B4%D0%BD%D0%B8%D1%86%D0%B0%20%D0%92%D0%A1%D0%81",
+   "tracks": [
+    {
+     "title": "Шоколадница ВСЁ",
+     "feat": [],
+     "duration": "0:56",
+     "counter": 1211
+    }
+   ],
+   "counter": 1211
+  },
+  {
+   "title": "Gladoon feat Deluxe",
+   "artist": "ГоzZаказ (ОПГ MUSIC)",
+   "type": "EP",
+   "date": "2026-03-12",
+   "url": "https://fartify.vip/release/Gladoon%20feat%20Deluxe",
+   "tracks": [
+    {
+     "title": "Возьми телефон шляпа",
+     "feat": [],
+     "duration": "1:10",
+     "counter": 535
+    },
+    {
+     "title": "Санта Клаус",
+     "feat": [],
+     "duration": "2:02",
+     "counter": 1805
+    },
+    {
+     "title": "8 миля",
+     "feat": [],
+     "duration": "1:01",
+     "counter": 304
+    },
+    {
+     "title": "Опионариум",
+     "feat": [],
+     "duration": "2:30",
+     "counter": 1539
+    },
+    {
+     "title": "Бассок",
+     "feat": [],
+     "duration": "0:28",
+     "counter": 32
+    },
+    {
+     "title": "Проклятие Гладуна",
+     "feat": [],
+     "duration": "0:52",
+     "counter": 363
+    },
+    {
+     "title": "По дубаю ракетой въебали",
+     "feat": [],
+     "duration": "1:09",
+     "counter": 345
+    }
+   ],
+   "counter": 4923
+  },
+  {
+   "title": "Тупица по имени Гладун (Новогодний выпуск)",
+   "artist": "RadioGladoon",
+   "type": "Альбом",
+   "date": "2026-03-04",
+   "url": "https://fartify.vip/release/%D0%A2%D1%83%D0%BF%D0%B8%D1%86%D0%B0%20%D0%BF%D0%BE%20%D0%B8%D0%BC%D0%B5%D0%BD%D0%B8%20%D0%93%D0%BB%D0%B0%D0%B4%D1%83%D0%BD%20%28%D0%9D%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE%D0%B4%D0%BD%D0%B8%D0%B9%20%D0%B2%D1%8B%D0%BF%D1%83%D1%81%D0%BA%29",
+   "tracks": [
+    {
+     "title": "Калiтка буде бита",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 957
+    },
+    {
+     "title": "Додому бiстро",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 471
+    },
+    {
+     "title": "Зеленский",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 302
+    },
+    {
+     "title": "Давить горох",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 425
+    },
+    {
+     "title": "Десять Гладунiв",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 252
+    },
+    {
+     "title": "Це просто ерунда",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 335
+    },
+    {
+     "title": "Новогодний GabeN",
+     "feat": [],
+     "duration": "0:55",
+     "counter": 1061
+    },
+    {
+     "title": "С новым годом !",
+     "feat": [],
+     "duration": "1:18",
+     "counter": 644
+    },
+    {
+     "title": "Санта Клаус",
+     "feat": [],
+     "duration": "2:02",
+     "counter": 1805
+    },
+    {
+     "title": "Обращение к Серёге",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 288
+    },
+    {
+     "title": "С глвым годом ! (REMIX)",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 91
+    },
+    {
+     "title": "Колыбельная",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 249
+    }
+   ],
+   "counter": 6880
+  },
+  {
+   "title": "Калiтка буде бита",
+   "artist": "RadioGladoon",
+   "type": "Сингл",
+   "date": "2026-03-03",
+   "url": "https://fartify.vip/release/%D0%9A%D0%B0%D0%BBi%D1%82%D0%BA%D0%B0%20%D0%B1%D1%83%D0%B4%D0%B5%20%D0%B1%D0%B8%D1%82%D0%B0",
+   "tracks": [
+    {
+     "title": "Калiтка буде бита",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 957
+    }
+   ],
+   "counter": 957
+  },
+  {
+   "title": "ТЫЦН-ДЫЦН",
+   "artist": "БОРИК",
+   "type": "Сингл",
+   "date": "2025-09-26",
+   "url": "https://fartify.vip/release/%D0%A2%D0%AB%D0%A6%D0%9D-%D0%94%D0%AB%D0%A6%D0%9D",
+   "tracks": [
+    {
+     "title": "ТЫЦН-ДЫЦН",
+     "feat": [],
+     "duration": "0:30",
+     "counter": 2335
+    }
+   ],
+   "counter": 2335
+  }
+ ]
+}

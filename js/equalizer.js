@@ -49,6 +49,7 @@ let eqBtn, eqPanel, eqCloseBtn, eqPowerBtn, eqBandsEl, eqPresetsEl, eqResetBtn, 
 
 // ---------- Состояние EQ ----------
 function loadEqState() {
+    if (isPhone()) return; // на телефоне эквалайзера нет, старая настройка не должна портить звук
     try {
         const raw = localStorage.getItem('fartify_eq_state');
         if (!raw) return;

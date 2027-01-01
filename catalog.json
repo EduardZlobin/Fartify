@@ -10,7 +10,7 @@
    "url": "https://fartify.vip/Artist/radiogladoon",
    "releases": 21,
    "tracks": 113,
-   "plays": 172902,
+   "plays": 173153,
    "top_tracks": [
     "Болит Голова",
     "Гладун Пиздун",
@@ -22,7 +22,7 @@
    "url": "https://fartify.vip/Artist/gozzakaz-opg-music",
    "releases": 4,
    "tracks": 26,
-   "plays": 26946,
+   "plays": 26969,
    "top_tracks": [
     "Дальнобой крутий! (PER. DEL REMIX)",
     "Инвалид с детства",
@@ -637,7 +637,7 @@
    "release_url": "https://fartify.vip/release/tupica-po-imeni-gladun-novogodniy-vypusk",
    "duration": "2:02",
    "date": "2026-03-04",
-   "plays": 1805,
+   "plays": 1828,
    "url": "https://fartify.vip/song/santa-klaus"
   },
   {
@@ -768,18 +768,18 @@
      "title": "Каждой тваре по гармате",
      "feat": [],
      "duration": "1:32",
-     "plays": 1534,
+     "plays": 1605,
      "url": "https://fartify.vip/song/kazhdoy-tvare-po-garmate"
     },
     {
      "title": "Паздравляба ну прям всех с Новым годом!",
      "feat": [],
      "duration": "1:23",
-     "plays": 383,
+     "plays": 540,
      "url": "https://fartify.vip/song/pazdravlyaba-nu-pryam-vseh-s-novym-godom"
     }
    ],
-   "plays": 11663
+   "plays": 11891
   },
   {
    "title": "Гороховый реактор",
@@ -2265,7 +2265,7 @@
      "title": "Санта Клаус",
      "feat": [],
      "duration": "2:02",
-     "plays": 1805,
+     "plays": 1828,
      "url": "https://fartify.vip/song/santa-klaus"
     },
     {
@@ -2304,7 +2304,7 @@
      "url": "https://fartify.vip/song/po-dubayu-raketoy-vebali"
     }
    ],
-   "plays": 4923
+   "plays": 4946
   },
   {
    "title": "Тупица по имени Гладун (Новогодний выпуск)",
@@ -2374,7 +2374,7 @@
      "title": "Санта Клаус",
      "feat": [],
      "duration": "2:02",
-     "plays": 1805,
+     "plays": 1828,
      "url": "https://fartify.vip/song/santa-klaus"
     },
     {
@@ -2399,7 +2399,7 @@
      "url": "https://fartify.vip/song/kolybelnaya"
     }
    ],
-   "plays": 6901
+   "plays": 6924
   },
   {
    "title": "Калiтка буде бита",
@@ -2438,5 +2438,5 @@
    "plays": 2335
   }
  ],
- "updated": "2027-01-01T01:30+02:00"
+ "updated": "2027-01-01T19:20+02:00"
 }

@@ -80,7 +80,7 @@ static class Test
     {
         while (true)
         {
-            using (var pipe = new NamedPipeServerStream("discord-ipc-0", PipeDirection.InOut, 4))
+            using (var pipe = new NamedPipeServerStream("discord-ipc-0", PipeDirection.InOut, 4, PipeTransmissionMode.Byte, PipeOptions.None, 65536, 65536))
             {
                 try
                 {

@@ -10,7 +10,7 @@
    "url": "https://fartify.vip/Artist/radiogladoon",
    "releases": 21,
    "tracks": 113,
-   "plays": 174062,
+   "plays": 178105,
    "top_tracks": [
     "Болит Голова",
     "Гладун Пиздун",
@@ -22,7 +22,7 @@
    "url": "https://fartify.vip/Artist/gozzakaz-opg-music",
    "releases": 4,
    "tracks": 26,
-   "plays": 27468,
+   "plays": 27646,
    "top_tracks": [
     "Дальнобой крутий! (PER. DEL REMIX)",
     "Инвалид с детства",
@@ -34,7 +34,7 @@
    "url": "https://fartify.vip/Artist/vonyuchiy-lovelas",
    "releases": 4,
    "tracks": 15,
-   "plays": 15690,
+   "plays": 15727,
    "top_tracks": [
     "Гоблин из Вращенец",
     "Звук Какахи",
@@ -46,7 +46,7 @@
    "url": "https://fartify.vip/Artist/dima-gladun",
    "releases": 3,
    "tracks": 3,
-   "plays": 8923,
+   "plays": 9180,
    "top_tracks": [
     "Кто убил Злобина? (prod. by Вонючий Ловелас)",
     "Дальнобой крутий!",
@@ -58,11 +58,11 @@
    "url": "https://fartify.vip/Artist/vasilich",
    "releases": 3,
    "tracks": 7,
-   "plays": 8912,
+   "plays": 9116,
    "top_tracks": [
     "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
     "Lay-lay (b.y Fizuk БАССI+ПОВIЛЬНО)",
-    "Kolotushka (b.y Fizuk,gladoon БАССI)"
+    "Burd'skoe (b.y Fizuk,Peter БАССI)"
    ]
   },
   {
@@ -70,7 +70,7 @@
    "url": "https://fartify.vip/Artist/kishlak",
    "releases": 1,
    "tracks": 3,
-   "plays": 4924,
+   "plays": 4945,
    "top_tracks": [
     "Мне похуй на фiзру",
     "Я превращаюсь в физюка",
@@ -82,7 +82,7 @@
    "url": "https://fartify.vip/Artist/borik",
    "releases": 1,
    "tracks": 1,
-   "plays": 2335,
+   "plays": 2345,
    "top_tracks": [
     "ТЫЦН-ДЫЦН"
    ]
@@ -102,7 +102,7 @@
    "url": "https://fartify.vip/Artist/mc-zelya",
    "releases": 1,
    "tracks": 1,
-   "plays": 861,
+   "plays": 942,
    "top_tracks": [
     "2CAP"
    ]
@@ -112,7 +112,7 @@
    "url": "https://fartify.vip/Artist/pasha-tehnik",
    "releases": 1,
    "tracks": 1,
-   "plays": 752,
+   "plays": 758,
    "top_tracks": [
     "Я вернувся"
    ]
@@ -122,7 +122,7 @@
    "url": "https://fartify.vip/Artist/claude",
    "releases": 2,
    "tracks": 2,
-   "plays": 531,
+   "plays": 570,
    "top_tracks": [
     "Гороховый реактор",
     "Без ушей"
@@ -133,6 +133,83 @@
   "month": "2027-01",
   "tracks": [
    {
+    "title": "Решетников на службе",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Инвалиды с детства 2",
+    "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
+    "duration": "3:22",
+    "date": "2026-07-24",
+    "plays": 634,
+    "url": "https://fartify.vip/song/reshetnikov-na-sluzhbe"
+   },
+   {
+    "title": "Любовный треугольник",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Инвалиды с детства 2",
+    "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
+    "duration": "3:09",
+    "date": "2026-07-24",
+    "plays": 488,
+    "url": "https://fartify.vip/song/lyubovnyy-treugolnik"
+   },
+   {
+    "title": "На Диком Запахе",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Бог Грома И Вони",
+    "release_url": "https://fartify.vip/release/bog-groma-i-voni",
+    "duration": "3:30",
+    "date": "2026-11-10",
+    "plays": 376,
+    "url": "https://fartify.vip/song/na-dikom-zapahe"
+   },
+   {
+    "title": "Рабоча минус (bonus track)",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Инвалиды с детства 2",
+    "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
+    "duration": "3:38",
+    "date": "2026-07-24",
+    "plays": 365,
+    "url": "https://fartify.vip/song/rabocha-minus-bonus-track"
+   },
+   {
+    "title": "ГЛАДУНЬКО",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "ГЛАДУНЬКО",
+    "release_url": "https://fartify.vip/release/gladunko",
+    "duration": "1:48",
+    "date": "2026-07-20",
+    "plays": 328,
+    "url": "https://fartify.vip/song/gladunko"
+   },
+   {
+    "title": "Гомер выпустил Баратов (Эдику пиздец)",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Инвалиды с детства 2",
+    "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
+    "duration": "2:39",
+    "date": "2026-07-24",
+    "plays": 312,
+    "url": "https://fartify.vip/song/gomer-vypustil-baratov-ediku-pizdec"
+   },
+   {
+    "title": "Турбо срака",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Инвалиды с детства 2",
+    "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
+    "duration": "2:20",
+    "date": "2026-07-24",
+    "plays": 306,
+    "url": "https://fartify.vip/song/turbo-sraka"
+   },
+   {
     "title": "Паздравляба ну прям всех с Новым годом!",
     "artist": "RadioGladoon",
     "feat": [],
@@ -140,8 +217,63 @@
     "release_url": "https://fartify.vip/release/tupica-po-imeni-gladun-novogodniy-vypusk-chast-2",
     "duration": "1:23",
     "date": "2026-12-31",
-    "plays": 295,
+    "plays": 296,
     "url": "https://fartify.vip/song/pazdravlyaba-nu-pryam-vseh-s-novym-godom"
+   },
+   {
+    "title": "SIX SEVEN 2",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "SIX SEVEN 2",
+    "release_url": "https://fartify.vip/release/six-seven-2",
+    "duration": "1:33",
+    "date": "2026-07-16",
+    "plays": 287,
+    "url": "https://fartify.vip/song/six-seven-2"
+   },
+   {
+    "title": "Дальнобой крутий!",
+    "artist": "Дима Гладун",
+    "feat": [],
+    "release": "Дальнобой крутий!",
+    "release_url": "https://fartify.vip/release/dalnoboy-krutiy",
+    "duration": "2:29",
+    "date": "2026-11-10",
+    "plays": 249,
+    "url": "https://fartify.vip/song/dalnoboy-krutiy"
+   },
+   {
+    "title": "Вахо злий на мене!",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Инвалиды с детства 2",
+    "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
+    "duration": "2:25",
+    "date": "2026-07-24",
+    "plays": 240,
+    "url": "https://fartify.vip/song/vaho-zliy-na-mene"
+   },
+   {
+    "title": "Bez prava na BASS (b.y Fizuk СЛАБIНЬКI БАССI)",
+    "artist": "Vasilich",
+    "feat": [],
+    "release": "Bez prav na volkswagen",
+    "release_url": "https://fartify.vip/release/bez-prav-na-volkswagen",
+    "duration": "1:58",
+    "date": "2026-12-29",
+    "plays": 205,
+    "url": "https://fartify.vip/song/bez-prava-na-bass-b-y-fizuk-slabinki-bassi"
+   },
+   {
+    "title": "Гармата Гладун",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Инвалиды с детства 2",
+    "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
+    "duration": "1:37",
+    "date": "2026-07-24",
+    "plays": 183,
+    "url": "https://fartify.vip/song/garmata-gladun"
    },
    {
     "title": "Гладун толкин",
@@ -155,6 +287,17 @@
     "url": "https://fartify.vip/song/gladun-tolkin"
    },
    {
+    "title": "Эдюарды",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Хунта с Хухры",
+    "release_url": "https://fartify.vip/release/hunta-s-huhry",
+    "duration": "2:51",
+    "date": "2026-10-03",
+    "plays": 165,
+    "url": "https://fartify.vip/song/edyuardy"
+   },
+   {
     "title": "Вокруг Гладуны",
     "artist": "RadioGladoon",
     "feat": [],
@@ -166,6 +309,17 @@
     "url": "https://fartify.vip/song/vokrug-gladuny"
    },
    {
+    "title": "Что в сумке?",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Тупица по имени Гладун: Новогодний выпуск. Часть 2",
+    "release_url": "https://fartify.vip/release/tupica-po-imeni-gladun-novogodniy-vypusk-chast-2",
+    "duration": "2:17",
+    "date": "2026-12-31",
+    "plays": 162,
+    "url": "https://fartify.vip/song/chto-v-sumke"
+   },
+   {
     "title": "Каждой тваре по гармате",
     "artist": "RadioGladoon",
     "feat": [],
@@ -175,6 +329,17 @@
     "date": "2026-12-31",
     "plays": 142,
     "url": "https://fartify.vip/song/kazhdoy-tvare-po-garmate"
+   },
+   {
+    "title": "Per dungla dun",
+    "artist": "ГоzZаказ (ОПГ MUSIC)",
+    "feat": [],
+    "release": "EbLanPhonk",
+    "release_url": "https://fartify.vip/release/eblanphonk",
+    "duration": "1:07",
+    "date": "2026-09-30",
+    "plays": 134,
+    "url": "https://fartify.vip/song/per-dungla-dun"
    },
    {
     "title": "Lay-lay (b.y Fizuk БАССI+ПОВIЛЬНО)",
@@ -201,15 +366,37 @@
     "url": "https://fartify.vip/song/dalnoboy-krutiy-per-del-remix"
    },
    {
-    "title": "Что в сумке?",
+    "title": "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
+    "artist": "Vasilich",
+    "feat": [],
+    "release": "Krasavchik",
+    "release_url": "https://fartify.vip/release/krasavchik",
+    "duration": "1:49",
+    "date": "2026-12-08",
+    "plays": 127,
+    "url": "https://fartify.vip/song/krasavchik-b-y-vasilich-slabki-bassi"
+   },
+   {
+    "title": "Колонка",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "POXER&NAXER",
+    "release_url": "https://fartify.vip/release/poxer-naxer",
+    "duration": "2:00",
+    "date": "2026-04-11",
+    "plays": 120,
+    "url": "https://fartify.vip/song/kolonka"
+   },
+   {
+    "title": "Молодой, Богат, Красив",
     "artist": "RadioGladoon",
     "feat": [],
     "release": "Тупица по имени Гладун: Новогодний выпуск. Часть 2",
     "release_url": "https://fartify.vip/release/tupica-po-imeni-gladun-novogodniy-vypusk-chast-2",
-    "duration": "2:17",
+    "duration": "1:05",
     "date": "2026-12-31",
-    "plays": 116,
-    "url": "https://fartify.vip/song/chto-v-sumke"
+    "plays": 113,
+    "url": "https://fartify.vip/song/molodoy-bogat-krasiv"
    },
    {
     "title": "Кресло/Кулачек",
@@ -223,17 +410,6 @@
     "url": "https://fartify.vip/song/kreslo-kulachek"
    },
    {
-    "title": "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
-    "artist": "Vasilich",
-    "feat": [],
-    "release": "Krasavchik",
-    "release_url": "https://fartify.vip/release/krasavchik",
-    "duration": "1:49",
-    "date": "2026-12-08",
-    "plays": 109,
-    "url": "https://fartify.vip/song/krasavchik-b-y-vasilich-slabki-bassi"
-   },
-   {
     "title": "Я превращаюсь в физюка",
     "artist": "ГоzZаказ (ОПГ MUSIC)",
     "feat": [],
@@ -245,15 +421,37 @@
     "url": "https://fartify.vip/song/ya-prevraschayus-v-fizyuka"
    },
    {
-    "title": "Молодой, Богат, Красив",
+    "title": "Burd'skoe (b.y Fizuk,Peter БАССI)",
+    "artist": "Vasilich",
+    "feat": [],
+    "release": "Бассуха в Фольцвагене",
+    "release_url": "https://fartify.vip/release/bassuha-v-folcvagene",
+    "duration": "0:52",
+    "date": "2026-12-07",
+    "plays": 102,
+    "url": "https://fartify.vip/song/burd-skoe-b-y-fizuk-peter-bassi"
+   },
+   {
+    "title": "2CAP",
+    "artist": "MC Zelya",
+    "feat": [],
+    "release": "2CAP",
+    "release_url": "https://fartify.vip/release/2cap",
+    "duration": "0:50",
+    "date": "2026-12-08",
+    "plays": 81,
+    "url": "https://fartify.vip/song/2cap"
+   },
+   {
+    "title": "Гороховая пушка",
     "artist": "RadioGladoon",
     "feat": [],
-    "release": "Тупица по имени Гладун: Новогодний выпуск. Часть 2",
-    "release_url": "https://fartify.vip/release/tupica-po-imeni-gladun-novogodniy-vypusk-chast-2",
-    "duration": "1:05",
-    "date": "2026-12-31",
-    "plays": 83,
-    "url": "https://fartify.vip/song/molodoy-bogat-krasiv"
+    "release": "Бог Грома И Вони",
+    "release_url": "https://fartify.vip/release/bog-groma-i-voni",
+    "duration": "1:40",
+    "date": "2026-11-10",
+    "plays": 74,
+    "url": "https://fartify.vip/song/gorohovaya-pushka"
    },
    {
     "title": "Ne zavaj'ay (b.y Fizuk БАССI ПIЗДА)",
@@ -267,17 +465,6 @@
     "url": "https://fartify.vip/song/ne-zavaj-ay-b-y-fizuk-bassi-pizda"
    },
    {
-    "title": "Bez prava na BASS (b.y Fizuk СЛАБIНЬКI БАССI)",
-    "artist": "Vasilich",
-    "feat": [],
-    "release": "Bez prav na volkswagen",
-    "release_url": "https://fartify.vip/release/bez-prav-na-volkswagen",
-    "duration": "1:58",
-    "date": "2026-12-29",
-    "plays": 63,
-    "url": "https://fartify.vip/song/bez-prava-na-bass-b-y-fizuk-slabinki-bassi"
-   },
-   {
     "title": "Kolotushka (b.y Fizuk,gladoon БАССI)",
     "artist": "Vasilich",
     "feat": [],
@@ -285,7 +472,7 @@
     "release_url": "https://fartify.vip/release/bassuha-v-folcvagene",
     "duration": "1:05",
     "date": "2026-12-07",
-    "plays": 61,
+    "plays": 63,
     "url": "https://fartify.vip/song/kolotushka-b-y-fizuk-gladoon-bassi"
    },
    {
@@ -311,15 +498,15 @@
     "url": "https://fartify.vip/song/fizruk-na-vzvodey"
    },
    {
-    "title": "Burd'skoe (b.y Fizuk,Peter БАССI)",
-    "artist": "Vasilich",
+    "title": "Родинка на попе",
+    "artist": "RadioGladoon",
     "feat": [],
-    "release": "Бассуха в Фольцвагене",
-    "release_url": "https://fartify.vip/release/bassuha-v-folcvagene",
-    "duration": "0:52",
-    "date": "2026-12-07",
-    "plays": 60,
-    "url": "https://fartify.vip/song/burd-skoe-b-y-fizuk-peter-bassi"
+    "release": "POXER&NAXER",
+    "release_url": "https://fartify.vip/release/poxer-naxer",
+    "duration": "0:34",
+    "date": "2026-04-11",
+    "plays": 42,
+    "url": "https://fartify.vip/song/rodinka-na-pope"
    },
    {
     "title": "Опионариум",
@@ -329,7 +516,7 @@
     "release_url": "https://fartify.vip/release/gladoon-feat-deluxe",
     "duration": "2:30",
     "date": "2026-03-12",
-    "plays": 32,
+    "plays": 41,
     "url": "https://fartify.vip/song/opionarium"
    },
    {
@@ -342,6 +529,28 @@
     "date": "2026-12-31",
     "plays": 31,
     "url": "https://fartify.vip/song/biznesmen-ot-boga"
+   },
+   {
+    "title": "Давить горох",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Тупица по имени Гладун (Новогодний выпуск)",
+    "release_url": "https://fartify.vip/release/tupica-po-imeni-gladun-novogodniy-vypusk",
+    "duration": "0:30",
+    "date": "2026-03-04",
+    "plays": 30,
+    "url": "https://fartify.vip/song/davit-goroh"
+   },
+   {
+    "title": "Гороховый реактор",
+    "artist": "Claude",
+    "feat": [],
+    "release": "Гороховый реактор",
+    "release_url": "https://fartify.vip/release/gorohovyy-reaktor",
+    "duration": "2:06",
+    "date": "2026-12-29",
+    "plays": 30,
+    "url": "https://fartify.vip/song/gorohovyy-reaktor"
    },
    {
     "title": "Эдик Шмэдiк на робочiй",
@@ -377,17 +586,6 @@
     "url": "https://fartify.vip/song/eksbicionisty"
    },
    {
-    "title": "Родинка на попе",
-    "artist": "RadioGladoon",
-    "feat": [],
-    "release": "POXER&NAXER",
-    "release_url": "https://fartify.vip/release/poxer-naxer",
-    "duration": "0:34",
-    "date": "2026-04-11",
-    "plays": 25,
-    "url": "https://fartify.vip/song/rodinka-na-pope"
-   },
-   {
     "title": "Санта Клаус",
     "artist": "RadioGladoon",
     "feat": [],
@@ -395,8 +593,30 @@
     "release_url": "https://fartify.vip/release/tupica-po-imeni-gladun-novogodniy-vypusk",
     "duration": "2:02",
     "date": "2026-03-04",
-    "plays": 23,
+    "plays": 26,
     "url": "https://fartify.vip/song/santa-klaus"
+   },
+   {
+    "title": "Шляпа дырявая",
+    "artist": "Вонючий ловелас",
+    "feat": [],
+    "release": "Неразлучимые",
+    "release_url": "https://fartify.vip/release/nerazluchimye",
+    "duration": "3:02",
+    "date": "2026-07-20",
+    "plays": 24,
+    "url": "https://fartify.vip/song/shlyapa-dyryavaya"
+   },
+   {
+    "title": "Помолился но не помылся",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "POXER&NAXER",
+    "release_url": "https://fartify.vip/release/poxer-naxer",
+    "duration": "1:02",
+    "date": "2026-04-11",
+    "plays": 21,
+    "url": "https://fartify.vip/song/pomolilsya-no-ne-pomylsya"
    },
    {
     "title": "Це просто ерунда",
@@ -408,6 +628,63 @@
     "date": "2026-03-04",
     "plays": 20,
     "url": "https://fartify.vip/song/ce-prosto-erunda"
+   },
+   {
+    "title": "8 миля",
+    "artist": "ГоzZаказ (ОПГ MUSIC)",
+    "feat": [],
+    "release": "Gladoon feat Deluxe",
+    "release_url": "https://fartify.vip/release/gladoon-feat-deluxe",
+    "duration": "1:01",
+    "date": "2026-03-12",
+    "plays": 14,
+    "url": "https://fartify.vip/song/8-milya"
+   },
+   {
+    "title": "Мне похуй на фiзру",
+    "artist": "ГоzZаказ (ОПГ MUSIC)",
+    "feat": [],
+    "release": "2Gladoon2 feat Deluxe",
+    "release_url": "https://fartify.vip/release/2gladoon2-feat-deluxe",
+    "duration": "1:46",
+    "date": "2026-06-20",
+    "plays": 12,
+    "url": "https://fartify.vip/song/mne-pohuy-na-fizru"
+   },
+   {
+    "title": "ТЫЦН-ДЫЦН",
+    "artist": "БОРИК",
+    "feat": [],
+    "release": "ТЫЦН-ДЫЦН",
+    "release_url": "https://fartify.vip/release/tycn-dycn",
+    "duration": "0:30",
+    "date": "2025-09-26",
+    "plays": 10,
+    "url": "https://fartify.vip/song/tycn-dycn"
+   },
+   {
+    "title": "Без ушей",
+    "artist": "Claude",
+    "feat": [],
+    "release": "Без ушей",
+    "release_url": "https://fartify.vip/release/bez-ushey",
+    "duration": "1:29",
+    "date": "2026-12-29",
+    "plays": 9,
+    "url": "https://fartify.vip/song/bez-ushey"
+   },
+   {
+    "title": "Кто убил Злобина? (prod. by Вонючий Ловелас)",
+    "artist": "Дима Гладун",
+    "feat": [
+     "Вонючий ловелас"
+    ],
+    "release": "Кто убил Злобина?",
+    "release_url": "https://fartify.vip/release/kto-ubil-zlobina",
+    "duration": "9:42",
+    "date": "2026-11-28",
+    "plays": 8,
+    "url": "https://fartify.vip/song/kto-ubil-zlobina-prod-by-vonyuchiy-lovelas"
    }
   ]
  },
@@ -442,7 +719,7 @@
    "release_url": "https://fartify.vip/release/isihiya-gladuna",
    "duration": "2:04",
    "date": "2026-09-21",
-   "plays": 6360,
+   "plays": 6364,
    "url": "https://fartify.vip/song/goblin-iz-vraschenec"
   },
   {
@@ -466,7 +743,7 @@
    "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
    "duration": "1:37",
    "date": "2026-07-24",
-   "plays": 5277,
+   "plays": 5460,
    "url": "https://fartify.vip/song/garmata-gladun"
   },
   {
@@ -479,7 +756,7 @@
    "release_url": "https://fartify.vip/release/kto-ubil-zlobina",
    "duration": "9:42",
    "date": "2026-11-28",
-   "plays": 4757,
+   "plays": 4765,
    "url": "https://fartify.vip/song/kto-ubil-zlobina-prod-by-vonyuchiy-lovelas"
   },
   {
@@ -501,8 +778,19 @@
    "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
    "duration": "2:39",
    "date": "2026-07-24",
-   "plays": 3907,
+   "plays": 4219,
    "url": "https://fartify.vip/song/gomer-vypustil-baratov-ediku-pizdec"
+  },
+  {
+   "title": "Решетников на службе",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Инвалиды с детства 2",
+   "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
+   "duration": "3:22",
+   "date": "2026-07-24",
+   "plays": 3970,
+   "url": "https://fartify.vip/song/reshetnikov-na-sluzhbe"
   },
   {
    "title": "Марсиане",
@@ -516,15 +804,15 @@
    "url": "https://fartify.vip/song/marsiane"
   },
   {
-   "title": "Решетников на службе",
-   "artist": "RadioGladoon",
+   "title": "Дальнобой крутий!",
+   "artist": "Дима Гладун",
    "feat": [],
-   "release": "Инвалиды с детства 2",
-   "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
-   "duration": "3:22",
-   "date": "2026-07-24",
-   "plays": 3336,
-   "url": "https://fartify.vip/song/reshetnikov-na-sluzhbe"
+   "release": "Дальнобой крутий!",
+   "release_url": "https://fartify.vip/release/dalnoboy-krutiy",
+   "duration": "2:29",
+   "date": "2026-11-10",
+   "plays": 3307,
+   "url": "https://fartify.vip/song/dalnoboy-krutiy"
   },
   {
    "title": "Доставка от Гладуна (ИИ)",
@@ -545,19 +833,8 @@
    "release_url": "https://fartify.vip/release/krasavchik",
    "duration": "1:49",
    "date": "2026-12-08",
-   "plays": 3139,
+   "plays": 3157,
    "url": "https://fartify.vip/song/krasavchik-b-y-vasilich-slabki-bassi"
-  },
-  {
-   "title": "Дальнобой крутий!",
-   "artist": "Дима Гладун",
-   "feat": [],
-   "release": "Дальнобой крутий!",
-   "release_url": "https://fartify.vip/release/dalnoboy-krutiy",
-   "duration": "2:29",
-   "date": "2026-11-10",
-   "plays": 3058,
-   "url": "https://fartify.vip/song/dalnoboy-krutiy"
   },
   {
    "title": "Насмеши Смешного",
@@ -604,6 +881,17 @@
    "url": "https://fartify.vip/song/dodomu-bistro-2"
   },
   {
+   "title": "Эдюарды",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Хунта с Хухры",
+   "release_url": "https://fartify.vip/release/hunta-s-huhry",
+   "duration": "2:51",
+   "date": "2026-10-03",
+   "plays": 2690,
+   "url": "https://fartify.vip/song/edyuardy"
+  },
+  {
    "title": "Всех паздравляба !",
    "artist": "RadioGladoon",
    "feat": [],
@@ -637,17 +925,6 @@
    "url": "https://fartify.vip/song/shaytan-gladun"
   },
   {
-   "title": "Эдюарды",
-   "artist": "RadioGladoon",
-   "feat": [],
-   "release": "Хунта с Хухры",
-   "release_url": "https://fartify.vip/release/hunta-s-huhry",
-   "duration": "2:51",
-   "date": "2026-10-03",
-   "plays": 2525,
-   "url": "https://fartify.vip/song/edyuardy"
-  },
-  {
    "title": "Дорогие Джинсы",
    "artist": "RadioGladoon",
    "feat": [],
@@ -670,6 +947,17 @@
    "url": "https://fartify.vip/song/edik-intro-vakho-prod-iblan-mix"
   },
   {
+   "title": "Вахо злий на мене!",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Инвалиды с детства 2",
+   "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
+   "duration": "2:25",
+   "date": "2026-07-24",
+   "plays": 2438,
+   "url": "https://fartify.vip/song/vaho-zliy-na-mene"
+  },
+  {
    "title": "ТЫЦН-ДЫЦН",
    "artist": "БОРИК",
    "feat": [],
@@ -677,8 +965,19 @@
    "release_url": "https://fartify.vip/release/tycn-dycn",
    "duration": "0:30",
    "date": "2025-09-26",
-   "plays": 2335,
+   "plays": 2345,
    "url": "https://fartify.vip/song/tycn-dycn"
+  },
+  {
+   "title": "Любовный треугольник",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Инвалиды с детства 2",
+   "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
+   "duration": "3:09",
+   "date": "2026-07-24",
+   "plays": 2331,
+   "url": "https://fartify.vip/song/lyubovnyy-treugolnik"
   },
   {
    "title": "Эдуард дровосек",
@@ -725,17 +1024,6 @@
    "url": "https://fartify.vip/song/edik-plachet"
   },
   {
-   "title": "Вахо злий на мене!",
-   "artist": "RadioGladoon",
-   "feat": [],
-   "release": "Инвалиды с детства 2",
-   "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
-   "duration": "2:25",
-   "date": "2026-07-24",
-   "plays": 2198,
-   "url": "https://fartify.vip/song/vaho-zliy-na-mene"
-  },
-  {
    "title": "Эдик возьми телефон",
    "artist": "RadioGladoon",
    "feat": [],
@@ -769,6 +1057,17 @@
    "url": "https://fartify.vip/song/six-seven"
   },
   {
+   "title": "ГЛАДУНЬКО",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "ГЛАДУНЬКО",
+   "release_url": "https://fartify.vip/release/gladunko",
+   "duration": "1:48",
+   "date": "2026-07-20",
+   "plays": 2128,
+   "url": "https://fartify.vip/song/gladunko"
+  },
+  {
    "title": "Эдь прикупил огромный байк",
    "artist": "RadioGladoon",
    "feat": [],
@@ -778,6 +1077,17 @@
    "date": "2026-07-01",
    "plays": 2111,
    "url": "https://fartify.vip/song/ed-prikupil-ogromnyy-bayk"
+  },
+  {
+   "title": "Турбо срака",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Инвалиды с детства 2",
+   "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
+   "duration": "2:20",
+   "date": "2026-07-24",
+   "plays": 2109,
+   "url": "https://fartify.vip/song/turbo-sraka"
   },
   {
    "title": "Подлая музыка на Батюка",
@@ -811,6 +1121,17 @@
    "date": "2026-10-03",
    "plays": 2043,
    "url": "https://fartify.vip/song/dvizhuha"
+  },
+  {
+   "title": "Рабоча минус (bonus track)",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Инвалиды с детства 2",
+   "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
+   "duration": "3:38",
+   "date": "2026-07-24",
+   "plays": 2023,
+   "url": "https://fartify.vip/song/rabocha-minus-bonus-track"
   },
   {
    "title": "Здравствуй Эдик в облаках",
@@ -853,7 +1174,7 @@
    "release_url": "https://fartify.vip/release/privet-sosed",
    "duration": "1:16",
    "date": "2026-07-04",
-   "plays": 1940,
+   "plays": 1942,
    "url": "https://fartify.vip/song/privet-sosed"
   },
   {
@@ -897,19 +1218,8 @@
    "release_url": "https://fartify.vip/release/vse-grehi-eduarda-zlobina",
    "duration": "2:19",
    "date": "2026-07-01",
-   "plays": 1845,
+   "plays": 1846,
    "url": "https://fartify.vip/song/edika-podstavili"
-  },
-  {
-   "title": "Любовный треугольник",
-   "artist": "RadioGladoon",
-   "feat": [],
-   "release": "Инвалиды с детства 2",
-   "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
-   "duration": "3:09",
-   "date": "2026-07-24",
-   "plays": 1843,
-   "url": "https://fartify.vip/song/lyubovnyy-treugolnik"
   },
   {
    "title": "В Хухре Хунта",
@@ -930,41 +1240,8 @@
    "release_url": "https://fartify.vip/release/tupica-po-imeni-gladun-novogodniy-vypusk",
    "duration": "2:02",
    "date": "2026-03-04",
-   "plays": 1828,
+   "plays": 1831,
    "url": "https://fartify.vip/song/santa-klaus"
-  },
-  {
-   "title": "Турбо срака",
-   "artist": "RadioGladoon",
-   "feat": [],
-   "release": "Инвалиды с детства 2",
-   "release_url": "https://fartify.vip/release/invalidy-s-detstva-2",
-   "duration": "2:20",
-   "date": "2026-07-24",
-   "plays": 1803,
-   "url": "https://fartify.vip/song/turbo-sraka"
-  },
-  {
-   "title": "ГЛАДУНЬКО",
-   "artist": "RadioGladoon",
-   "feat": [],
-   "release": "ГЛАДУНЬКО",
-   "release_url": "https://fartify.vip/release/gladunko",
-   "duration": "1:48",
-   "date": "2026-07-20",
-   "plays": 1800,
-   "url": "https://fartify.vip/song/gladunko"
-  },
-  {
-   "title": "Мне похуй на фiзру",
-   "artist": "ГоzZаказ (ОПГ MUSIC)",
-   "feat": [],
-   "release": "2Gladoon2 feat Deluxe",
-   "release_url": "https://fartify.vip/release/2gladoon2-feat-deluxe",
-   "duration": "1:46",
-   "date": "2026-06-20",
-   "plays": 1726,
-   "url": "https://fartify.vip/song/mne-pohuy-na-fizru"
   }
  ],
  "releases": [
@@ -994,7 +1271,7 @@
      "title": "Полный рот",
      "feat": [],
      "duration": "0:30",
-     "plays": 245,
+     "plays": 253,
      "url": "https://fartify.vip/song/polnyy-rot"
     },
     {
@@ -1008,7 +1285,7 @@
      "title": "Молодой, Богат, Красив",
      "feat": [],
      "duration": "1:05",
-     "plays": 1555,
+     "plays": 1585,
      "url": "https://fartify.vip/song/molodoy-bogat-krasiv"
     },
     {
@@ -1029,7 +1306,7 @@
      "title": "Что в сумке?",
      "feat": [],
      "duration": "2:17",
-     "plays": 1467,
+     "plays": 1513,
      "url": "https://fartify.vip/song/chto-v-sumke"
     },
     {
@@ -1057,11 +1334,11 @@
      "title": "Паздравляба ну прям всех с Новым годом!",
      "feat": [],
      "duration": "1:23",
-     "plays": 677,
+     "plays": 678,
      "url": "https://fartify.vip/song/pazdravlyaba-nu-pryam-vseh-s-novym-godom"
     }
    ],
-   "plays": 12480
+   "plays": 12565
   },
   {
    "title": "Гороховый реактор",
@@ -1075,11 +1352,11 @@
      "title": "Гороховый реактор",
      "feat": [],
      "duration": "2:06",
-     "plays": 404,
+     "plays": 434,
      "url": "https://fartify.vip/song/gorohovyy-reaktor"
     }
    ],
-   "plays": 404
+   "plays": 434
   },
   {
    "title": "Без ушей",
@@ -1093,11 +1370,11 @@
      "title": "Без ушей",
      "feat": [],
      "duration": "1:29",
-     "plays": 127,
+     "plays": 136,
      "url": "https://fartify.vip/song/bez-ushey"
     }
    ],
-   "plays": 127
+   "plays": 136
   },
   {
    "title": "Bez prav na volkswagen",
@@ -1111,11 +1388,11 @@
      "title": "Bez prava na BASS (b.y Fizuk СЛАБIНЬКI БАССI)",
      "feat": [],
      "duration": "1:58",
-     "plays": 739,
+     "plays": 881,
      "url": "https://fartify.vip/song/bez-prava-na-bass-b-y-fizuk-slabinki-bassi"
     }
    ],
-   "plays": 739
+   "plays": 881
   },
   {
    "title": "Звук Какахи",
@@ -1154,11 +1431,11 @@
      "title": "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
      "feat": [],
      "duration": "1:49",
-     "plays": 3139,
+     "plays": 3157,
      "url": "https://fartify.vip/song/krasavchik-b-y-vasilich-slabki-bassi"
     }
    ],
-   "plays": 3139
+   "plays": 3157
   },
   {
    "title": "2CAP",
@@ -1172,11 +1449,11 @@
      "title": "2CAP",
      "feat": [],
      "duration": "0:50",
-     "plays": 861,
+     "plays": 942,
      "url": "https://fartify.vip/song/2cap"
     }
    ],
-   "plays": 861
+   "plays": 942
   },
   {
    "title": "Бассуха в Фольцвагене",
@@ -1204,14 +1481,14 @@
      "title": "Kolotushka (b.y Fizuk,gladoon БАССI)",
      "feat": [],
      "duration": "1:05",
-     "plays": 1072,
+     "plays": 1074,
      "url": "https://fartify.vip/song/kolotushka-b-y-fizuk-gladoon-bassi"
     },
     {
      "title": "Burd'skoe (b.y Fizuk,Peter БАССI)",
      "feat": [],
      "duration": "0:52",
-     "plays": 1034,
+     "plays": 1076,
      "url": "https://fartify.vip/song/burd-skoe-b-y-fizuk-peter-bassi"
     },
     {
@@ -1222,7 +1499,7 @@
      "url": "https://fartify.vip/song/outro-b-y-eduardthecreator"
     }
    ],
-   "plays": 5034
+   "plays": 5078
   },
   {
    "title": "Я Гарик Харламов",
@@ -1338,11 +1615,11 @@
       "Вонючий ловелас"
      ],
      "duration": "9:42",
-     "plays": 4757,
+     "plays": 4765,
      "url": "https://fartify.vip/song/kto-ubil-zlobina-prod-by-vonyuchiy-lovelas"
     }
    ],
-   "plays": 4757
+   "plays": 4765
   },
   {
    "title": "Дальнобой крутий!",
@@ -1356,11 +1633,11 @@
      "title": "Дальнобой крутий!",
      "feat": [],
      "duration": "2:29",
-     "plays": 3058,
+     "plays": 3307,
      "url": "https://fartify.vip/song/dalnoboy-krutiy"
     }
    ],
-   "plays": 3058
+   "plays": 3307
   },
   {
    "title": "Бог Грома И Вони",
@@ -1374,7 +1651,7 @@
      "title": "На Диком Запахе",
      "feat": [],
      "duration": "3:30",
-     "plays": 1119,
+     "plays": 1495,
      "url": "https://fartify.vip/song/na-dikom-zapahe"
     },
     {
@@ -1458,7 +1735,7 @@
      "title": "Гороховая пушка",
      "feat": [],
      "duration": "1:40",
-     "plays": 915,
+     "plays": 989,
      "url": "https://fartify.vip/song/gorohovaya-pushka"
     },
     {
@@ -1469,7 +1746,7 @@
      "url": "https://fartify.vip/song/sluchay-v-belom-dome"
     }
    ],
-   "plays": 23753
+   "plays": 24203
   },
   {
    "title": "Эдик плачет",
@@ -1625,7 +1902,7 @@
      "title": "Эдюарды",
      "feat": [],
      "duration": "2:51",
-     "plays": 2525,
+     "plays": 2690,
      "url": "https://fartify.vip/song/edyuardy"
     },
     {
@@ -1657,7 +1934,7 @@
      "url": "https://fartify.vip/song/nasmeshi-smeshnogo"
     }
    ],
-   "plays": 25550
+   "plays": 25715
   },
   {
    "title": "EbLanPhonk",
@@ -1678,7 +1955,7 @@
      "title": "Per dungla dun",
      "feat": [],
      "duration": "1:07",
-     "plays": 936,
+     "plays": 1070,
      "url": "https://fartify.vip/song/per-dungla-dun"
     },
     {
@@ -1703,7 +1980,7 @@
      "url": "https://fartify.vip/song/za-broda-nara-boti-sad-outro"
     }
    ],
-   "plays": 2963
+   "plays": 3097
   },
   {
    "title": "Кресло/Кулачек",
@@ -1735,7 +2012,7 @@
      "title": "Гладун Дiма",
      "feat": [],
      "duration": "1:12",
-     "plays": 915,
+     "plays": 918,
      "url": "https://fartify.vip/song/gladun-dima"
     },
     {
@@ -1758,7 +2035,7 @@
      "title": "Гоблин из Вращенец",
      "feat": [],
      "duration": "2:04",
-     "plays": 6360,
+     "plays": 6364,
      "url": "https://fartify.vip/song/goblin-iz-vraschenec"
     },
     {
@@ -1772,7 +2049,7 @@
      "title": "Неожиданно приятный гость",
      "feat": [],
      "duration": "3:07",
-     "plays": 189,
+     "plays": 191,
      "url": "https://fartify.vip/song/neozhidanno-priyatnyy-gost"
     },
     {
@@ -1783,7 +2060,7 @@
      "url": "https://fartify.vip/song/edoapokalipsis"
     }
    ],
-   "plays": 9084
+   "plays": 9093
   },
   {
    "title": "Я вернувся",
@@ -1797,11 +2074,11 @@
      "title": "Я вернувся",
      "feat": [],
      "duration": "1:40",
-     "plays": 752,
+     "plays": 758,
      "url": "https://fartify.vip/song/ya-vernuvsya"
     }
    ],
-   "plays": 752
+   "plays": 758
   },
   {
    "title": "Инвалиды с детства 2",
@@ -1822,56 +2099,56 @@
      "title": "Гармата Гладун",
      "feat": [],
      "duration": "1:37",
-     "plays": 5277,
+     "plays": 5460,
      "url": "https://fartify.vip/song/garmata-gladun"
     },
     {
      "title": "Гомер выпустил Баратов (Эдику пиздец)",
      "feat": [],
      "duration": "2:39",
-     "plays": 3907,
+     "plays": 4219,
      "url": "https://fartify.vip/song/gomer-vypustil-baratov-ediku-pizdec"
     },
     {
      "title": "Вахо злий на мене!",
      "feat": [],
      "duration": "2:25",
-     "plays": 2198,
+     "plays": 2438,
      "url": "https://fartify.vip/song/vaho-zliy-na-mene"
     },
     {
      "title": "Турбо срака",
      "feat": [],
      "duration": "2:20",
-     "plays": 1803,
+     "plays": 2109,
      "url": "https://fartify.vip/song/turbo-sraka"
     },
     {
      "title": "ГЛАДУНЬКО",
      "feat": [],
      "duration": "1:48",
-     "plays": 1800,
+     "plays": 2128,
      "url": "https://fartify.vip/song/gladunko"
     },
     {
      "title": "Любовный треугольник",
      "feat": [],
      "duration": "3:09",
-     "plays": 1843,
+     "plays": 2331,
      "url": "https://fartify.vip/song/lyubovnyy-treugolnik"
     },
     {
      "title": "Решетников на службе",
      "feat": [],
      "duration": "3:22",
-     "plays": 3336,
+     "plays": 3970,
      "url": "https://fartify.vip/song/reshetnikov-na-sluzhbe"
     },
     {
      "title": "SIX SEVEN 2",
      "feat": [],
      "duration": "1:33",
-     "plays": 1101,
+     "plays": 1388,
      "url": "https://fartify.vip/song/six-seven-2"
     },
     {
@@ -1899,11 +2176,11 @@
      "title": "Рабоча минус (bonus track)",
      "feat": [],
      "duration": "3:38",
-     "plays": 1658,
+     "plays": 2023,
      "url": "https://fartify.vip/song/rabocha-minus-bonus-track"
     }
    ],
-   "plays": 30069
+   "plays": 33212
   },
   {
    "title": "Неразлучимые",
@@ -1917,14 +2194,14 @@
      "title": "Шляпа Гладуна",
      "feat": [],
      "duration": "2:34",
-     "plays": 752,
+     "plays": 756,
      "url": "https://fartify.vip/song/shlyapa-gladuna"
     },
     {
      "title": "Шляпа дырявая",
      "feat": [],
      "duration": "3:02",
-     "plays": 522,
+     "plays": 546,
      "url": "https://fartify.vip/song/shlyapa-dyryavaya"
     },
     {
@@ -1949,7 +2226,7 @@
      "url": "https://fartify.vip/song/nerazluchimye-tuz-i-shlyapa"
     }
    ],
-   "plays": 3243
+   "plays": 3271
   },
   {
    "title": "ГЛАДУНЬКО",
@@ -1963,11 +2240,11 @@
      "title": "ГЛАДУНЬКО",
      "feat": [],
      "duration": "1:48",
-     "plays": 1800,
+     "plays": 2128,
      "url": "https://fartify.vip/song/gladunko"
     }
    ],
-   "plays": 1800
+   "plays": 2128
   },
   {
    "title": "SIX SEVEN 2",
@@ -1981,11 +2258,11 @@
      "title": "SIX SEVEN 2",
      "feat": [],
      "duration": "1:33",
-     "plays": 1101,
+     "plays": 1388,
      "url": "https://fartify.vip/song/six-seven-2"
     }
    ],
-   "plays": 1101
+   "plays": 1388
   },
   {
    "title": "Инвалиды с детства",
@@ -1999,7 +2276,7 @@
      "title": "Привет сосед",
      "feat": [],
      "duration": "1:16",
-     "plays": 1940,
+     "plays": 1942,
      "url": "https://fartify.vip/song/privet-sosed"
     },
     {
@@ -2080,7 +2357,7 @@
      "url": "https://fartify.vip/song/ukrayinski-pisni-dlya-tih-hto-ne-perdit-do-utra"
     }
    ],
-   "plays": 14018
+   "plays": 14020
   },
   {
    "title": "Привет сосед",
@@ -2094,11 +2371,11 @@
      "title": "Привет сосед",
      "feat": [],
      "duration": "1:16",
-     "plays": 1940,
+     "plays": 1942,
      "url": "https://fartify.vip/song/privet-sosed"
     }
    ],
-   "plays": 1940
+   "plays": 1942
   },
   {
    "title": "Все грехи Эдуарда Злобина",
@@ -2161,7 +2438,7 @@
      "title": "Эдика подставили",
      "feat": [],
      "duration": "2:19",
-     "plays": 1845,
+     "plays": 1846,
      "url": "https://fartify.vip/song/edika-podstavili"
     },
     {
@@ -2193,7 +2470,7 @@
      "url": "https://fartify.vip/song/menya-kstati-eduard-zovut"
     }
    ],
-   "plays": 32604
+   "plays": 32605
   },
   {
    "title": "СХИК 3",
@@ -2207,7 +2484,7 @@
      "title": "Опионариум",
      "feat": [],
      "duration": "2:30",
-     "plays": 1571,
+     "plays": 1580,
      "url": "https://fartify.vip/song/opionarium"
     },
     {
@@ -2221,11 +2498,11 @@
      "title": "Мне похуй на фiзру",
      "feat": [],
      "duration": "1:46",
-     "plays": 1726,
+     "plays": 1738,
      "url": "https://fartify.vip/song/mne-pohuy-na-fizru"
     }
    ],
-   "plays": 4924
+   "plays": 4945
   },
   {
    "title": "Остров Эпштейна",
@@ -2307,14 +2584,14 @@
      "title": "Дохтур похметолог я, да",
      "feat": [],
      "duration": "0:26",
-     "plays": 61,
+     "plays": 66,
      "url": "https://fartify.vip/song/dohtur-pohmetolog-ya-da"
     },
     {
      "title": "Мне похуй на фiзру",
      "feat": [],
      "duration": "1:46",
-     "plays": 1726,
+     "plays": 1738,
      "url": "https://fartify.vip/song/mne-pohuy-na-fizru"
     },
     {
@@ -2339,7 +2616,7 @@
      "url": "https://fartify.vip/song/pidar-uebok"
     }
    ],
-   "plays": 5122
+   "plays": 5139
   },
   {
    "title": "POXER&NAXER",
@@ -2360,7 +2637,7 @@
      "title": "Эдик верит в перемогу",
      "feat": [],
      "duration": "0:36",
-     "plays": 406,
+     "plays": 410,
      "url": "https://fartify.vip/song/edik-verit-v-peremogu"
     },
     {
@@ -2381,21 +2658,21 @@
      "title": "Помолился но не помылся",
      "feat": [],
      "duration": "1:02",
-     "plays": 1278,
+     "plays": 1299,
      "url": "https://fartify.vip/song/pomolilsya-no-ne-pomylsya"
     },
     {
      "title": "Родинка на попе",
      "feat": [],
      "duration": "0:34",
-     "plays": 614,
+     "plays": 631,
      "url": "https://fartify.vip/song/rodinka-na-pope"
     },
     {
      "title": "Колонка",
      "feat": [],
      "duration": "2:00",
-     "plays": 1407,
+     "plays": 1527,
      "url": "https://fartify.vip/song/kolonka"
     },
     {
@@ -2413,7 +2690,7 @@
      "url": "https://fartify.vip/song/blyat-goroh-razletelsya-autro"
     }
    ],
-   "plays": 10398
+   "plays": 10560
   },
   {
    "title": "Гладун под ЛСД",
@@ -2547,28 +2824,28 @@
      "title": "Санта Клаус",
      "feat": [],
      "duration": "2:02",
-     "plays": 1828,
+     "plays": 1831,
      "url": "https://fartify.vip/song/santa-klaus"
     },
     {
      "title": "8 миля",
      "feat": [],
      "duration": "1:01",
-     "plays": 304,
+     "plays": 318,
      "url": "https://fartify.vip/song/8-milya"
     },
     {
      "title": "Опионариум",
      "feat": [],
      "duration": "2:30",
-     "plays": 1571,
+     "plays": 1580,
      "url": "https://fartify.vip/song/opionarium"
     },
     {
      "title": "Бассок",
      "feat": [],
      "duration": "0:28",
-     "plays": 32,
+     "plays": 33,
      "url": "https://fartify.vip/song/bassok"
     },
     {
@@ -2586,7 +2863,7 @@
      "url": "https://fartify.vip/song/po-dubayu-raketoy-vebali"
     }
    ],
-   "plays": 4978
+   "plays": 5005
   },
   {
    "title": "Тупица по имени Гладун (Новогодний выпуск)",
@@ -2614,14 +2891,14 @@
      "title": "Зеленский",
      "feat": [],
      "duration": "0:30",
-     "plays": 302,
+     "plays": 304,
      "url": "https://fartify.vip/song/zelenskiy"
     },
     {
      "title": "Давить горох",
      "feat": [],
      "duration": "0:30",
-     "plays": 425,
+     "plays": 455,
      "url": "https://fartify.vip/song/davit-goroh"
     },
     {
@@ -2656,7 +2933,7 @@
      "title": "Санта Клаус",
      "feat": [],
      "duration": "2:02",
-     "plays": 1828,
+     "plays": 1831,
      "url": "https://fartify.vip/song/santa-klaus"
     },
     {
@@ -2681,7 +2958,7 @@
      "url": "https://fartify.vip/song/kolybelnaya"
     }
    ],
-   "plays": 6944
+   "plays": 6979
   },
   {
    "title": "Калiтка буде бита",
@@ -2713,12 +2990,12 @@
      "title": "ТЫЦН-ДЫЦН",
      "feat": [],
      "duration": "0:30",
-     "plays": 2335,
+     "plays": 2345,
      "url": "https://fartify.vip/song/tycn-dycn"
     }
    ],
-   "plays": 2335
+   "plays": 2345
   }
  ],
- "updated": "2027-01-02T17:15+02:00"
+ "updated": "2027-01-02T18:20+02:00"
 }

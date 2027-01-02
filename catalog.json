@@ -10,7 +10,7 @@
    "url": "https://fartify.vip/Artist/radiogladoon",
    "releases": 21,
    "tracks": 113,
-   "plays": 173487,
+   "plays": 173838,
    "top_tracks": [
     "Болит Голова",
     "Гладун Пиздун",
@@ -22,7 +22,7 @@
    "url": "https://fartify.vip/Artist/gozzakaz-opg-music",
    "releases": 4,
    "tracks": 26,
-   "plays": 27198,
+   "plays": 27299,
    "top_tracks": [
     "Дальнобой крутий! (PER. DEL REMIX)",
     "Инвалид с детства",
@@ -58,7 +58,7 @@
    "url": "https://fartify.vip/Artist/vasilich",
    "releases": 3,
    "tracks": 7,
-   "plays": 8505,
+   "plays": 8849,
    "top_tracks": [
     "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
     "Lay-lay (b.y Fizuk БАССI+ПОВIЛЬНО)",
@@ -140,8 +140,19 @@
     "release_url": "https://fartify.vip/release/tupica-po-imeni-gladun-novogodniy-vypusk-chast-2",
     "duration": "1:23",
     "date": "2026-12-31",
-    "plays": 219,
+    "plays": 295,
     "url": "https://fartify.vip/song/pazdravlyaba-nu-pryam-vseh-s-novym-godom"
+   },
+   {
+    "title": "Вокруг Гладуны",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Вокруг Гладуны",
+    "release_url": "https://fartify.vip/release/vokrug-gladuny",
+    "duration": "3:34",
+    "date": "2026-10-05",
+    "plays": 164,
+    "url": "https://fartify.vip/song/vokrug-gladuny"
    },
    {
     "title": "Каждой тваре по гармате",
@@ -155,6 +166,17 @@
     "url": "https://fartify.vip/song/kazhdoy-tvare-po-garmate"
    },
    {
+    "title": "Lay-lay (b.y Fizuk БАССI+ПОВIЛЬНО)",
+    "artist": "Vasilich",
+    "feat": [],
+    "release": "Бассуха в Фольцвагене",
+    "release_url": "https://fartify.vip/release/bassuha-v-folcvagene",
+    "duration": "2:24",
+    "date": "2026-12-07",
+    "plays": 134,
+    "url": "https://fartify.vip/song/lay-lay-b-y-fizuk-bassi-povilno"
+   },
+   {
     "title": "Что в сумке?",
     "artist": "RadioGladoon",
     "feat": [],
@@ -164,6 +186,28 @@
     "date": "2026-12-31",
     "plays": 116,
     "url": "https://fartify.vip/song/chto-v-sumke"
+   },
+   {
+    "title": "Кресло/Кулачек",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Кресло/Кулачек",
+    "release_url": "https://fartify.vip/release/kreslo-kulachek",
+    "duration": "2:15",
+    "date": "2026-09-21",
+    "plays": 111,
+    "url": "https://fartify.vip/song/kreslo-kulachek"
+   },
+   {
+    "title": "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
+    "artist": "Vasilich",
+    "feat": [],
+    "release": "Krasavchik",
+    "release_url": "https://fartify.vip/release/krasavchik",
+    "duration": "1:49",
+    "date": "2026-12-08",
+    "plays": 109,
+    "url": "https://fartify.vip/song/krasavchik-b-y-vasilich-slabki-bassi"
    },
    {
     "title": "Я превращаюсь в физюка",
@@ -177,6 +221,19 @@
     "url": "https://fartify.vip/song/ya-prevraschayus-v-fizyuka"
    },
    {
+    "title": "Дальнобой крутий! (PER. DEL REMIX)",
+    "artist": "ГоzZаказ (ОПГ MUSIC)",
+    "feat": [
+     "Дима Гладун"
+    ],
+    "release": "3Gladoon3 feat Deluxe",
+    "release_url": "https://fartify.vip/release/3gladoon3-feat-deluxe",
+    "duration": "1:54",
+    "date": "2026-12-06",
+    "plays": 101,
+    "url": "https://fartify.vip/song/dalnoboy-krutiy-per-del-remix"
+   },
+   {
     "title": "Гладун толкин",
     "artist": "ГоzZаказ (ОПГ MUSIC)",
     "feat": [],
@@ -188,15 +245,37 @@
     "url": "https://fartify.vip/song/gladun-tolkin"
    },
    {
-    "title": "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
+    "title": "Ne zavaj'ay (b.y Fizuk БАССI ПIЗДА)",
     "artist": "Vasilich",
     "feat": [],
-    "release": "Krasavchik",
-    "release_url": "https://fartify.vip/release/krasavchik",
-    "duration": "1:49",
-    "date": "2026-12-08",
-    "plays": 90,
-    "url": "https://fartify.vip/song/krasavchik-b-y-vasilich-slabki-bassi"
+    "release": "Бассуха в Фольцвагене",
+    "release_url": "https://fartify.vip/release/bassuha-v-folcvagene",
+    "duration": "0:59",
+    "date": "2026-12-07",
+    "plays": 70,
+    "url": "https://fartify.vip/song/ne-zavaj-ay-b-y-fizuk-bassi-pizda"
+   },
+   {
+    "title": "Kolotushka (b.y Fizuk,gladoon БАССI)",
+    "artist": "Vasilich",
+    "feat": [],
+    "release": "Бассуха в Фольцвагене",
+    "release_url": "https://fartify.vip/release/bassuha-v-folcvagene",
+    "duration": "1:05",
+    "date": "2026-12-07",
+    "plays": 61,
+    "url": "https://fartify.vip/song/kolotushka-b-y-fizuk-gladoon-bassi"
+   },
+   {
+    "title": "Burd'skoe (b.y Fizuk,Peter БАССI)",
+    "artist": "Vasilich",
+    "feat": [],
+    "release": "Бассуха в Фольцвагене",
+    "release_url": "https://fartify.vip/release/bassuha-v-folcvagene",
+    "duration": "0:52",
+    "date": "2026-12-07",
+    "plays": 60,
+    "url": "https://fartify.vip/song/burd-skoe-b-y-fizuk-peter-bassi"
    },
    {
     "title": "Бизнесмен от Бога",
@@ -299,7 +378,7 @@
    "release_url": "https://fartify.vip/release/3gladoon3-feat-deluxe",
    "duration": "1:54",
    "date": "2026-12-06",
-   "plays": 5398,
+   "plays": 5499,
    "url": "https://fartify.vip/song/dalnoboy-krutiy-per-del-remix"
   },
   {
@@ -334,7 +413,7 @@
    "release_url": "https://fartify.vip/release/vokrug-gladuny",
    "duration": "3:34",
    "date": "2026-10-05",
-   "plays": 4149,
+   "plays": 4313,
    "url": "https://fartify.vip/song/vokrug-gladuny"
   },
   {
@@ -389,7 +468,7 @@
    "release_url": "https://fartify.vip/release/krasavchik",
    "duration": "1:49",
    "date": "2026-12-08",
-   "plays": 3120,
+   "plays": 3139,
    "url": "https://fartify.vip/song/krasavchik-b-y-vasilich-slabki-bassi"
   },
   {
@@ -426,6 +505,17 @@
    "url": "https://fartify.vip/song/voistinu-voskres"
   },
   {
+   "title": "Кресло/Кулачек",
+   "artist": "RadioGladoon",
+   "feat": [],
+   "release": "Кресло/Кулачек",
+   "release_url": "https://fartify.vip/release/kreslo-kulachek",
+   "duration": "2:15",
+   "date": "2026-09-21",
+   "plays": 2861,
+   "url": "https://fartify.vip/song/kreslo-kulachek"
+  },
+  {
    "title": "Додому бiстро 2",
    "artist": "RadioGladoon",
    "feat": [],
@@ -435,17 +525,6 @@
    "date": "2026-10-03",
    "plays": 2756,
    "url": "https://fartify.vip/song/dodomu-bistro-2"
-  },
-  {
-   "title": "Кресло/Кулачек",
-   "artist": "RadioGladoon",
-   "feat": [],
-   "release": "Кресло/Кулачек",
-   "release_url": "https://fartify.vip/release/kreslo-kulachek",
-   "duration": "2:15",
-   "date": "2026-09-21",
-   "plays": 2750,
-   "url": "https://fartify.vip/song/kreslo-kulachek"
   },
   {
    "title": "Всех паздравляба !",
@@ -635,6 +714,17 @@
    "url": "https://fartify.vip/song/podlaya-muzyka-na-batyuka"
   },
   {
+   "title": "Lay-lay (b.y Fizuk БАССI+ПОВIЛЬНО)",
+   "artist": "Vasilich",
+   "feat": [],
+   "release": "Бассуха в Фольцвагене",
+   "release_url": "https://fartify.vip/release/bassuha-v-folcvagene",
+   "duration": "2:24",
+   "date": "2026-12-07",
+   "plays": 2089,
+   "url": "https://fartify.vip/song/lay-lay-b-y-fizuk-bassi-povilno"
+  },
+  {
    "title": "Движуха",
    "artist": "RadioGladoon",
    "feat": [],
@@ -666,17 +756,6 @@
    "date": "2026-10-03",
    "plays": 2008,
    "url": "https://fartify.vip/song/tancuy-pahmetolag"
-  },
-  {
-   "title": "Lay-lay (b.y Fizuk БАССI+ПОВIЛЬНО)",
-   "artist": "Vasilich",
-   "feat": [],
-   "release": "Бассуха в Фольцвагене",
-   "release_url": "https://fartify.vip/release/bassuha-v-folcvagene",
-   "duration": "2:24",
-   "date": "2026-12-07",
-   "plays": 1955,
-   "url": "https://fartify.vip/song/lay-lay-b-y-fizuk-bassi-povilno"
   },
   {
    "title": "Эдик любит, ты смирись",
@@ -901,11 +980,11 @@
      "title": "Паздравляба ну прям всех с Новым годом!",
      "feat": [],
      "duration": "1:23",
-     "plays": 601,
+     "plays": 677,
      "url": "https://fartify.vip/song/pazdravlyaba-nu-pryam-vseh-s-novym-godom"
     }
    ],
-   "plays": 12200
+   "plays": 12276
   },
   {
    "title": "Гороховый реактор",
@@ -998,11 +1077,11 @@
      "title": "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
      "feat": [],
      "duration": "1:49",
-     "plays": 3120,
+     "plays": 3139,
      "url": "https://fartify.vip/song/krasavchik-b-y-vasilich-slabki-bassi"
     }
    ],
-   "plays": 3120
+   "plays": 3139
   },
   {
    "title": "2CAP",
@@ -1034,28 +1113,28 @@
      "title": "Lay-lay (b.y Fizuk БАССI+ПОВIЛЬНО)",
      "feat": [],
      "duration": "2:24",
-     "plays": 1955,
+     "plays": 2089,
      "url": "https://fartify.vip/song/lay-lay-b-y-fizuk-bassi-povilno"
     },
     {
      "title": "Ne zavaj'ay (b.y Fizuk БАССI ПIЗДА)",
      "feat": [],
      "duration": "0:59",
-     "plays": 727,
+     "plays": 797,
      "url": "https://fartify.vip/song/ne-zavaj-ay-b-y-fizuk-bassi-pizda"
     },
     {
      "title": "Kolotushka (b.y Fizuk,gladoon БАССI)",
      "feat": [],
      "duration": "1:05",
-     "plays": 1011,
+     "plays": 1072,
      "url": "https://fartify.vip/song/kolotushka-b-y-fizuk-gladoon-bassi"
     },
     {
      "title": "Burd'skoe (b.y Fizuk,Peter БАССI)",
      "feat": [],
      "duration": "0:52",
-     "plays": 974,
+     "plays": 1034,
      "url": "https://fartify.vip/song/burd-skoe-b-y-fizuk-peter-bassi"
     },
     {
@@ -1066,7 +1145,7 @@
      "url": "https://fartify.vip/song/outro-b-y-eduardthecreator"
     }
    ],
-   "plays": 4709
+   "plays": 5034
   },
   {
    "title": "Я Гарик Харламов",
@@ -1128,7 +1207,7 @@
       "Дима Гладун"
      ],
      "duration": "1:54",
-     "plays": 5398,
+     "plays": 5499,
      "url": "https://fartify.vip/song/dalnoboy-krutiy-per-del-remix"
     },
     {
@@ -1146,7 +1225,7 @@
      "url": "https://fartify.vip/song/fizruk-na-vzvodey"
     }
    ],
-   "plays": 14167
+   "plays": 14268
   },
   {
    "title": "ZLObnaya roja",
@@ -1409,11 +1488,11 @@
      "title": "Вокруг Гладуны",
      "feat": [],
      "duration": "3:34",
-     "plays": 4149,
+     "plays": 4313,
      "url": "https://fartify.vip/song/vokrug-gladuny"
     }
    ],
-   "plays": 4149
+   "plays": 4313
   },
   {
    "title": "Хунта с Хухры",
@@ -1462,7 +1541,7 @@
      "title": "Кресло/Кулачек",
      "feat": [],
      "duration": "2:15",
-     "plays": 2750,
+     "plays": 2861,
      "url": "https://fartify.vip/song/kreslo-kulachek"
     },
     {
@@ -1501,7 +1580,7 @@
      "url": "https://fartify.vip/song/nasmeshi-smeshnogo"
     }
    ],
-   "plays": 25439
+   "plays": 25550
   },
   {
    "title": "EbLanPhonk",
@@ -1561,11 +1640,11 @@
      "title": "Кресло/Кулачек",
      "feat": [],
      "duration": "2:15",
-     "plays": 2750,
+     "plays": 2861,
      "url": "https://fartify.vip/song/kreslo-kulachek"
     }
    ],
-   "plays": 2750
+   "plays": 2861
   },
   {
    "title": "Исихия Гладуна",
@@ -2564,5 +2643,5 @@
    "plays": 2335
   }
  ],
- "updated": "2027-01-02T15:55+02:00"
+ "updated": "2027-01-02T16:15+02:00"
 }

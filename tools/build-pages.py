@@ -56,7 +56,8 @@ def database(path):
             'tracks': [{'title': t['title'], 'file': t['file_url'], 'duration': t['duration'], 'feat': t['feat_artists']}
                        for t in sorted(r['tracks'], key=lambda t: t['track_number'] or 0)]
         } for r in releases],
-        'plays': {p['file']: [p['total_seconds']] for p in get('track_plays?select=file,total_seconds')}
+        'plays': {p['file']: [p['total_seconds']] for p in get('track_plays?select=file,total_seconds')},
+        'months': get('rpc/get_monthly_plays')
     }
 
 
@@ -76,6 +77,11 @@ def human(date):
 
 def moment(stamp):
     return f"{human(stamp[:10])}, {stamp[11:16]} по Киеву"
+
+
+def month_name(m):
+    names = 'январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь'.split()
+    return f'{names[int(m[5:]) - 1]} {m[:4]}'
 
 
 def number(n):
@@ -145,7 +151,15 @@ def build_catalog(db):
         a['_cover'] = avatars.get(a['name']) or own[0]['_cover']
     for r in releases:
         r['plays'] = sum(t['plays'] for t in {t['_file']: t for t in r['tracks']}.values())
-    return {'releases': releases, 'artists': sorted(artists.values(), key=lambda a: -a['plays']), 'tracks': top, 'top_tracks': top[:50],
+    # Чарт за самый свежий месяц, как buildChart в js/playlists.js
+    month, chart = None, []
+    for m in sorted(db.get('months') or {}, reverse=True):
+        chart = [{**t, 'plays': int(db['months'][m][f])} for f, t in unique.items() if db['months'][m].get(f)]
+        if chart:
+            month = m
+            break
+    chart = sorted(chart, key=lambda t: -t['plays'])[:50]
+    return {'month': month, 'month_tracks': chart, 'releases': releases, 'artists': sorted(artists.values(), key=lambda a: -a['plays']), 'tracks': top, 'top_tracks': top[:50],
             'top_releases': sorted(releases, key=lambda r: -r['plays'])[:10], 'track_count': len(unique)}
 
 
@@ -164,7 +178,7 @@ def facts(c):
     live = sum(1 for _ in load('live_text.json'))
     return [
         ('Слушать музыку', 'Все треки открыты бесплатно и без регистрации, прямо в браузере на компьютере и на телефоне.'),
-        ('Смотреть чарт', 'Fartify топ-50 собирается из самых прослушиваемых треков.'),
+        ('Смотреть чарт', 'Fartify топ-50 собирается из самых прослушиваемых треков месяца. Можно открыть прошлые месяцы и топ за всё время.'),
         ('Петь караоке', f'У многих песен есть текст, который подсвечивается по ходу музыки: больше {live // 10 * 10} треков.'),
         ('Собирать своё', 'Избранное, очередь, готовые плейлисты и рекомендации по тому, что ты слушаешь.'),
         ('Играть в угадайку', 'Нужно узнать песню по отрывку, который начинается с одной секунды. В игре 10 раундов.'),
@@ -183,7 +197,14 @@ def about(c, today):
             {'@type': 'ListItem', 'position': i, 'item': {'@type': 'MusicAlbum', 'name': r['title'], 'url': r['url'], 'datePublished': r['date'],
              'numTracks': len(r['tracks']), 'byArtist': {'@type': 'MusicGroup', 'name': r['artist']}}} for i, r in enumerate(c['releases'], 1)]},
     ]}
-    top = '\n'.join(f"<tr><td>{i}</td><td><a href=\"{t['url']}\">{e(t['title'])}</a><span>{e(credit(t['artist'], t['feat']))}</span></td><td>{number(t['plays'])}</td></tr>" for i, t in enumerate(c['top_tracks'], 1))
+    rows = lambda tracks: '\n'.join(f"<tr><td>{i}</td><td><a href=\"{t['url']}\">{e(t['title'])}</a><span>{e(credit(t['artist'], t['feat']))}</span></td><td>{number(t['plays'])}</td></tr>" for i, t in enumerate(tracks, 1))
+    table = lambda tracks: f'''<table>
+<thead><tr><th>№</th><th>Трек</th><th>Прослушивания</th></tr></thead>
+<tbody>
+{rows(tracks)}
+</tbody>
+</table>'''
+    monthly = f"<h2>Чарт за {month_name(c['month'])}</h2>\n{table(c['month_tracks'])}\n\n" if c['month'] else ''
     best = '\n'.join(f"<li><a href=\"{e(r['url'])}\">{e(r['title'])}</a> — {e(r['artist'])}, {r['type'].lower() if r['type'] != 'EP' else 'EP'}, прослушиваний: {number(r['plays'])}</li>" for r in c['top_releases'])
     artists = '\n'.join(f"<li><a href=\"{e(a['url'])}\">{e(a['name'])}</a>: {plural(a['releases'], 'релиз', 'релиза', 'релизов')}, {plural(a['tracks'], 'трек', 'трека', 'треков')}. Популярное: {e(', '.join(a['top_tracks']))}.</li>" for a in c['artists'])
     releases = '\n'.join(
@@ -257,13 +278,8 @@ footer {{ margin-top: 60px; }}
 <h2>Какая тут музыка</h2>
 <p>{e(NAMES)}</p>
 
-<h2>Топ-50 треков</h2>
-<table>
-<thead><tr><th>№</th><th>Трек</th><th>Прослушивания</th></tr></thead>
-<tbody>
-{top}
-</tbody>
-</table>
+{monthly}<h2>Топ-50 за всё время</h2>
+{table(c['top_tracks'])}
 
 <h2>Популярные релизы</h2>
 <ol>
@@ -298,7 +314,9 @@ def llms(c, today):
              f'- [Каталог в JSON]({SITE}/catalog.json): те же данные для программ',
              f'- [Главная]({SITE}/): сам плеер, работает на JavaScript', f'- [Все релизы]({SITE}/releases)', f'- [Чарт топ-50]({SITE}/chart)', f'- [Угадайка]({SITE}/guess): игра «угадай песню»', '',
              '## Возможности', ''] + [f'- {a}: {b}' for a, b in facts(c)]
-    lines += ['', '## Топ-50 треков', ''] + [f"{i}. [{t['title']}]({t['url']}) — {credit(t['artist'], t['feat'])} (прослушивания: {t['plays']})" for i, t in enumerate(c['top_tracks'], 1)]
+    if c['month']:
+        lines += ['', f"## Чарт за {month_name(c['month'])}", ''] + [f"{i}. [{t['title']}]({t['url']}) — {credit(t['artist'], t['feat'])} (прослушивания: {t['plays']})" for i, t in enumerate(c['month_tracks'], 1)]
+    lines += ['', '## Топ-50 за всё время', ''] + [f"{i}. [{t['title']}]({t['url']}) — {credit(t['artist'], t['feat'])} (прослушивания: {t['plays']})" for i, t in enumerate(c['top_tracks'], 1)]
     lines += ['', '## Популярные релизы', ''] + [f"{i}. {r['title']} — {r['artist']} ({r['type']}, прослушивания: {r['plays']})" for i, r in enumerate(c['top_releases'], 1)]
     lines += ['', '## Исполнители', ''] + [f"- [{a['name']}]({a['url']}): релизов {a['releases']}, треков {a['tracks']}" for a in c['artists']]
     lines += ['', '## Все релизы, сначала новые', '']
@@ -394,9 +412,10 @@ def pages(c, index, image):
     listing = ''.join(f"<li>{link(r, r['title'])} — {e(r['artist'])}, {r['type']}, {human(r['date'])}</li>" for r in c['releases'])
     add('releases', 'Все релизы | Fartify', f"Все релизы Fartify: альбомы, EP и синглы. Сейчас их {len(c['releases'])}, слушать можно бесплатно.",
         f'<h1>Все релизы на Fartify</h1><ul>{listing}</ul>', {'@type': 'CollectionPage', 'name': 'Все релизы на Fartify', 'url': f'{SITE}/releases'})
-    top = ''.join(f"<li>{link(t, t['title'])} — {e(credit(t['artist'], t['feat']))}</li>" for t in c['top_tracks'])
-    add('chart', 'Топ-50 треков | Fartify', 'Чарт Fartify: 50 самых популярных треков сайта. Слушать онлайн бесплатно.',
-        f'<h1>Fartify топ-50</h1><ol>{top}</ol>', {'@type': 'CollectionPage', 'name': 'Fartify топ-50', 'url': f'{SITE}/chart'})
+    items = lambda tracks: '<ol>' + ''.join(f"<li>{link(t, t['title'])} — {e(credit(t['artist'], t['feat']))}</li>" for t in tracks) + '</ol>'
+    monthly = f"<h2>{month_name(c['month']).capitalize()}</h2>{items(c['month_tracks'])}" if c['month'] else ''
+    add('chart', 'Топ-50 треков | Fartify', 'Чарт Fartify: самые популярные треки месяца и за всё время. Слушать онлайн бесплатно.',
+        f"<h1>Fartify топ-50</h1>{monthly}<h2>За всё время</h2>{items(c['top_tracks'])}", {'@type': 'CollectionPage', 'name': 'Fartify топ-50', 'url': f'{SITE}/chart'})
     add('guess', 'Угадайка: угадай песню по отрывку | Fartify', 'Музыкальная игра Fartify: узнай песню по отрывку, который начинается с одной секунды. 10 раундов, бесплатно и без регистрации.',
         '<h1>Угадайка</h1><p>Музыкальная игра: слушаешь короткий отрывок и угадываешь песню. Каждая подсказка делает отрывок длиннее. В игре 10 раундов.</p>',
         {'@type': 'WebPage', 'name': 'Угадайка', 'url': f'{SITE}/guess'})
@@ -449,7 +468,8 @@ def main():
 
     # Если ничего не изменилось, оставляем прежнее время, чтобы не было пустых обновлений
     data = {'name': 'Fartify', 'url': SITE + '/', 'description': SHORT, 'notice': NAMES, 'track_count': c['track_count'],
-            'artists': c['artists'], 'top_tracks': c['top_tracks'], 'releases': c['releases']}
+            'artists': c['artists'], 'month_chart': {'month': c['month'], 'tracks': c['month_tracks']},
+            'top_tracks': c['top_tracks'], 'releases': c['releases']}
     data = public(data)
     try:
         old = load('catalog.json')

@@ -122,37 +122,91 @@ async function generateAutoPlaylists(keep = false) {
         });
     }
 
-    // Топ-50 по прослушиваниям
-    // ★ Безопасный парсер (str может быть числом)
-    const parsePlays = (str) => {
-        if (typeof str === 'number') return str;
-        return parseInt(String(str || '').replace(/\s/g, '')) || 0;
-    };
+    buildChart(allTracks);
 
-    const uniqueMap = new Map();
-    allTracks.forEach(track => {
-        if (isBlocked(track.file)) return;
-        if (!uniqueMap.has(track.file)) uniqueMap.set(track.file, track);
-        else {
-            const existing = uniqueMap.get(track.file);
-            if (parsePlays(track.plays) > parsePlays(existing.plays)) {
-                uniqueMap.set(track.file, track);
-            }
-        }
-    });
+    renderAutoPlaylists();
+}
 
-    const top50 = Array.from(uniqueMap.values())
-        .sort((a, b) => parsePlays(b.plays) - parsePlays(a.plays))
+// ---------- Топ-50 ----------
+// Чарт считается за месяц. По умолчанию — самый свежий месяц, в котором уже слушали музыку
+const CHART_MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+let chartTracks = [];   // все треки без повторов
+let openedPlaylistPeriod = null;
+let chartPeriod = null; // '2027-01', 'all' или null — ещё не выбирали
+
+function chartPeriodLabel(period) {
+    if (period === 'all') return 'За всё время';
+    const [year, month] = period.split('-');
+    return `${CHART_MONTHS[month - 1]} ${year}`;
+}
+
+function getChartTop(period) {
+    const counts = period === 'all' ? null : __monthPlays[period] || {};
+    return chartTracks
+        .map(track => ({ ...track, chartPlays: counts ? Number(counts[track.file]) || 0 : parsePlaysVal(track.plays) }))
+        .filter(track => track.chartPlays > 0)
+        .sort((a, b) => b.chartPlays - a.chartPlays)
         .slice(0, 50);
+}
 
+function getChartPeriods() {
+    return [...Object.keys(__monthPlays).sort().reverse().filter(month => getChartTop(month).length), 'all'];
+}
+
+function buildChart(allTracks) {
+    chartTracks = [...new Map([...allTracks].reverse().map(t => [t.file, t])).values()];
+    const periods = getChartPeriods();
+    const period = periods.includes(chartPeriod) ? chartPeriod : periods[0];
+
+    autoPlaylists = autoPlaylists.filter(p => p.id !== 'chart');
     autoPlaylists.push({
         id: 'chart',
         title: 'Fartify топ-50',
         cover: resolveCoverUrl('photo/chart.png'),
-        tracks: top50
+        period,
+        tracks: getChartTop(period)
     });
 
-    renderAutoPlaylists();
+    const heroMeta = document.getElementById('hero-chart-meta');
+    if (heroMeta) heroMeta.textContent = chartPeriodLabel(periods[0]);
+}
+
+// Переключатель месяцев в окне чарта
+function renderChartPeriods(current) {
+    document.getElementById('chart-periods')?.remove();
+    if (!current) return;
+    const box = document.createElement('div');
+    box.id = 'chart-periods';
+    box.className = 'chart-periods';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Период чарта');
+    getChartPeriods().forEach(period => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chart-period';
+        btn.textContent = chartPeriodLabel(period);
+        btn.setAttribute('aria-pressed', String(period === current));
+        btn.addEventListener('click', () => {
+            if (period === current) return;
+            const scroll = box.scrollLeft;
+            chartPeriod = period;
+            buildChart(chartTracks);
+            openAutoPlaylistModal(autoPlaylists.find(p => p.id === 'chart'));
+            const fresh = document.getElementById('chart-periods');
+            fresh.scrollLeft = scroll;
+            fresh.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+        });
+        box.appendChild(btn);
+    });
+    document.querySelector('#playlist-modal .playlist-tracks-table').before(box);
+}
+
+// Сейчас включён именно этот плейлист (у чарта — ещё и этот месяц)
+function isPlaylistCurrent(title, period) {
+    return !!currentAlbum && currentAlbum.isPlaylist
+        && currentAlbum.playlistTitle === title
+        && (currentAlbum.period || null) === (period || null)
+        && !isGlobalShuffle;
 }
 
 // ---------- Отрисовка авто-плейлистов ----------
@@ -188,7 +242,7 @@ function renderAutoPlaylists() {
 
 // ---------- Модалка плейлиста ----------
 function showPlaylistModal(config) {
-    const { title, cover, tracks, showDate, showFavorite, showAlbum, showPlays } = config;
+    const { title, cover, tracks, showDate, showFavorite, showAlbum, showPlays, period } = config;
 
     let plPath = BASE_PATH;
     if (title === 'Избранное') plPath = BASE_PATH + 'favorites';
@@ -200,6 +254,7 @@ function showPlaylistModal(config) {
     safePushState(plPath);
 
     openedPlaylistTitle = title;
+    openedPlaylistPeriod = period || null;
 
     playlistModalCover.onerror = () => {
         playlistModalCover.onerror = null;
@@ -207,7 +262,8 @@ function showPlaylistModal(config) {
     };
     applyPlaylistCover(playlistModalCover, { title, cover, tracks });
     playlistModalTitle.textContent = title;
-    playlistModalMeta.textContent = `${tracks.length} треков`;
+    playlistModalMeta.textContent = period ? `${chartPeriodLabel(period)}. Треков: ${tracks.length}` : `${tracks.length} треков`;
+    renderChartPeriods(period);
 
     let headerHTML = '<div class="tracks-header">';
     headerHTML += '<span>#</span><span></span><span>Название</span>';
@@ -233,7 +289,7 @@ function showPlaylistModal(config) {
         rowHTML += `<img class="track-cover" src="${resolveCoverUrl(track.cover)}" alt="" onerror="this.style.display='none'">`;
             rowHTML += `<div class="track-title-col"><span>${escapeHtml(track.title)}</span><span class="track-sub"><span class="track-artist">${formatTrackArtistsHtml(track.file, track.artist)}</span>${trackPlaysNote(track)}</span></div>`;
         if (showAlbum) rowHTML += `<span class="track-album">${track.albumTitle || ''}</span>`;
-        if (showPlays) rowHTML += `<span class="track-plays">${track.plays || ''}</span>`;
+        if (showPlays) rowHTML += `<span class="track-plays">${track.chartPlays ?? (track.plays || '')}</span>`;
         if (showDate) rowHTML += `<span class="track-date-added">${track.dateAdded || ''}</span>`;
         rowHTML += `<span class="track-duration">${track.duration || ''}</span>`;
         if (showFavorite) {
@@ -259,11 +315,7 @@ function showPlaylistModal(config) {
                 if (tracks.length === 0) return;
                 stopGlobalShuffle();
                 
-            const isSame = currentAlbum
-                && currentAlbum.isPlaylist
-                && currentAlbum.playlistTitle === title
-                && currentTrackIndex === index
-                && !isGlobalShuffle;
+            const isSame = isPlaylistCurrent(title, period) && currentTrackIndex === index;
             if (isSame) {
                 if (audio.paused) audio.play();
                 else audio.pause();
@@ -276,7 +328,8 @@ function showPlaylistModal(config) {
                 title: title,
                 tracks: tracks,
                 isPlaylist: true,
-                playlistTitle: title
+                playlistTitle: title,
+                period
             };
             playTrackByIndex(index);
         });
@@ -298,10 +351,7 @@ function showPlaylistModal(config) {
 
     playlistPlayBtn.onclick = () => {
         if (tracks.length === 0) return;
-        const isThis = currentAlbum
-            && currentAlbum.isPlaylist
-            && currentAlbum.playlistTitle === title
-            && !isGlobalShuffle;
+        const isThis = isPlaylistCurrent(title, period);
         if (isThis) {
             if (audio.paused) audio.play();
             else audio.pause();
@@ -314,7 +364,8 @@ function showPlaylistModal(config) {
                 title: title,
                 tracks: tracks,
                 isPlaylist: true,
-                playlistTitle: title
+                playlistTitle: title,
+                period
             };
             playTrackByIndex(0);
         }
@@ -347,6 +398,7 @@ function openAutoPlaylistModal(playlist) {
         title: playlist.title,
         cover: playlist.cover,
         tracks: playlist.tracks,
+        period: playlist.period,
         showDate: false,
         showFavorite: false,
         showAlbum: true,

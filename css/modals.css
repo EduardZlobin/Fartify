@@ -183,3 +183,13 @@ body.lyrics-open .modal { right: var(--lyrics-width); }
 .crop-container { height: min(56vh, 440px); margin-bottom: 18px; background: var(--bg); overflow: hidden; }
 .crop-container img { max-width: 100%; }
 .crop-actions { justify-content: flex-end; }
+
+/* Месяцы в чарте */
+.chart-periods { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.chart-period { flex: none; min-height: 40px; padding: 0 16px; border-radius: 20px; background: var(--bg-3); color: var(--text); font: 600 14px var(--body); }
+.chart-period:hover { background: var(--line); }
+.chart-period[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
+@media (max-width: 768px) {
+    .chart-periods { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)) 12px; padding: 0 var(--gutter); }
+    .chart-period { min-height: 44px; }
+}

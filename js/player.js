@@ -14,6 +14,7 @@ function savePlayerState() {
             cover: currentAlbum.cover,
             isPlaylist: !!currentAlbum.isPlaylist,
             playlistTitle: currentAlbum.playlistTitle || null,
+            period: currentAlbum.period || null,
             tracks: currentAlbum.tracks.map(t => ({
                 file: t.file,
                 title: t.title,
@@ -58,7 +59,8 @@ function restorePlayerFromState() {
         title: state.album.title,
         tracks: state.album.tracks,
         isPlaylist: !!state.album.isPlaylist,
-        playlistTitle: state.album.playlistTitle || null
+        playlistTitle: state.album.playlistTitle || null,
+        period: state.album.period || null
     };
 
     currentTrackIndex = state.trackIndex;
@@ -375,7 +377,7 @@ function updatePlaybackUI() {
 
     if (openedPlaylistTitle && !playlistModal.classList.contains('hidden')) {
         const isThisPlaylist = isPlaylistPlaying
-            && currentAlbum.playlistTitle === openedPlaylistTitle;
+            && isPlaylistCurrent(openedPlaylistTitle, openedPlaylistPeriod);
 
         playlistPlayBtn.innerHTML = isThisPlaylist && isPlaying ? getPauseSvg(24) : getPlaySvg(24);
 

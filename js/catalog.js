@@ -64,14 +64,15 @@ function loadCatalog() {
         const fresh = {
             releases: db.releases || cached?.releases || [],
             playlists: db.playlists || cached?.playlists || [],
-            plays: db.plays || cached?.plays || {}
+            plays: db.plays || cached?.plays || {},
+            months: db.months || cached?.months || {}
         };
         writeDbCache(fresh);
 
-        const differs = key => JSON.stringify(fresh[key]) !== JSON.stringify((cached || {})[key] || (key === 'plays' ? {} : []));
-        const changed = { releases: differs('releases'), playlists: differs('playlists'), plays: differs('plays') };
+        const differs = key => JSON.stringify(fresh[key]) !== JSON.stringify((cached || {})[key] || (key === 'plays' || key === 'months' ? {} : []));
+        const changed = { releases: differs('releases'), playlists: differs('playlists'), plays: differs('plays'), months: differs('months') };
 
-        if (changed.releases || changed.playlists || changed.plays) {
+        if (changed.releases || changed.playlists || changed.plays || changed.months) {
             const lyricsBefore = getTrackExtrasKey(currentTrackMeta);
             applyDbData(fresh);
             await renderCatalog(changed);
@@ -99,7 +100,7 @@ async function fetchDbData() {
         try { return await load(); }
         catch (e) { console.warn(`[catalog] ${name} из БД не загрузились:`, e); return null; }
     };
-    const [releases, playlists, plays] = await Promise.all([
+    const [releases, playlists, plays, months] = await Promise.all([
         part('релизы', async () => {
             const { data, error } = await window.supabaseClient
                 .from('releases')
@@ -110,9 +111,10 @@ async function fetchDbData() {
             return data || [];
         }),
         part('плейлисты', fetchUserPlaylists),
-        part('прослушивания', fetchPlayCounts)
+        part('прослушивания', fetchPlayCounts),
+        part('прослушивания по месяцам', fetchMonthPlays)
     ]);
-    return { releases, playlists, plays };
+    return { releases, playlists, plays, months };
 }
 
 function readDbCache() {
@@ -131,7 +133,7 @@ function writeDbCache(data) {
 }
 
 // ---------- Данные ----------
-function applyDbData({ releases = [], playlists = [], plays = {} }) {
+function applyDbData({ releases = [], playlists = [], plays = {}, months = {} }) {
     const dbAlbums = releases.map(rel => ({
         title: rel.title,
         artist: rel.artist,
@@ -157,6 +159,7 @@ function applyDbData({ releases = [], playlists = [], plays = {} }) {
     releases.forEach(rel => (rel.tracks || []).forEach(applyTrackExtras));
 
     applyPlayCounts(plays);
+    applyMonthPlays(months);
     try {
         buildCustomPlaylists(catalogFiles.playlists);
         applyUserPlaylists(playlists);

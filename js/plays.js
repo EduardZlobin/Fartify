@@ -254,6 +254,18 @@ async function fetchPlayCounts() {
     });
     return counts;
 }
+
+// Прослушивания по месяцам: { '2027-01': { файл: число } }. Таблица и функция — в sql/monthly-plays.sql
+let __monthPlays = {};
+async function fetchMonthPlays() {
+    const { data, error } = await window.supabaseClient.rpc('get_monthly_plays');
+    if (error) throw error;
+    return data || {};
+}
+function applyMonthPlays(months) {
+    __monthPlays = months || {};
+}
+
 function applyPlayCounts(counts) {
     __playCounts = counts || {};
     patchPlayCounts();
@@ -286,7 +298,7 @@ function getPlayCount(track) {
 
 // Прослушивания под названием трека: видны только на телефоне, на компьютере для них есть столбец
 function trackPlaysNote(track) {
-    const count = (track && __playCounts && __playCounts[track.file]) || parsePlaysVal(track && track.plays);
+    const count = track?.chartPlays ?? ((track && __playCounts && __playCounts[track.file]) || parsePlaysVal(track && track.plays));
     return count ? `<span class="track-plays-note" title="Прослушивания">${count.toLocaleString('ru-RU')}</span>` : '';
 }
 

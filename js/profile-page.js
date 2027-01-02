@@ -139,7 +139,7 @@ async function renderProfilePage() {
 
     const header = isStaff ? renderStaffHeader(artistAvatarUrl) : renderUserHeader();
 
-    let body = '';
+    let body = renderWrappedCardHTML();
 
     body += `
         <section class="profile-section">
@@ -191,6 +191,7 @@ async function renderProfilePage() {
     `;
 
     page.querySelector('#profile-back-btn')?.addEventListener('click', leaveProfilePage);
+    page.querySelector('#profile-wrapped').addEventListener('click', openWrapped);
     page.querySelector('#profile-show-all')?.addEventListener('click', () => openAllTracksModal(top50));
 
     page.querySelectorAll('.profile-track-row').forEach(row => {

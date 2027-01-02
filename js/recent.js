@@ -95,18 +95,14 @@ let __heroNewCarouselCount = 0;
 function getPromoSlides() {
     return [
         {
-            id: 'update-2',
-            badge: 'Новое обновление',
-            brand: 'Fartify',
-            version: '2.0',
-            subtitle: 'Крупное обновление платформы. Статистика в реальном времени, переработанный дизайн и умный учёт прослушиваний.',
-            features: [
-                { icon: '📊', title: 'Статистика',   desc: 'в реальном времени' },
-                { icon: '⚡', title: 'Учёт желаний',  desc: 'запоминаем что вы слушаете' },
-                { icon: '✨', title: 'Новый дизайн', desc: 'чище и проще' }
-            ],
-            cta: 'Открыть обновление',
-            href: '/chart'
+            id: 'wrapped',
+            badge: 'Итоги года',
+            brand: 'Твой',
+            version: String(WRAPPED_YEAR),
+            subtitle: 'Сколько ты слушал, кто был на повторе и какой трек победил. Свои итоги видишь только ты.',
+            features: [],
+            cta: 'Смотреть итоги',
+            action: () => openWrapped()
         }
     ];
 }
@@ -133,7 +129,7 @@ function buildPromoSlideHTML(promo) {
 
                     <p class="promo-hero-subtitle">${escapeHtml(promo.subtitle)}</p>
 
-                    <div class="promo-hero-features">
+                    ${promo.features.length ? `<div class="promo-hero-features">
                         ${promo.features.map(f => `
                             <div class="promo-feature">
                                 <div class="promo-feature-icon">${f.icon}</div>
@@ -143,15 +139,15 @@ function buildPromoSlideHTML(promo) {
                                 </div>
                             </div>
                         `).join('')}
-                    </div>
+                    </div>` : ''}
 
-                    <a href="${promo.href}" class="promo-hero-cta">
+                    <${promo.action ? 'button type="button"' : `a href="${promo.href}"`} class="promo-hero-cta">
                         <span>${escapeHtml(promo.cta)}</span>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="5" y1="12" x2="19" y2="12"/>
                             <polyline points="12 5 19 12 12 19"/>
                         </svg>
-                    </a>
+                    </${promo.action ? 'button' : 'a'}>
                 </div>
             </div>
         </div>
@@ -228,7 +224,10 @@ function renderNewReleases() {
         if (idx < PROMO_SLIDES.length) {
             const cta = slideEl.querySelector('.promo-hero-cta');
             if (cta) {
-                cta.addEventListener('click', (e) => e.stopPropagation());
+                cta.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    PROMO_SLIDES[idx].action?.();
+                });
             }
         } else {
             bindHeroNewSlideEvents(slideEl, recentReleases[idx - PROMO_SLIDES.length]);

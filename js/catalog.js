@@ -83,6 +83,7 @@ function loadCatalog() {
         }
 
         if (!cached || changed.releases) showRecommendations();
+        resumeWrappedAfterLogin();
 
         if (window.location.href !== startUrl) return; // человек уже ушёл на другую страницу
         if (!startKnown) {

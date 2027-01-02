@@ -10,7 +10,7 @@
    "url": "https://fartify.vip/Artist/radiogladoon",
    "releases": 21,
    "tracks": 113,
-   "plays": 173462,
+   "plays": 173487,
    "top_tracks": [
     "Болит Голова",
     "Гладун Пиздун",
@@ -22,7 +22,7 @@
    "url": "https://fartify.vip/Artist/gozzakaz-opg-music",
    "releases": 4,
    "tracks": 26,
-   "plays": 27094,
+   "plays": 27198,
    "top_tracks": [
     "Дальнобой крутий! (PER. DEL REMIX)",
     "Инвалид с детства",
@@ -58,7 +58,7 @@
    "url": "https://fartify.vip/Artist/vasilich",
    "releases": 3,
    "tracks": 7,
-   "plays": 8415,
+   "plays": 8505,
    "top_tracks": [
     "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
     "Lay-lay (b.y Fizuk БАССI+ПОВIЛЬНО)",
@@ -70,11 +70,11 @@
    "url": "https://fartify.vip/Artist/kishlak",
    "releases": 1,
    "tracks": 3,
-   "plays": 4788,
+   "plays": 4892,
    "top_tracks": [
     "Мне похуй на фiзру",
-    "Опионариум",
-    "Я превращаюсь в физюка"
+    "Я превращаюсь в физюка",
+    "Опионариум"
    ]
   },
   {
@@ -166,6 +166,17 @@
     "url": "https://fartify.vip/song/chto-v-sumke"
    },
    {
+    "title": "Я превращаюсь в физюка",
+    "artist": "ГоzZаказ (ОПГ MUSIC)",
+    "feat": [],
+    "release": "2Gladoon2 feat Deluxe",
+    "release_url": "https://fartify.vip/release/2gladoon2-feat-deluxe",
+    "duration": "2:06",
+    "date": "2026-06-20",
+    "plays": 104,
+    "url": "https://fartify.vip/song/ya-prevraschayus-v-fizyuka"
+   },
+   {
     "title": "Гладун толкин",
     "artist": "ГоzZаказ (ОПГ MUSIC)",
     "feat": [],
@@ -175,6 +186,17 @@
     "date": "2026-12-06",
     "plays": 95,
     "url": "https://fartify.vip/song/gladun-tolkin"
+   },
+   {
+    "title": "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
+    "artist": "Vasilich",
+    "feat": [],
+    "release": "Krasavchik",
+    "release_url": "https://fartify.vip/release/krasavchik",
+    "duration": "1:49",
+    "date": "2026-12-08",
+    "plays": 90,
+    "url": "https://fartify.vip/song/krasavchik-b-y-vasilich-slabki-bassi"
    },
    {
     "title": "Бизнесмен от Бога",
@@ -208,6 +230,17 @@
     "date": "2026-12-31",
     "plays": 30,
     "url": "https://fartify.vip/song/eksbicionisty"
+   },
+   {
+    "title": "Родинка на попе",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "POXER&NAXER",
+    "release_url": "https://fartify.vip/release/poxer-naxer",
+    "duration": "0:34",
+    "date": "2026-04-11",
+    "plays": 25,
+    "url": "https://fartify.vip/song/rodinka-na-pope"
    },
    {
     "title": "Санта Клаус",
@@ -349,6 +382,17 @@
    "url": "https://fartify.vip/song/dostavka-ot-gladuna-ii"
   },
   {
+   "title": "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
+   "artist": "Vasilich",
+   "feat": [],
+   "release": "Krasavchik",
+   "release_url": "https://fartify.vip/release/krasavchik",
+   "duration": "1:49",
+   "date": "2026-12-08",
+   "plays": 3120,
+   "url": "https://fartify.vip/song/krasavchik-b-y-vasilich-slabki-bassi"
+  },
+  {
    "title": "Дальнобой крутий!",
    "artist": "Дима Гладун",
    "feat": [],
@@ -358,17 +402,6 @@
    "date": "2026-11-10",
    "plays": 3058,
    "url": "https://fartify.vip/song/dalnoboy-krutiy"
-  },
-  {
-   "title": "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
-   "artist": "Vasilich",
-   "feat": [],
-   "release": "Krasavchik",
-   "release_url": "https://fartify.vip/release/krasavchik",
-   "duration": "1:49",
-   "date": "2026-12-08",
-   "plays": 3030,
-   "url": "https://fartify.vip/song/krasavchik-b-y-vasilich-slabki-bassi"
   },
   {
    "title": "Насмеши Смешного",
@@ -965,11 +998,11 @@
      "title": "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
      "feat": [],
      "duration": "1:49",
-     "plays": 3030,
+     "plays": 3120,
      "url": "https://fartify.vip/song/krasavchik-b-y-vasilich-slabki-bassi"
     }
    ],
-   "plays": 3030
+   "plays": 3120
   },
   {
    "title": "2CAP",
@@ -2025,7 +2058,7 @@
      "title": "Я превращаюсь в физюка",
      "feat": [],
      "duration": "2:06",
-     "plays": 1523,
+     "plays": 1627,
      "url": "https://fartify.vip/song/ya-prevraschayus-v-fizyuka"
     },
     {
@@ -2036,7 +2069,7 @@
      "url": "https://fartify.vip/song/mne-pohuy-na-fizru"
     }
    ],
-   "plays": 4788
+   "plays": 4892
   },
   {
    "title": "Остров Эпштейна",
@@ -2111,7 +2144,7 @@
      "title": "Я превращаюсь в физюка",
      "feat": [],
      "duration": "2:06",
-     "plays": 1523,
+     "plays": 1627,
      "url": "https://fartify.vip/song/ya-prevraschayus-v-fizyuka"
     },
     {
@@ -2150,7 +2183,7 @@
      "url": "https://fartify.vip/song/pidar-uebok"
     }
    ],
-   "plays": 5018
+   "plays": 5122
   },
   {
    "title": "POXER&NAXER",
@@ -2199,7 +2232,7 @@
      "title": "Родинка на попе",
      "feat": [],
      "duration": "0:34",
-     "plays": 589,
+     "plays": 614,
      "url": "https://fartify.vip/song/rodinka-na-pope"
     },
     {
@@ -2224,7 +2257,7 @@
      "url": "https://fartify.vip/song/blyat-goroh-razletelsya-autro"
     }
    ],
-   "plays": 10373
+   "plays": 10398
   },
   {
    "title": "Гладун под ЛСД",
@@ -2531,5 +2564,5 @@
    "plays": 2335
   }
  ],
- "updated": "2027-01-02T15:51+02:00"
+ "updated": "2027-01-02T15:55+02:00"
 }

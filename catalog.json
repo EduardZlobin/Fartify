@@ -58,7 +58,7 @@
    "url": "https://fartify.vip/Artist/vasilich",
    "releases": 3,
    "tracks": 7,
-   "plays": 8882,
+   "plays": 8912,
    "top_tracks": [
     "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
     "Lay-lay (b.y Fizuk БАССI+ПОВIЛЬНО)",
@@ -267,6 +267,17 @@
     "url": "https://fartify.vip/song/ne-zavaj-ay-b-y-fizuk-bassi-pizda"
    },
    {
+    "title": "Bez prava na BASS (b.y Fizuk СЛАБIНЬКI БАССI)",
+    "artist": "Vasilich",
+    "feat": [],
+    "release": "Bez prav na volkswagen",
+    "release_url": "https://fartify.vip/release/bez-prav-na-volkswagen",
+    "duration": "1:58",
+    "date": "2026-12-29",
+    "plays": 63,
+    "url": "https://fartify.vip/song/bez-prava-na-bass-b-y-fizuk-slabinki-bassi"
+   },
+   {
     "title": "Kolotushka (b.y Fizuk,gladoon БАССI)",
     "artist": "Vasilich",
     "feat": [],
@@ -309,17 +320,6 @@
     "date": "2026-12-07",
     "plays": 60,
     "url": "https://fartify.vip/song/burd-skoe-b-y-fizuk-peter-bassi"
-   },
-   {
-    "title": "Bez prava na BASS (b.y Fizuk СЛАБIНЬКI БАССI)",
-    "artist": "Vasilich",
-    "feat": [],
-    "release": "Bez prav na volkswagen",
-    "release_url": "https://fartify.vip/release/bez-prav-na-volkswagen",
-    "duration": "1:58",
-    "date": "2026-12-29",
-    "plays": 33,
-    "url": "https://fartify.vip/song/bez-prava-na-bass-b-y-fizuk-slabinki-bassi"
    },
    {
     "title": "Опионариум",
@@ -1111,11 +1111,11 @@
      "title": "Bez prava na BASS (b.y Fizuk СЛАБIНЬКI БАССI)",
      "feat": [],
      "duration": "1:58",
-     "plays": 709,
+     "plays": 739,
      "url": "https://fartify.vip/song/bez-prava-na-bass-b-y-fizuk-slabinki-bassi"
     }
    ],
-   "plays": 709
+   "plays": 739
   },
   {
    "title": "Звук Какахи",
@@ -2720,5 +2720,5 @@
    "plays": 2335
   }
  ],
- "updated": "2027-01-02T17:06+02:00"
+ "updated": "2027-01-02T17:15+02:00"
 }

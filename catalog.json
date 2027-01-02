@@ -10,7 +10,7 @@
    "url": "https://fartify.vip/Artist/radiogladoon",
    "releases": 21,
    "tracks": 113,
-   "plays": 173838,
+   "plays": 174062,
    "top_tracks": [
     "Болит Голова",
     "Гладун Пиздун",
@@ -22,7 +22,7 @@
    "url": "https://fartify.vip/Artist/gozzakaz-opg-music",
    "releases": 4,
    "tracks": 26,
-   "plays": 27436,
+   "plays": 27468,
    "top_tracks": [
     "Дальнобой крутий! (PER. DEL REMIX)",
     "Инвалид с детства",
@@ -58,7 +58,7 @@
    "url": "https://fartify.vip/Artist/vasilich",
    "releases": 3,
    "tracks": 7,
-   "plays": 8849,
+   "plays": 8882,
    "top_tracks": [
     "Krasavchik (b.y Vasilich СЛАБKI БАССI)",
     "Lay-lay (b.y Fizuk БАССI+ПОВIЛЬНО)",
@@ -70,7 +70,7 @@
    "url": "https://fartify.vip/Artist/kishlak",
    "releases": 1,
    "tracks": 3,
-   "plays": 4892,
+   "plays": 4924,
    "top_tracks": [
     "Мне похуй на фiзру",
     "Я превращаюсь в физюка",
@@ -245,6 +245,17 @@
     "url": "https://fartify.vip/song/ya-prevraschayus-v-fizyuka"
    },
    {
+    "title": "Молодой, Богат, Красив",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Тупица по имени Гладун: Новогодний выпуск. Часть 2",
+    "release_url": "https://fartify.vip/release/tupica-po-imeni-gladun-novogodniy-vypusk-chast-2",
+    "duration": "1:05",
+    "date": "2026-12-31",
+    "plays": 83,
+    "url": "https://fartify.vip/song/molodoy-bogat-krasiv"
+   },
+   {
     "title": "Ne zavaj'ay (b.y Fizuk БАССI ПIЗДА)",
     "artist": "Vasilich",
     "feat": [],
@@ -265,6 +276,17 @@
     "date": "2026-12-07",
     "plays": 61,
     "url": "https://fartify.vip/song/kolotushka-b-y-fizuk-gladoon-bassi"
+   },
+   {
+    "title": "С новым годом на рабочей !",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Тупица по имени Гладун: Новогодний выпуск. Часть 2",
+    "release_url": "https://fartify.vip/release/tupica-po-imeni-gladun-novogodniy-vypusk-chast-2",
+    "duration": "1:04",
+    "date": "2026-12-31",
+    "plays": 61,
+    "url": "https://fartify.vip/song/s-novym-godom-na-rabochey"
    },
    {
     "title": "Физрук на взводеы",
@@ -289,6 +311,28 @@
     "url": "https://fartify.vip/song/burd-skoe-b-y-fizuk-peter-bassi"
    },
    {
+    "title": "Bez prava na BASS (b.y Fizuk СЛАБIНЬКI БАССI)",
+    "artist": "Vasilich",
+    "feat": [],
+    "release": "Bez prav na volkswagen",
+    "release_url": "https://fartify.vip/release/bez-prav-na-volkswagen",
+    "duration": "1:58",
+    "date": "2026-12-29",
+    "plays": 33,
+    "url": "https://fartify.vip/song/bez-prava-na-bass-b-y-fizuk-slabinki-bassi"
+   },
+   {
+    "title": "Опионариум",
+    "artist": "ГоzZаказ (ОПГ MUSIC)",
+    "feat": [],
+    "release": "Gladoon feat Deluxe",
+    "release_url": "https://fartify.vip/release/gladoon-feat-deluxe",
+    "duration": "2:30",
+    "date": "2026-03-12",
+    "plays": 32,
+    "url": "https://fartify.vip/song/opionarium"
+   },
+   {
     "title": "Бизнесмен от Бога",
     "artist": "RadioGladoon",
     "feat": [],
@@ -298,6 +342,28 @@
     "date": "2026-12-31",
     "plays": 31,
     "url": "https://fartify.vip/song/biznesmen-ot-boga"
+   },
+   {
+    "title": "Эдик Шмэдiк на робочiй",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Тупица по имени Гладун: Новогодний выпуск. Часть 2",
+    "release_url": "https://fartify.vip/release/tupica-po-imeni-gladun-novogodniy-vypusk-chast-2",
+    "duration": "0:30",
+    "date": "2026-12-31",
+    "plays": 30,
+    "url": "https://fartify.vip/song/edik-shmedik-na-robochiy"
+   },
+   {
+    "title": "Петренко VIP",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Тупица по имени Гладун: Новогодний выпуск. Часть 2",
+    "release_url": "https://fartify.vip/release/tupica-po-imeni-gladun-novogodniy-vypusk-chast-2",
+    "duration": "0:30",
+    "date": "2026-12-31",
+    "plays": 30,
+    "url": "https://fartify.vip/song/petrenko-vip"
    },
    {
     "title": "Эксбиционисты",
@@ -331,6 +397,17 @@
     "date": "2026-03-04",
     "plays": 23,
     "url": "https://fartify.vip/song/santa-klaus"
+   },
+   {
+    "title": "Це просто ерунда",
+    "artist": "RadioGladoon",
+    "feat": [],
+    "release": "Тупица по имени Гладун (Новогодний выпуск)",
+    "release_url": "https://fartify.vip/release/tupica-po-imeni-gladun-novogodniy-vypusk",
+    "duration": "0:30",
+    "date": "2026-03-04",
+    "plays": 20,
+    "url": "https://fartify.vip/song/ce-prosto-erunda"
    }
   ]
  },
@@ -910,7 +987,7 @@
      "title": "Эдик Шмэдiк на робочiй",
      "feat": [],
      "duration": "0:30",
-     "plays": 268,
+     "plays": 298,
      "url": "https://fartify.vip/song/edik-shmedik-na-robochiy"
     },
     {
@@ -924,21 +1001,21 @@
      "title": "Петренко VIP",
      "feat": [],
      "duration": "0:30",
-     "plays": 371,
+     "plays": 401,
      "url": "https://fartify.vip/song/petrenko-vip"
     },
     {
      "title": "Молодой, Богат, Красив",
      "feat": [],
      "duration": "1:05",
-     "plays": 1472,
+     "plays": 1555,
      "url": "https://fartify.vip/song/molodoy-bogat-krasiv"
     },
     {
      "title": "С новым годом на рабочей !",
      "feat": [],
      "duration": "1:04",
-     "plays": 1401,
+     "plays": 1462,
      "url": "https://fartify.vip/song/s-novym-godom-na-rabochey"
     },
     {
@@ -984,7 +1061,7 @@
      "url": "https://fartify.vip/song/pazdravlyaba-nu-pryam-vseh-s-novym-godom"
     }
    ],
-   "plays": 12276
+   "plays": 12480
   },
   {
    "title": "Гороховый реактор",
@@ -1034,11 +1111,11 @@
      "title": "Bez prava na BASS (b.y Fizuk СЛАБIНЬКI БАССI)",
      "feat": [],
      "duration": "1:58",
-     "plays": 676,
+     "plays": 709,
      "url": "https://fartify.vip/song/bez-prava-na-bass-b-y-fizuk-slabinki-bassi"
     }
    ],
-   "plays": 676
+   "plays": 709
   },
   {
    "title": "Звук Какахи",
@@ -2130,7 +2207,7 @@
      "title": "Опионариум",
      "feat": [],
      "duration": "2:30",
-     "plays": 1539,
+     "plays": 1571,
      "url": "https://fartify.vip/song/opionarium"
     },
     {
@@ -2148,7 +2225,7 @@
      "url": "https://fartify.vip/song/mne-pohuy-na-fizru"
     }
    ],
-   "plays": 4892
+   "plays": 4924
   },
   {
    "title": "Остров Эпштейна",
@@ -2484,7 +2561,7 @@
      "title": "Опионариум",
      "feat": [],
      "duration": "2:30",
-     "plays": 1539,
+     "plays": 1571,
      "url": "https://fartify.vip/song/opionarium"
     },
     {
@@ -2509,7 +2586,7 @@
      "url": "https://fartify.vip/song/po-dubayu-raketoy-vebali"
     }
    ],
-   "plays": 4946
+   "plays": 4978
   },
   {
    "title": "Тупица по имени Гладун (Новогодний выпуск)",
@@ -2558,7 +2635,7 @@
      "title": "Це просто ерунда",
      "feat": [],
      "duration": "0:30",
-     "plays": 335,
+     "plays": 355,
      "url": "https://fartify.vip/song/ce-prosto-erunda"
     },
     {
@@ -2604,7 +2681,7 @@
      "url": "https://fartify.vip/song/kolybelnaya"
     }
    ],
-   "plays": 6924
+   "plays": 6944
   },
   {
    "title": "Калiтка буде бита",
@@ -2643,5 +2720,5 @@
    "plays": 2335
   }
  ],
- "updated": "2027-01-02T16:18+02:00"
+ "updated": "2027-01-02T17:06+02:00"
 }

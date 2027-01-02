@@ -154,6 +154,13 @@ function buildPromoSlideHTML(promo) {
     `;
 }
 
+// Ярлык «Свежие релизы» — только на слайдах с релизами, афишу он закрывает
+function updateHeroNewBadge() {
+    const block = document.getElementById('hero-new-release');
+    const slide = block?.querySelectorAll('.hero-new-slide')[__heroNewCarouselIndex];
+    block?.querySelector('.hero-new-badge')?.classList.toggle('hidden', !!slide?.classList.contains('hero-new-promo'));
+}
+
 function renderNewReleases() {
     const block = document.getElementById('hero-new-release');
     if (!block) return;
@@ -247,6 +254,7 @@ function renderNewReleases() {
 
     __heroNewCarouselCount = totalSlides;
     __heroNewCarouselIndex = 0;
+    updateHeroNewBadge();
 
     if (totalSlides > 1) {
         startHeroNewCarouselAuto();
@@ -370,6 +378,7 @@ function goToHeroNewSlide(index) {
 
     index = ((index % __heroNewCarouselCount) + __heroNewCarouselCount) % __heroNewCarouselCount;
     __heroNewCarouselIndex = index;
+    updateHeroNewBadge();
 
     track.style.transform = `translate3d(-${index * 100}%, 0, 0)`;
 

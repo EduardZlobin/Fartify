@@ -22,7 +22,7 @@
    "url": "https://fartify.vip/Artist/gozzakaz-opg-music",
    "releases": 4,
    "tracks": 26,
-   "plays": 27299,
+   "plays": 27436,
    "top_tracks": [
     "Дальнобой крутий! (PER. DEL REMIX)",
     "Инвалид с детства",
@@ -144,6 +144,17 @@
     "url": "https://fartify.vip/song/pazdravlyaba-nu-pryam-vseh-s-novym-godom"
    },
    {
+    "title": "Гладун толкин",
+    "artist": "ГоzZаказ (ОПГ MUSIC)",
+    "feat": [],
+    "release": "3Gladoon3 feat Deluxe",
+    "release_url": "https://fartify.vip/release/3gladoon3-feat-deluxe",
+    "duration": "1:34",
+    "date": "2026-12-06",
+    "plays": 171,
+    "url": "https://fartify.vip/song/gladun-tolkin"
+   },
+   {
     "title": "Вокруг Гладуны",
     "artist": "RadioGladoon",
     "feat": [],
@@ -175,6 +186,19 @@
     "date": "2026-12-07",
     "plays": 134,
     "url": "https://fartify.vip/song/lay-lay-b-y-fizuk-bassi-povilno"
+   },
+   {
+    "title": "Дальнобой крутий! (PER. DEL REMIX)",
+    "artist": "ГоzZаказ (ОПГ MUSIC)",
+    "feat": [
+     "Дима Гладун"
+    ],
+    "release": "3Gladoon3 feat Deluxe",
+    "release_url": "https://fartify.vip/release/3gladoon3-feat-deluxe",
+    "duration": "1:54",
+    "date": "2026-12-06",
+    "plays": 132,
+    "url": "https://fartify.vip/song/dalnoboy-krutiy-per-del-remix"
    },
    {
     "title": "Что в сумке?",
@@ -221,30 +245,6 @@
     "url": "https://fartify.vip/song/ya-prevraschayus-v-fizyuka"
    },
    {
-    "title": "Дальнобой крутий! (PER. DEL REMIX)",
-    "artist": "ГоzZаказ (ОПГ MUSIC)",
-    "feat": [
-     "Дима Гладун"
-    ],
-    "release": "3Gladoon3 feat Deluxe",
-    "release_url": "https://fartify.vip/release/3gladoon3-feat-deluxe",
-    "duration": "1:54",
-    "date": "2026-12-06",
-    "plays": 101,
-    "url": "https://fartify.vip/song/dalnoboy-krutiy-per-del-remix"
-   },
-   {
-    "title": "Гладун толкин",
-    "artist": "ГоzZаказ (ОПГ MUSIC)",
-    "feat": [],
-    "release": "3Gladoon3 feat Deluxe",
-    "release_url": "https://fartify.vip/release/3gladoon3-feat-deluxe",
-    "duration": "1:34",
-    "date": "2026-12-06",
-    "plays": 95,
-    "url": "https://fartify.vip/song/gladun-tolkin"
-   },
-   {
     "title": "Ne zavaj'ay (b.y Fizuk БАССI ПIЗДА)",
     "artist": "Vasilich",
     "feat": [],
@@ -267,6 +267,17 @@
     "url": "https://fartify.vip/song/kolotushka-b-y-fizuk-gladoon-bassi"
    },
    {
+    "title": "Физрук на взводеы",
+    "artist": "ГоzZаказ (ОПГ MUSIC)",
+    "feat": [],
+    "release": "3Gladoon3 feat Deluxe",
+    "release_url": "https://fartify.vip/release/3gladoon3-feat-deluxe",
+    "duration": "0:56",
+    "date": "2026-12-06",
+    "plays": 60,
+    "url": "https://fartify.vip/song/fizruk-na-vzvodey"
+   },
+   {
     "title": "Burd'skoe (b.y Fizuk,Peter БАССI)",
     "artist": "Vasilich",
     "feat": [],
@@ -287,17 +298,6 @@
     "date": "2026-12-31",
     "plays": 31,
     "url": "https://fartify.vip/song/biznesmen-ot-boga"
-   },
-   {
-    "title": "Физрук на взводеы",
-    "artist": "ГоzZаказ (ОПГ MUSIC)",
-    "feat": [],
-    "release": "3Gladoon3 feat Deluxe",
-    "release_url": "https://fartify.vip/release/3gladoon3-feat-deluxe",
-    "duration": "0:56",
-    "date": "2026-12-06",
-    "plays": 30,
-    "url": "https://fartify.vip/song/fizruk-na-vzvodey"
    },
    {
     "title": "Эксбиционисты",
@@ -378,7 +378,7 @@
    "release_url": "https://fartify.vip/release/3gladoon3-feat-deluxe",
    "duration": "1:54",
    "date": "2026-12-06",
-   "plays": 5499,
+   "plays": 5530,
    "url": "https://fartify.vip/song/dalnoboy-krutiy-per-del-remix"
   },
   {
@@ -780,6 +780,17 @@
    "url": "https://fartify.vip/song/privet-sosed"
   },
   {
+   "title": "Гладун толкин",
+   "artist": "ГоzZаказ (ОПГ MUSIC)",
+   "feat": [],
+   "release": "3Gladoon3 feat Deluxe",
+   "release_url": "https://fartify.vip/release/3gladoon3-feat-deluxe",
+   "duration": "1:34",
+   "date": "2026-12-06",
+   "plays": 1926,
+   "url": "https://fartify.vip/song/gladun-tolkin"
+  },
+  {
    "title": "Патрик Бейтман из Атырки",
    "artist": "RadioGladoon",
    "feat": [],
@@ -800,17 +811,6 @@
    "date": "2026-07-01",
    "plays": 1870,
    "url": "https://fartify.vip/song/bog-so-mnoy"
-  },
-  {
-   "title": "Гладун толкин",
-   "artist": "ГоzZаказ (ОПГ MUSIC)",
-   "feat": [],
-   "release": "3Gladoon3 feat Deluxe",
-   "release_url": "https://fartify.vip/release/3gladoon3-feat-deluxe",
-   "duration": "1:34",
-   "date": "2026-12-06",
-   "plays": 1850,
-   "url": "https://fartify.vip/song/gladun-tolkin"
   },
   {
    "title": "Эдика подставили",
@@ -1207,25 +1207,25 @@
       "Дима Гладун"
      ],
      "duration": "1:54",
-     "plays": 5499,
+     "plays": 5530,
      "url": "https://fartify.vip/song/dalnoboy-krutiy-per-del-remix"
     },
     {
      "title": "Гладун толкин",
      "feat": [],
      "duration": "1:34",
-     "plays": 1850,
+     "plays": 1926,
      "url": "https://fartify.vip/song/gladun-tolkin"
     },
     {
      "title": "Физрук на взводеы",
      "feat": [],
      "duration": "0:56",
-     "plays": 504,
+     "plays": 534,
      "url": "https://fartify.vip/song/fizruk-na-vzvodey"
     }
    ],
-   "plays": 14268
+   "plays": 14405
   },
   {
    "title": "ZLObnaya roja",
@@ -2643,5 +2643,5 @@
    "plays": 2335
   }
  ],
- "updated": "2027-01-02T16:15+02:00"
+ "updated": "2027-01-02T16:18+02:00"
 }

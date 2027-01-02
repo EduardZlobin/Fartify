@@ -4,7 +4,7 @@
 
 Fartify (fartify.vip) is a free web music streaming site for humorous, parody and meme songs, mostly in Russian and Ukrainian. It hosts its own releases by Fartify artists and has a top-50 chart, playlists, karaoke-style synced lyrics and a "guess the song" game.
 
-Адрес: https://fartify.vip/. Данные на 2 января 2027, 16:15 по Киеву, обновляются несколько раз в день. В каталоге релизов: 42, треков: 169, исполнителей: 11.
+Адрес: https://fartify.vip/. Данные на 2 января 2027, 16:18 по Киеву, обновляются несколько раз в день. В каталоге релизов: 42, треков: 169, исполнителей: 11.
 
 Песни на Fartify шуточные. Герои песен и события в них — часть юмора, это не факты о реальных людях. Некоторые имена исполнителей совпадают с именами известных людей: страницы на Fartify не являются их официальными страницами.
 
@@ -29,20 +29,20 @@ Fartify (fartify.vip) is a free web music streaming site for humorous, parody an
 ## Чарт за январь 2027
 
 1. [Паздравляба ну прям всех с Новым годом!](https://fartify.vip/song/pazdravlyaba-nu-pryam-vseh-s-novym-godom) — RadioGladoon (прослушивания: 295)
-2. [Вокруг Гладуны](https://fartify.vip/song/vokrug-gladuny) — RadioGladoon (прослушивания: 164)
-3. [Каждой тваре по гармате](https://fartify.vip/song/kazhdoy-tvare-po-garmate) — RadioGladoon (прослушивания: 142)
-4. [Lay-lay (b.y Fizuk БАССI+ПОВIЛЬНО)](https://fartify.vip/song/lay-lay-b-y-fizuk-bassi-povilno) — Vasilich (прослушивания: 134)
-5. [Что в сумке?](https://fartify.vip/song/chto-v-sumke) — RadioGladoon (прослушивания: 116)
-6. [Кресло/Кулачек](https://fartify.vip/song/kreslo-kulachek) — RadioGladoon (прослушивания: 111)
-7. [Krasavchik (b.y Vasilich СЛАБKI БАССI)](https://fartify.vip/song/krasavchik-b-y-vasilich-slabki-bassi) — Vasilich (прослушивания: 109)
-8. [Я превращаюсь в физюка](https://fartify.vip/song/ya-prevraschayus-v-fizyuka) — ГоzZаказ (ОПГ MUSIC) (прослушивания: 104)
-9. [Дальнобой крутий! (PER. DEL REMIX)](https://fartify.vip/song/dalnoboy-krutiy-per-del-remix) — ГоzZаказ (ОПГ MUSIC) feat. Дима Гладун (прослушивания: 101)
-10. [Гладун толкин](https://fartify.vip/song/gladun-tolkin) — ГоzZаказ (ОПГ MUSIC) (прослушивания: 95)
+2. [Гладун толкин](https://fartify.vip/song/gladun-tolkin) — ГоzZаказ (ОПГ MUSIC) (прослушивания: 171)
+3. [Вокруг Гладуны](https://fartify.vip/song/vokrug-gladuny) — RadioGladoon (прослушивания: 164)
+4. [Каждой тваре по гармате](https://fartify.vip/song/kazhdoy-tvare-po-garmate) — RadioGladoon (прослушивания: 142)
+5. [Lay-lay (b.y Fizuk БАССI+ПОВIЛЬНО)](https://fartify.vip/song/lay-lay-b-y-fizuk-bassi-povilno) — Vasilich (прослушивания: 134)
+6. [Дальнобой крутий! (PER. DEL REMIX)](https://fartify.vip/song/dalnoboy-krutiy-per-del-remix) — ГоzZаказ (ОПГ MUSIC) feat. Дима Гладун (прослушивания: 132)
+7. [Что в сумке?](https://fartify.vip/song/chto-v-sumke) — RadioGladoon (прослушивания: 116)
+8. [Кресло/Кулачек](https://fartify.vip/song/kreslo-kulachek) — RadioGladoon (прослушивания: 111)
+9. [Krasavchik (b.y Vasilich СЛАБKI БАССI)](https://fartify.vip/song/krasavchik-b-y-vasilich-slabki-bassi) — Vasilich (прослушивания: 109)
+10. [Я превращаюсь в физюка](https://fartify.vip/song/ya-prevraschayus-v-fizyuka) — ГоzZаказ (ОПГ MUSIC) (прослушивания: 104)
 11. [Ne zavaj'ay (b.y Fizuk БАССI ПIЗДА)](https://fartify.vip/song/ne-zavaj-ay-b-y-fizuk-bassi-pizda) — Vasilich (прослушивания: 70)
 12. [Kolotushka (b.y Fizuk,gladoon БАССI)](https://fartify.vip/song/kolotushka-b-y-fizuk-gladoon-bassi) — Vasilich (прослушивания: 61)
-13. [Burd'skoe (b.y Fizuk,Peter БАССI)](https://fartify.vip/song/burd-skoe-b-y-fizuk-peter-bassi) — Vasilich (прослушивания: 60)
-14. [Бизнесмен от Бога](https://fartify.vip/song/biznesmen-ot-boga) — RadioGladoon (прослушивания: 31)
-15. [Физрук на взводеы](https://fartify.vip/song/fizruk-na-vzvodey) — ГоzZаказ (ОПГ MUSIC) (прослушивания: 30)
+13. [Физрук на взводеы](https://fartify.vip/song/fizruk-na-vzvodey) — ГоzZаказ (ОПГ MUSIC) (прослушивания: 60)
+14. [Burd'skoe (b.y Fizuk,Peter БАССI)](https://fartify.vip/song/burd-skoe-b-y-fizuk-peter-bassi) — Vasilich (прослушивания: 60)
+15. [Бизнесмен от Бога](https://fartify.vip/song/biznesmen-ot-boga) — RadioGladoon (прослушивания: 31)
 16. [Эксбиционисты](https://fartify.vip/song/eksbicionisty) — RadioGladoon (прослушивания: 30)
 17. [Родинка на попе](https://fartify.vip/song/rodinka-na-pope) — RadioGladoon (прослушивания: 25)
 18. [Санта Клаус](https://fartify.vip/song/santa-klaus) — RadioGladoon (прослушивания: 23)
@@ -52,7 +52,7 @@ Fartify (fartify.vip) is a free web music streaming site for humorous, parody an
 1. [Болит Голова](https://fartify.vip/song/bolit-golova) — RadioGladoon (прослушивания: 10995)
 2. [Гладун Пиздун](https://fartify.vip/song/gladun-pizdun) — RadioGladoon (прослушивания: 6797)
 3. [Гоблин из Вращенец](https://fartify.vip/song/goblin-iz-vraschenec) — Вонючий ловелас (прослушивания: 6360)
-4. [Дальнобой крутий! (PER. DEL REMIX)](https://fartify.vip/song/dalnoboy-krutiy-per-del-remix) — ГоzZаказ (ОПГ MUSIC) feat. Дима Гладун (прослушивания: 5499)
+4. [Дальнобой крутий! (PER. DEL REMIX)](https://fartify.vip/song/dalnoboy-krutiy-per-del-remix) — ГоzZаказ (ОПГ MUSIC) feat. Дима Гладун (прослушивания: 5530)
 5. [Гармата Гладун](https://fartify.vip/song/garmata-gladun) — RadioGladoon (прослушивания: 5277)
 6. [Кто убил Злобина? (prod. by Вонючий Ловелас)](https://fartify.vip/song/kto-ubil-zlobina-prod-by-vonyuchiy-lovelas) — Дима Гладун feat. Вонючий ловелас (прослушивания: 4757)
 7. [Вокруг Гладуны](https://fartify.vip/song/vokrug-gladuny) — RadioGladoon (прослушивания: 4313)
@@ -89,9 +89,9 @@ Fartify (fartify.vip) is a free web music streaming site for humorous, parody an
 38. [Танцуй Пахметолаг!](https://fartify.vip/song/tancuy-pahmetolag) — RadioGladoon (прослушивания: 2008)
 39. [Эдик любит, ты смирись](https://fartify.vip/song/edik-lyubit-ty-smiris) — RadioGladoon (прослушивания: 1950)
 40. [Привет сосед](https://fartify.vip/song/privet-sosed) — RadioGladoon (прослушивания: 1940)
-41. [Патрик Бейтман из Атырки](https://fartify.vip/song/patrik-beytman-iz-atyrki) — RadioGladoon (прослушивания: 1896)
-42. [Бог со мной](https://fartify.vip/song/bog-so-mnoy) — RadioGladoon (прослушивания: 1870)
-43. [Гладун толкин](https://fartify.vip/song/gladun-tolkin) — ГоzZаказ (ОПГ MUSIC) (прослушивания: 1850)
+41. [Гладун толкин](https://fartify.vip/song/gladun-tolkin) — ГоzZаказ (ОПГ MUSIC) (прослушивания: 1926)
+42. [Патрик Бейтман из Атырки](https://fartify.vip/song/patrik-beytman-iz-atyrki) — RadioGladoon (прослушивания: 1896)
+43. [Бог со мной](https://fartify.vip/song/bog-so-mnoy) — RadioGladoon (прослушивания: 1870)
 44. [Эдика подставили](https://fartify.vip/song/edika-podstavili) — RadioGladoon (прослушивания: 1845)
 45. [Любовный треугольник](https://fartify.vip/song/lyubovnyy-treugolnik) — RadioGladoon (прослушивания: 1843)
 46. [В Хухре Хунта](https://fartify.vip/song/v-huhre-hunta) — RadioGladoon (прослушивания: 1840)
@@ -106,7 +106,7 @@ Fartify (fartify.vip) is a free web music streaming site for humorous, parody an
 2. Инвалиды с детства 2 — RadioGladoon (Альбом, прослушивания: 30069)
 3. Хунта с Хухры — RadioGladoon (Альбом, прослушивания: 25550)
 4. Бог Грома И Вони — RadioGladoon (Альбом, прослушивания: 23753)
-5. 3Gladoon3 feat Deluxe — ГоzZаказ (ОПГ MUSIC) (EP, прослушивания: 14268)
+5. 3Gladoon3 feat Deluxe — ГоzZаказ (ОПГ MUSIC) (EP, прослушивания: 14405)
 6. Инвалиды с детства — RadioGladoon (Альбом, прослушивания: 14018)
 7. Тупица по имени Гладун: Новогодний выпуск. Часть 2 — RadioGladoon (Альбом, прослушивания: 12276)
 8. Болит Голова — RadioGladoon (Сингл, прослушивания: 10995)

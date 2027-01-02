@@ -1,0 +1,51 @@
+# Собирает и проверяет программу «Fartify для Discord» (Windows), готовый файл кладёт в релизы.
+name: Программа для Discord
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [test]
+    paths: [discord-app/**, .github/workflows/discord-app.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: test
+          filter: blob:none
+          sparse-checkout: discord-app
+      - name: Собрать
+        working-directory: discord-app
+        run: |
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          $refs = '/r:System.Web.Extensions.dll', '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll'
+          & $csc /nologo /codepage:65001 /optimize /target:winexe /platform:anycpu /win32icon:icon.ico /out:FartifyDiscord.exe $refs FartifyDiscord.cs
+          if ($LASTEXITCODE) { exit 1 }
+          & $csc /nologo /codepage:65001 /out:Test.exe $refs Test.cs
+          if ($LASTEXITCODE) { exit 1 }
+          Get-FileHash FartifyDiscord.exe | Format-List
+      - name: Проверить с поддельным Discord
+        working-directory: discord-app
+        run: |
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          .\Test.exe .\FartifyDiscord.exe | Tee-Object result.txt
+          $failed = $LASTEXITCODE
+          Get-Content result.txt | ForEach-Object { if ($_ -like 'FAIL*') { "::error::$_" } else { "::notice::$_" } }
+          exit $failed
+      - name: Выложить
+        working-directory: discord-app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view discord-app --repo $env:GITHUB_REPOSITORY 2>$null
+          if ($LASTEXITCODE) { gh release create discord-app --repo $env:GITHUB_REPOSITORY --target test --title 'Fartify для Discord' --notes 'Показывает в профиле Discord, что ты слушаешь на fartify.vip. Исходный код: папка discord-app.' }
+          gh release upload discord-app FartifyDiscord.exe --clobber --repo $env:GITHUB_REPOSITORY

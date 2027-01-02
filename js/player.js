@@ -324,10 +324,6 @@ function loadAndPlay(track) {
     updateMediaSession(trackWithMeta);
     savePlayerState();
 
-    if (typeof updateDiscordActivity === 'function') {
-        updateDiscordActivity(trackWithMeta);
-    }
-
     updatePlaybackUI();
 }
 

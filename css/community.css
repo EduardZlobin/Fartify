@@ -126,6 +126,14 @@ button.friend-who:hover span { text-decoration: underline; text-underline-offset
 #party-pill { position: fixed; right: 16px; bottom: calc(var(--dock-h) + 14px); z-index: 640; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--blue); color: var(--on-blue); font-weight: 700; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
 body.lyrics-open #party-pill { right: calc(var(--lyrics-width) + 16px); }
 
+/* ---------- Статус в Discord ---------- */
+#profile-discord { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: 620px; }
+.discord-steps { padding-left: 22px; list-style: decimal; }
+.discord-steps li { padding: 3px 0; }
+.discord-dot { display: inline-flex; align-items: center; gap: 10px; }
+.discord-dot::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
+.discord-dot.is-on::before { background: var(--ice); }
+
 /* ---------- Угадайка: рекорды ---------- */
 .guess-leaders:not(:empty) { margin: 18px 0; text-align: left; }
 .guess-leaders ol { margin: 8px 0; padding: 0; list-style: none; counter-reset: place; }

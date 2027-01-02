@@ -60,23 +60,19 @@ async function authorizeDiscord() {
     }
 }
 
-// 3. Обновление статуса (что будет показываться в профиле)
-async function updateDiscordActivity(track) {
-    if (!discordSdk) return; // Если мы не в Discord, ничего не делаем
-
+// 3. Обновление статуса, когда сайт открыт внутри Discord. state собирает js/discord-status.js
+async function updateDiscordActivity(state) {
+    if (!discordSdk || !state.playing) return;
+    const start = Date.now() - Math.round(state.time * 1000);
+    const pad = text => text.length < 2 ? text + '\u2800' : text; // короче двух знаков Discord не берёт
     try {
         await discordSdk.commands.setActivity({
             activity: {
-                type: 2, // 2 = "Listening" (Слушает)
-                details: 'Слушает Fartify', // Верхняя строка
-                state: `${track.title} — ${track.artist}`, // Нижняя строка
-                assets: {
-                    large_image: track.coverUrl || 'https://fartify.vip/photo/placeholder.jpg', // Обложка
-                    large_text: track.album || 'Fartify',
-                },
-                timestamps: {
-                    start: Date.now(), // Таймер начнёт идти с этого момента
-                },
+                type: 2, // «Слушает»
+                details: pad(state.title),
+                state: pad(state.artist),
+                assets: { large_image: state.cover || 'https://fartify.vip/photo/placeholder.jpg', large_text: pad(state.album || 'Fartify') },
+                timestamps: { start, ...(state.duration && { end: start + Math.round(state.duration * 1000) }) },
             },
         });
     } catch (error) {

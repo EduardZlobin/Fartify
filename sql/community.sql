@@ -462,3 +462,6 @@ grant execute on function public.get_friends(), public.get_taste_match(uuid), pu
     public.review_release(uuid, boolean, text), public.review_artist_request(uuid, boolean) to authenticated;
 revoke execute on function public.clean_playlist_track(), public.limit_playlists(), public.limit_comments(), public.guard_release(),
     public.guard_track(), public.notify_release(), public.notify_friendship(), public.notify_artist_request() from public, anon, authenticated;
+
+-- 02.01.2027, позже: код канала программы «Fartify для Discord» (js/discord-status.js)
+alter table public.user_settings add column discord_code text check (discord_code ~ '^[0-9a-f]{32}$');

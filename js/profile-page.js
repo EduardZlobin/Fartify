@@ -184,6 +184,13 @@ async function renderProfilePage() {
         </section>
     `;
 
+    body += `
+        <section class="profile-section">
+            <h2 class="profile-section-title">Статус в Discord</h2>
+            <div id="profile-discord"></div>
+        </section>
+    `;
+
     // Свои плейлисты, у админа ещё и те, что на главной
     const adminPlaylists = loadedPlaylists?.playlists || [];
     body += renderAdminPlaylistsSection(adminPlaylists, loadedPlaylists.error);
@@ -205,6 +212,7 @@ async function renderProfilePage() {
     page.querySelector('#profile-wrapped').addEventListener('click', openWrapped);
     page.querySelector('#profile-open-page').addEventListener('click', () => openUser(currentUser.id));
     mountFriends(page.querySelector('#profile-friends'));
+    mountDiscord(page.querySelector('#profile-discord'));
     bindStudio(page);
     page.querySelector('#profile-show-all')?.addEventListener('click', () => openAllTracksModal(top50));
 

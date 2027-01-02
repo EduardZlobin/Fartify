@@ -15,6 +15,7 @@ async function loginWithDiscord() {
 async function logout() {
     await window.supabaseClient.auth.signOut();
     forgetMarks();
+    if (readDiscordCode()?.synced) forgetDiscord(); // код остаётся в аккаунте
     currentUser = null;
     currentProfile = null;
     updateAuthUI();

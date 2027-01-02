@@ -84,6 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 11. Загружаем данные и запускаем сайт (js/catalog.js)
     catalogReady = loadCatalog();
     initParty();
+    initDiscordStatus();
 
     // 12. Клик по <a> — перехват внутренних ссылок
     document.addEventListener('click', function(e) {

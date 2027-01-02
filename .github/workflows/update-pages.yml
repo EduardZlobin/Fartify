@@ -52,9 +52,15 @@ jobs:
           python3 tools/build-cards.py "$RUNNER_TEMP/todo.json"
           python3 tools/build-pages.py
 
+      - name: Измерить громкость новых треков
+        continue-on-error: true
+        run: |
+          which ffmpeg > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          python3 tools/loudness.py
+
       - name: Опубликовать
         run: |
-          git add index.html about.html llms.txt catalog.json sitemap.xml guess.html chart.html releases.html release Artist song
+          git add index.html about.html llms.txt catalog.json sitemap.xml guess.html chart.html releases.html release Artist song loudness.json
           [ -d cards ] && git add cards
           if git diff --cached --quiet; then echo 'Ничего не изменилось'; exit 0; fi
           git config user.name 'github-actions[bot]'

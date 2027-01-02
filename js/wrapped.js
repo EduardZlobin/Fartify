@@ -213,7 +213,7 @@ function buildWrappedScenes(s) {
 function createWrappedMusic() {
     const players = [new Audio(), new Audio()];
     players.forEach(p => { p.preload = 'auto'; p.volume = 0; });
-    const loud = isPhone() ? 1 : Math.max(0.15, audio.volume);
+    const loud = isPhone() ? 1 : Math.max(0.15, userVolume);
     let active = 0, file = null, muted = false, paused = false;
 
     const url = f => f.startsWith('http') ? f : `music/${f}`;

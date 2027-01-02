@@ -89,6 +89,7 @@ function showArtistPage(artistName) {
     artistAvatar.src = resolveCoverUrl(avatarFile);
     artistAvatar.onerror = () => { artistAvatar.src = 'photo/placeholder.jpg'; };
     artistNameElem.textContent = artistName;
+    renderFollowButton(artistName);
 
     const stats = getArtistDeduplicatedStats(artistName);
     const totalPlays = stats.totalPlays;

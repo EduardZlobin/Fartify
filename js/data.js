@@ -81,11 +81,7 @@ function saveFavorites() {
 }
 
 function isFavorite(track) {
-    return favorites.some(fav =>
-        fav.file === track.file &&
-        fav.artist === track.artist &&
-        fav.title === track.title
-    );
+    return favorites.some(fav => fav.file === track.file);
 }
 
 function addFavorite(track) {
@@ -98,19 +94,19 @@ function addFavorite(track) {
             albumTitle: track.albumTitle || currentAlbum?.title,
             duration: track.duration,
             plays: track.plays,
-            dateAdded: new Date().toLocaleDateString('ru-RU', {
-                day: 'numeric', month: 'long', year: 'numeric'
-            })
+            dateAdded: formatDateAdded(new Date())
         });
         saveFavorites();
+        if (dislikes.delete(track.file)) writeJson(DISLIKES_KEY, [...dislikes]);
+        setMark(track.file, 'like');
+        document.dispatchEvent(new CustomEvent('fartify:marks'));
     }
 }
 
 function removeFavorite(track) {
-    favorites = favorites.filter(fav =>
-        !(fav.file === track.file && fav.artist === track.artist && fav.title === track.title)
-    );
+    favorites = favorites.filter(fav => fav.file !== track.file);
     saveFavorites();
+    setMark(track.file, null);
 }
 
 function toggleFavorite(track) {

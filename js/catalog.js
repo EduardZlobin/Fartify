@@ -102,6 +102,16 @@ function refreshOpenChart() {
     if (isOpen && openedPlaylistPeriod !== chart.period) openAutoPlaylistModal(chart);
 }
 
+// Админ только что опубликовал релиз: показываем его без перезагрузки
+async function refreshCatalogFromDb() {
+    const db = await fetchDbData();
+    if (!db.releases || !db.playlists) return;
+    const fresh = { releases: db.releases, playlists: db.playlists, plays: db.plays || {}, months: db.months || {} };
+    writeDbCache(fresh);
+    applyDbData(fresh);
+    await renderCatalog({ releases: true, playlists: true, plays: true, months: true });
+}
+
 // ---------- База ----------
 // Каждая часть грузится отдельно: null — не ответила, остаётся прошлая копия
 async function fetchDbData() {
@@ -115,6 +125,7 @@ async function fetchDbData() {
                 .from('releases')
                 .select('*, tracks(*)')
                 .eq('is_archived', false)
+                .eq('status', 'published')
                 .order('created_at', { ascending: false });
             if (error) throw error;
             return data || [];

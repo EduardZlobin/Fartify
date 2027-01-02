@@ -14,6 +14,7 @@ async function loginWithDiscord() {
 
 async function logout() {
     await window.supabaseClient.auth.signOut();
+    forgetMarks();
     currentUser = null;
     currentProfile = null;
     updateAuthUI();
@@ -27,6 +28,7 @@ async function fetchProfile(userId) {
 }
 
 function updateAuthUI() {
+    accountMaybeChanged();
     const authContainer = document.getElementById('auth-container');
     if (!authContainer) return;
 
@@ -47,6 +49,7 @@ function updateAuthUI() {
                 </div>
                 <div class="auth-dropdown hidden" id="auth-dropdown">
                     <button class="auth-dropdown-btn" id="btn-open-profile">Личный кабинет</button>
+                    <button class="auth-dropdown-btn" id="btn-open-friends">Друзья</button>
                     <button class="auth-dropdown-btn" id="btn-logout">Выйти</button>
                 </div>
             </div>
@@ -60,6 +63,12 @@ function updateAuthUI() {
             } else {
                 console.error('openProfilePage не найдена');
             }
+        });
+
+        document.getElementById('btn-open-friends')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.getElementById('auth-dropdown').classList.add('hidden');
+            openFriends();
         });
 
         document.getElementById('btn-logout')?.addEventListener('click', (e) => {

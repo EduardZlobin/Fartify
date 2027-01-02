@@ -242,15 +242,17 @@ function renderAutoPlaylists() {
 
 // ---------- Модалка плейлиста ----------
 function showPlaylistModal(config) {
-    const { title, cover, tracks, showDate, showFavorite, showAlbum, showPlays, period } = config;
+    const { title, cover, tracks, showDate, showFavorite, showAlbum, showPlays, period, playlist } = config;
 
     let plPath = BASE_PATH;
-    if (title === 'Избранное') plPath = BASE_PATH + 'favorites';
+    if (playlist) plPath = BASE_PATH + 'playlist/' + encodeURIComponent(playlist.id);
+    else if (title === 'Избранное') plPath = BASE_PATH + 'favorites';
     else if (title === 'Fartify топ-50') plPath = BASE_PATH + 'chart';
     else {
         const pl = customPlaylists.find(p => p.title === title) || autoPlaylists.find(p => p.title === title);
         if (pl) plPath = BASE_PATH + 'playlist/' + encodeURIComponent(pl.id);
     }
+    closeNowPanelOnPhone();
     safePushState(plPath);
 
     openedPlaylistTitle = title;
@@ -262,8 +264,9 @@ function showPlaylistModal(config) {
     };
     applyPlaylistCover(playlistModalCover, { title, cover, tracks });
     playlistModalTitle.textContent = title;
-    playlistModalMeta.textContent = period ? `${chartPeriodLabel(period)}. Треков: ${tracks.length}` : `${tracks.length} треков`;
+    playlistModalMeta.textContent = period ? `${chartPeriodLabel(period)}. Треков: ${tracks.length}` : `${tracks.length} ${plural(tracks.length, 'трек', 'трека', 'треков')}`;
     renderChartPeriods(period);
+    renderPlaylistActions(playlist);
 
     let headerHTML = '<div class="tracks-header">';
     headerHTML += '<span>#</span><span></span><span>Название</span>';
@@ -485,9 +488,89 @@ async function fetchUserPlaylists() {
     const { data, error } = await window.supabaseClient
         .from('playlists')
         .select('*, playlist_tracks(*)')
+        .eq('featured', true)
         .order('created_at', { ascending: false });
     if (error) throw error;
     return data || [];
+}
+
+// ---------- Свои плейлисты (видны только хозяину и по ссылке) ----------
+let myPlaylists = [];
+
+// Названия берём из каталога: чужому тексту из базы тут не верим
+function dbPlaylistToCard(pl) {
+    return {
+        id: String(pl.id),
+        title: pl.title,
+        cover: pl.cover_url || 'auto',
+        isFromDb: true,
+        isMine: pl.created_by === accountUserId,
+        isPublic: pl.is_public,
+        owner: pl.created_by,
+        row: pl,
+        tracks: [...(pl.playlist_tracks || [])].sort((a, b) => a.position - b.position)
+            .map(t => findTrackDataByFile(t.track_file)).filter(Boolean)
+    };
+}
+
+async function loadMyPlaylists() {
+    const userId = accountUserId;
+    await catalogReady;
+    if (userId) {
+        const { data, error } = await window.supabaseClient.from('playlists').select('*, playlist_tracks(*)')
+            .eq('created_by', userId).eq('featured', false).order('created_at', { ascending: false });
+        if (error) { console.warn('[playlists]', error.message); return; }
+        if (accountUserId !== userId) return;
+        myPlaylists = data.map(dbPlaylistToCard);
+    } else myPlaylists = [];
+    customPlaylists = [...myPlaylists, ...customPlaylists.filter(p => !p.isMine)];
+    renderCustomPlaylists();
+}
+document.addEventListener('fartify:account', loadMyPlaylists);
+
+async function openPlaylistByLink(id) {
+    await authReady;
+    const { data, error } = await window.supabaseClient.from('playlists').select('*, playlist_tracks(*)').eq('id', id).maybeSingle();
+    if (!data) {
+        showMainContent();
+        toast(error ? dbErrorText(error) : 'Плейлист удалён или закрыт');
+        return;
+    }
+    openCustomPlaylistModal(dbPlaylistToCard(data));
+}
+
+// «В плейлист»: список своих с галочками
+function openAddToPlaylist(file) {
+    if (!file || !requireLogin('Плейлисты хранятся в аккаунте. Войди через Discord, и они будут на всех устройствах.')) return;
+    const track = findTrackDataByFile(file);
+    if (!track) return;
+    const sheet = openSheet({ title: 'В плейлист', html: '<p class="ui-note">Загружаем…</p>' });
+    const body = sheet.querySelector('.ui-sheet-body');
+    const draw = () => {
+        body.innerHTML = `
+            <p class="ui-note">${escapeHtml(track.title)}</p>
+            <ul class="pick-list">${myPlaylists.map(p => `
+                <li><label><img alt=""><span><b>${escapeHtml(p.title)}</b><small>${p.tracks.length} ${plural(p.tracks.length, 'трек', 'трека', 'треков')}</small></span>
+                <input type="checkbox" data-id="${escapeHtml(p.id)}" ${p.tracks.some(t => t.file === file) ? 'checked' : ''}></label></li>`).join('')}</ul>
+            <button type="button" class="ui-btn ui-btn-main">Новый плейлист</button>`;
+        body.querySelectorAll('.pick-list img').forEach((img, i) => applyPlaylistCover(img, myPlaylists[i]));
+        body.querySelector('.ui-btn').onclick = () => { closeSheets(); openPlaylistEditor(null, [track]); };
+    };
+    loadMyPlaylists().then(() => { if (sheet.isConnected) draw(); });
+    body.addEventListener('change', async (e) => {
+        const { id } = e.target.dataset;
+        const pl = myPlaylists.find(p => p.id === id);
+        if (!pl) return;
+        e.target.disabled = true;
+        const table = window.supabaseClient.from('playlist_tracks');
+        const last = Math.max(-1, ...pl.row.playlist_tracks.map(t => t.position));
+        const { error } = e.target.checked
+            ? await table.insert({ playlist_id: id, track_file: file, position: last + 1 })
+            : await table.delete().eq('playlist_id', id).eq('track_file', file);
+        toast(error ? dbErrorText(error) : e.target.checked ? `Добавлено в «${pl.title}»` : `Убрано из «${pl.title}»`);
+        await loadMyPlaylists();
+        if (sheet.isConnected) draw();
+    });
 }
 
 async function loadUserPlaylists() {
@@ -523,7 +606,7 @@ function applyUserPlaylists(data) {
     })).filter(pl => pl.tracks.length > 0);
 
     // свежие плейлисты админа идут первыми, за ними — из custom-playlists.json
-    customPlaylists = [...fromDb, ...customPlaylists.filter(p => !p.isFromDb)];
+    customPlaylists = [...myPlaylists, ...fromDb, ...customPlaylists.filter(p => !p.isFromDb)];
     renderCustomPlaylists();
 }
 
@@ -543,7 +626,7 @@ function renderCustomPlaylists() {
                  onerror="this.onerror=null;this.src='photo/placeholder.jpg'">
             <button class="playlist-play-btn" title="Играть">${getPlaySvg(20)}</button>
             <div class="playlist-name">${escapeHtml(pl.title)}</div>
-            <div class="playlist-track-count">${pl.tracks.length} треков</div>
+            <div class="playlist-track-count">${pl.isMine ? 'Твой, ' : ''}${pl.tracks.length} ${plural(pl.tracks.length, 'трек', 'трека', 'треков')}</div>
         `;
 
         card.querySelector('.playlist-play-btn').addEventListener('click', (e) => {
@@ -565,6 +648,7 @@ function openCustomPlaylistModal(playlist) {
     if (!playlist) return;
 
     showPlaylistModal({
+        playlist,
         title: playlist.title,
         cover: playlist.cover,
         tracks: playlist.tracks,
@@ -573,6 +657,30 @@ function openCustomPlaylistModal(playlist) {
         showAlbum: true,
         showPlays: true
     });
+}
+
+// «Поделиться», «Изменить» и хозяин плейлиста
+function renderPlaylistActions(playlist) {
+    const box = document.getElementById('playlist-actions');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!playlist?.isFromDb) return;
+    const add = (text, onClick) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ui-btn';
+        btn.textContent = text;
+        btn.addEventListener('click', onClick);
+        box.appendChild(btn);
+    };
+    if (playlist.isPublic !== false) add('Скопировать ссылку', () => copyText(window.location.origin + BASE_PATH + 'playlist/' + encodeURIComponent(playlist.id)));
+    if (playlist.isMine) add('Изменить', () => { closePlaylistAndRestoreUrl(); openPlaylistEditor(playlistForEditor(playlist)); });
+    else if (playlist.owner && playlist.row) add('Кто собрал', () => { closePlaylistAndRestoreUrl(); openUser(playlist.owner); });
+    if (playlist.isPublic === false) box.insertAdjacentHTML('beforeend', '<span class="ui-note">Виден только тебе</span>');
+}
+
+function playlistForEditor(p) {
+    return { id: p.id, title: p.title, cover_url: p.cover, is_public: p.isPublic, featured: false, tracks: p.tracks };
 }
 
 function resolveCoverPath(path) {

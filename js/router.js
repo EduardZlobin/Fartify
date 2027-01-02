@@ -4,6 +4,7 @@
 
 let __routerBusy = false;
 let __routerLastPath = null;
+let __routerFirst = true; // первая страница: под окном ещё ничего не показано
 
 function safePushState(path) {
     if (typeof path !== 'string' || !path.startsWith('/')) return false;
@@ -106,6 +107,7 @@ function handleRouting() {
 
         const path = getRelativePath();
         __routerLastPath = path;
+        closeSheets();
 
         // ★ Если мы уходим НЕ на страницу угадайки — останавливаем её и разблокируем сайт
         if (path !== '/guess' && typeof stopGuessGame === 'function') {
@@ -131,6 +133,13 @@ function handleRouting() {
         // /profile — Личный кабинет
         if (path === '/profile') {
             openProfilePage();
+            return;
+        }
+
+        // /user/<id> — страница человека
+        if (segments[0] === 'user' && segments[1]) {
+            if (__routerFirst) showMainContent();
+            openUser(segments[1]);
             return;
         }
 
@@ -167,6 +176,9 @@ function handleRouting() {
             // 2) Кастомный плейлист
             const custom = customPlaylists.find(p => p.id === slug);
             if (custom) { openCustomPlaylistModal(custom); return; }
+
+            // 3) Чужой или закрытый плейлист — спрашиваем базу
+            if (USER_ID_RE.test(slug)) { openPlaylistByLink(slug); return; }
 
             console.warn('[router] playlist not found:', slug);
         }
@@ -222,6 +234,7 @@ function handleRouting() {
         showMainContent();
     } finally {
         __routerBusy = false;
+        __routerFirst = false;
         updatePageTitle();
     }
 }

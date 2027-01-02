@@ -309,6 +309,8 @@ function endGuessGame() {
         document.getElementById('guess-best-score').textContent = best;
     }
 
+    showGuessLeaders(guessGame.score);
+
     // Рендерим список результатов
     const list = document.getElementById('guess-results-list');
     list.innerHTML = '';
@@ -338,3 +340,25 @@ function stopGuessGame() {
         guessGame.isPlaying = false;
     }
 }
+
+// ---------- Общая таблица рекордов месяца ----------
+async function showGuessLeaders(score) {
+    const box = document.getElementById('guess-leaders');
+    if (!box) return;
+    box.innerHTML = '';
+    const db = window.supabaseClient;
+    if (accountUserId) await db.rpc('submit_guess_score', { p_score: score });
+    const { data, error } = await db.rpc('get_guess_leaderboard');
+    if (error) { console.warn('[guess]', error.message); return; }
+    box.innerHTML = `
+        <h3>Рекорды месяца</h3>
+        ${data.length ? `<ol>${data.map(u => `
+            <li class="${u.id === accountUserId ? 'is-me' : ''}"><button type="button" class="friend-who" data-user="${escapeHtml(u.id)}">${avatarHtml(u.avatar_url, 34)}<span>${escapeHtml(u.username)}</span></button><b>${u.score}</b></li>`).join('')}</ol>`
+            : '<p class="ui-note">В этом месяце рекордов ещё нет</p>'}
+        ${accountUserId ? '' : '<p class="ui-note">Войди через Discord, чтобы попасть в таблицу</p>'}
+    `;
+}
+document.addEventListener('DOMContentLoaded', () => {
+    const box = document.getElementById('guess-leaders');
+    if (box) bindFriendClicks(box);
+});

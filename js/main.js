@@ -13,6 +13,12 @@ document.addEventListener('DOMContentLoaded', () => {
         else loginWithDiscord();
     });
 
+    // 1.15 Аккаунт, звук, комментарии, друзья
+    initAccount();
+    initPlayback();
+    initComments();
+    initNotifications();
+
     // 1.2 Инициализация авторизации
     authReady = initAuth();
 
@@ -24,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.FartifyNative) document.querySelector('.about-link')?.remove();
 
     // 2. Общие настройки плеера
-    audio.volume = isPhone() ? 1 : 0.7; // на телефоне громкость меняют кнопками самого телефона
+    setUserVolume(isPhone() ? 1 : 0.7); // на телефоне громкость меняют кнопками самого телефона
     updateVolumeUI();
 
     // 3. Локальные данные
@@ -76,7 +82,8 @@ document.addEventListener('DOMContentLoaded', () => {
     })();
 
     // 11. Загружаем данные и запускаем сайт (js/catalog.js)
-    loadCatalog();
+    catalogReady = loadCatalog();
+    initParty();
 
     // 12. Клик по <a> — перехват внутренних ссылок
     document.addEventListener('click', function(e) {

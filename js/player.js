@@ -26,7 +26,7 @@ function savePlayerState() {
         } : null,
         trackIndex: currentTrackIndex,
         currentTime: audio.currentTime,
-        volume: audio.volume,
+        volume: userVolume,
         shuffle: shuffle,
         repeat: repeat,
         isGlobalShuffle: isGlobalShuffle,
@@ -135,7 +135,7 @@ function restorePlayerFromState() {
             });
         }
 
-        audio.volume = isPhone() ? 1 : state.volume || 0.7;
+        setUserVolume(isPhone() ? 1 : state.volume || 0.7);
         updateVolumeUI();
         updatePlayPauseIcon(false);
 
@@ -499,7 +499,7 @@ function updatePlayPauseIcon(playing) {
 }
 
 function updateVolumeUI() {
-    const vol = audio.volume;
+    const vol = userVolume;
     volumeBar.value = vol * 100;
     volumeFill.style.width = (vol * 100) + '%';
     if (vol === 0) { volumeOnIcon.style.display = 'none'; volumeOffIcon.style.display = 'block'; }
@@ -518,7 +518,7 @@ function buildGlobalPlaylist() {
         });
     });
     return allTracks
-        .filter(t => !isBlocked(t.file))
+        .filter(t => !isBlocked(t.file) && !isDisliked(t.file))
         .sort(() => Math.random() - 0.5);
 }
 
@@ -776,6 +776,7 @@ function setupPlayerEvents() {
     });
 
     audio.addEventListener('ended', () => {
+        if (stopsAtTrackEnd()) return;
         if (repeat === 'one') { audio.currentTime = 0; audio.play(); }
         else nextTrack();
     });
@@ -801,15 +802,15 @@ function setupPlayerEvents() {
     // Громкость
     volumeBar.addEventListener('input', () => {
         const vol = volumeBar.value / 100;
-        audio.volume = vol;
+        setUserVolume(vol);
         volumeFill.style.width = volumeBar.value + '%';
         updateVolumeUI();
         savePlayerState();
     });
 
     volumeBtn.addEventListener('click', () => {
-        if (audio.volume > 0) { lastVolume = audio.volume; audio.volume = 0; }
-        else audio.volume = lastVolume || 0.7;
+        if (userVolume > 0) { lastVolume = userVolume; setUserVolume(0); }
+        else setUserVolume(lastVolume || 0.7);
         updateVolumeUI();
         savePlayerState();
     });

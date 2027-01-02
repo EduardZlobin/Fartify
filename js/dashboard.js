@@ -4,6 +4,7 @@
 // ============================================================
 
 let dashboardUser = null;
+let dashboardIsAdmin = false;       // артист публикует через проверку, см. sql/community.sql
 let cropperInstance = null;
 let croppedBlob = null;          // новая обложка, ещё не в хранилище
 let releaseCoverUrl = '';        // обложка, которая уже в хранилище
@@ -40,6 +41,8 @@ async function openDashboard(opts = {}) {
         dash('up-db-note').classList.toggle('hidden', extrasReady);
 
         const isAdmin = profile.role === 'admin';
+        dashboardIsAdmin = isAdmin;
+        dash('upload-release-form').querySelector('.dash-submit-btn').textContent = isAdmin ? 'Опубликовать' : release?.status === 'published' ? 'Сохранить' : 'Отправить на проверку';
         dash('rel-artist-group').classList.toggle('hidden', !isAdmin);
         if (!isAdmin) dash('rel-artist').value = profile.artist_id;
 
@@ -47,7 +50,7 @@ async function openDashboard(opts = {}) {
         fillLabels(labels, release?.label);
 
         releaseDirty = false;
-        setStatus('');
+        setStatus(!isAdmin && release?.status === 'published' ? 'Новый трек, другой звук или обложка снимут релиз с сайта до проверки' : '');
         setFormBusy(false);
     } catch (err) {
         if (session !== dashboardSession) return;
@@ -648,7 +651,8 @@ async function saveReleaseRow(mode) {
         label: dash('rel-label').value,
         is_archived: mode === 'archive',
     };
-    if (mode === 'publish') row.release_date = new Date().toISOString().split('T')[0];
+    // Артисту дату ставит база, когда админ одобрит релиз
+    if (mode === 'publish' && dashboardIsAdmin) row.release_date = new Date().toISOString().split('T')[0];
 
     const releases = window.supabaseClient.from('releases');
     const { data, error } = editingReleaseId
@@ -698,7 +702,7 @@ async function saveReleaseToDb(mode) {
         await deleteRemovedTracks();
 
         releaseDirty = false;
-        setStatus(mode === 'archive' ? 'Релиз сохранён в архив' : 'Релиз опубликован!');
+        setStatus(mode === 'archive' ? 'Релиз сохранён в архив' : dashboardIsAdmin ? 'Релиз опубликован!' : 'Готово! Если нужна проверка, ответ придёт в уведомления');
         setTimeout(() => window.location.reload(), 900);
     } catch (err) {
         console.error('[dashboard]', err);

@@ -19,6 +19,7 @@ let searchInput, searchResults, searchClear;
 let audioVisualizer, visualizerCanvas;
 
 // ---------- Данные ----------
+let catalogReady = null; // промис загрузки каталога, ставится в main.js
 let allAlbums = [];
 let artistsMap = {};
 let criticsData = [];

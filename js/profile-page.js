@@ -100,6 +100,7 @@ function renderProfileTopbar() {
     return `
         <div class="profile-topbar">
             <button class="profile-back-btn" id="profile-back-btn" type="button">← На главную</button>
+            <button class="profile-back-btn" id="profile-open-page" type="button">Как меня видят другие</button>
         </div>
     `;
 }
@@ -121,11 +122,12 @@ async function renderProfilePage() {
     const isAdmin  = currentProfile.role === 'admin';
     const isStaff  = isArtist || isAdmin;
 
-    const [userStats, totalSeconds30d, artistAvatarUrl, loadedPlaylists] = await Promise.all([
+    const [userStats, totalSeconds30d, artistAvatarUrl, loadedPlaylists, studioHtml] = await Promise.all([
         loadCurrentMonthStats(),
         loadTotalSecondsLast30d(),
         isStaff ? loadArtistAvatarUrl(__profileViewArtist) : null,
-        isAdmin ? loadAdminPlaylists() : null,
+        loadAdminPlaylists(),
+        renderStudioSections().catch(e => { console.warn('[studio]', e); return ''; }),
     ]);
     const staffSections = isStaff && __profileViewArtist
         ? await renderStaffSections(__profileViewArtist)
@@ -140,6 +142,7 @@ async function renderProfilePage() {
     const header = isStaff ? renderStaffHeader(artistAvatarUrl) : renderUserHeader();
 
     let body = renderWrappedCardHTML();
+    if (isStaff) body += studioHtml; // то, что ждёт решения, — наверху
 
     body += `
         <section class="profile-section">
@@ -174,9 +177,17 @@ async function renderProfilePage() {
         </section>
     `;
 
-    // ★ Только админу — раздел «Плейлисты» (не зависит от выбранного артиста)
+    body += `
+        <section class="profile-section">
+            <h2 class="profile-section-title">Друзья</h2>
+            <div id="profile-friends"></div>
+        </section>
+    `;
+
+    // Свои плейлисты, у админа ещё и те, что на главной
     const adminPlaylists = loadedPlaylists?.playlists || [];
-    if (isAdmin) body += renderAdminPlaylistsSection(adminPlaylists, loadedPlaylists.error);
+    body += renderAdminPlaylistsSection(adminPlaylists, loadedPlaylists.error);
+    if (!isStaff) body += studioHtml;
 
     if (isStaff) {
         body += staffSections || `<div class="profile-archive-empty">К аккаунту не привязан артист. Напиши админу.</div>`;
@@ -192,6 +203,9 @@ async function renderProfilePage() {
 
     page.querySelector('#profile-back-btn')?.addEventListener('click', leaveProfilePage);
     page.querySelector('#profile-wrapped').addEventListener('click', openWrapped);
+    page.querySelector('#profile-open-page').addEventListener('click', () => openUser(currentUser.id));
+    mountFriends(page.querySelector('#profile-friends'));
+    bindStudio(page);
     page.querySelector('#profile-show-all')?.addEventListener('click', () => openAllTracksModal(top50));
 
     page.querySelectorAll('.profile-track-row').forEach(row => {
@@ -861,29 +875,29 @@ function formatProfileTime(sec) {
 }
 
 // ============================================================
-// ПЛЕЙЛИСТЫ (только для админа)
+// ПЛЕЙЛИСТЫ
 // ============================================================
 
 async function loadAdminPlaylists() {
     try {
-        const { data, error } = await window.supabaseClient
-            .from('playlists')
-            .select('*, playlist_tracks(*)')
-            .order('created_at', { ascending: false });
+        const isAdmin = currentProfile.role === 'admin';
+        let query = window.supabaseClient.from('playlists').select('*, playlist_tracks(*)').order('created_at', { ascending: false });
+        query = isAdmin ? query.or(`featured.eq.true,created_by.eq.${currentUser.id}`) : query.eq('created_by', currentUser.id).eq('featured', false);
+        const { data, error } = await query;
         if (error) throw error;
         const playlists = (data || []).map(pl => ({
             id: pl.id,
             title: pl.title,
             cover_url: pl.cover_url || 'auto',
             description: pl.description || '',
+            is_public: pl.is_public,
+            featured: pl.featured,
             tracks: (pl.playlist_tracks || [])
                 .sort((a, b) => (a.position || 0) - (b.position || 0))
-                .map(t => ({
-                    file: t.track_file,
-                    title: t.track_title || t.track_file,
-                    artist: t.track_artist || '',
-                    cover: t.track_cover || 'placeholder.jpg',
-                })),
+                .map(t => {
+                    const info = findTrackDataByFile(t.track_file);
+                    return info || { file: t.track_file, title: t.track_title || t.track_file, artist: t.track_artist || '', cover: t.track_cover || 'placeholder.jpg' };
+                }),
         }));
         return { playlists, error: null };
     } catch (e) {
@@ -917,7 +931,7 @@ function renderAdminPlaylistsSection(playlists, loadError = null) {
         <div class="profile-playlist-card" data-playlist-id="${escapeHtml(pl.id)}">
             <img alt="" onerror="this.onerror=null;this.src='photo/placeholder.jpg'">
             <div class="profile-playlist-card-title">${escapeHtml(pl.title)}</div>
-            <div class="profile-playlist-card-meta">${pl.tracks.length} треков</div>
+            <div class="profile-playlist-card-meta">${pl.tracks.length} ${plural(pl.tracks.length, 'трек', 'трека', 'треков')}${pl.featured ? ', на главной' : pl.is_public ? '' : ', виден только тебе'}</div>
             <button class="profile-playlist-edit-btn" data-playlist-id="${escapeHtml(pl.id)}" type="button">
                 Редактировать
             </button>
@@ -940,8 +954,20 @@ function renderAdminPlaylistsSection(playlists, loadError = null) {
     `;
 }
 
+// Любая картинка → квадрат 800×800, чтобы в хранилище не лежали фото по 10 МБ
+async function squareCover(file) {
+    const bitmap = await createImageBitmap(file);
+    const side = Math.min(bitmap.width, bitmap.height), canvas = document.createElement('canvas');
+    canvas.width = canvas.height = Math.min(800, side);
+    canvas.getContext('2d').drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.88));
+    return new File([blob], 'cover.jpg', { type: 'image/jpeg' });
+}
+
 // Модалка редактора плейлиста
-function openPlaylistEditor(playlistData = null) {
+function openPlaylistEditor(playlistData = null, startTracks = []) {
+    const isAdmin = currentProfile?.role === 'admin';
+    closeNowPanelOnPhone();
     let modal = document.getElementById('profile-playlist-editor-modal');
     if (!modal) {
         modal = document.createElement('div');
@@ -966,9 +992,12 @@ function openPlaylistEditor(playlistData = null) {
                         </div>
                         <div class="playlist-editor-chips" id="playlist-editor-palettes"></div>
                         <div>
-                            <label for="playlist-editor-cover">Или ссылка на свою картинку</label>
-                            <input type="text" id="playlist-editor-cover" class="dash-input" placeholder="https://…">
+                            <button type="button" class="ui-btn" id="playlist-editor-upload">Загрузить свою картинку</button>
+                            <input type="file" id="playlist-editor-file" accept="image/*" hidden>
+                            <input type="hidden" id="playlist-editor-cover">
                         </div>
+                        <label class="ui-switch"><span><b>Открыт для других</b><small>Виден по ссылке и на твоей странице</small></span><input type="checkbox" id="playlist-editor-public"></label>
+                        <label class="ui-switch" id="playlist-editor-featured-row"><span><b>Показать всем на главной</b><small>Это решает только админ</small></span><input type="checkbox" id="playlist-editor-featured"></label>
                     </div>
                 </div>
 
@@ -999,7 +1028,7 @@ function openPlaylistEditor(playlistData = null) {
 
     // состояние
     let currentId = playlistData?.id || null;
-    let selectedTracks = playlistData ? [...playlistData.tracks] : [];
+    let selectedTracks = playlistData ? [...playlistData.tracks] : [...startTracks];
     let allTracksFlat = [];
 
     // собираем все треки из allAlbums (уникальные по file)
@@ -1030,6 +1059,30 @@ function openPlaylistEditor(playlistData = null) {
     const titleEl = modal.querySelector('#profile-playlist-editor-title');
 
     nameInput.value = playlistData?.title || '';
+    const publicInput = modal.querySelector('#playlist-editor-public');
+    const featuredInput = modal.querySelector('#playlist-editor-featured');
+    publicInput.checked = playlistData?.is_public !== false;
+    featuredInput.checked = isAdmin && !!playlistData?.featured;
+    modal.querySelector('#playlist-editor-featured-row').classList.toggle('hidden', !isAdmin);
+    featuredInput.onchange = () => { if (featuredInput.checked) publicInput.checked = true; };
+    publicInput.onchange = () => { if (!publicInput.checked) featuredInput.checked = false; };
+
+    const fileInput = modal.querySelector('#playlist-editor-file');
+    const uploadBtn = modal.querySelector('#playlist-editor-upload');
+    uploadBtn.onclick = () => fileInput.click();
+    fileInput.onchange = async () => {
+        const file = fileInput.files[0];
+        fileInput.value = '';
+        if (!file) return;
+        uploadBtn.disabled = true;
+        uploadBtn.textContent = 'Загружаем…';
+        try {
+            coverInput.value = await uploadToStorage('covers', await squareCover(file), 'jpg');
+            renderCover();
+        } catch (e) { showError('Картинка не загрузилась: ' + (e.message || 'попробуй другую')); }
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = 'Загрузить свою картинку';
+    };
     searchInput.value = '';
 
     // ---------- обложка: рисованная (стиль + палитра) или своя ссылка ----------
@@ -1081,7 +1134,6 @@ function openPlaylistEditor(playlistData = null) {
         renderCover();
     };
     nameInput.oninput = renderCover;
-    coverInput.oninput = renderCover;
 
     function showError(text) {
         errorEl.textContent = text;
@@ -1181,8 +1233,8 @@ function openPlaylistEditor(playlistData = null) {
             requireChangedRows(await window.supabaseClient
                 .from('playlists').delete().eq('id', currentId).select());
             modal.classList.add('hidden');
-            renderProfilePage();
-            loadUserPlaylists();
+            if (isProfilePageOpen()) renderProfilePage();
+            loadMyPlaylists().then(loadUserPlaylists);
         } catch (err) {
             showError(describePlaylistError(err));
         }
@@ -1192,6 +1244,9 @@ function openPlaylistEditor(playlistData = null) {
         const title = nameInput.value.trim();
         if (!title) return showError('Укажите название плейлиста');
         if (selectedTracks.length === 0) return showError('Добавьте хотя бы один трек');
+        // Плейлист на экране узнаём по названию, поэтому двух одинаковых быть не должно
+        const same = [...customPlaylists, ...autoPlaylists].find(p => p.title === title && String(p.id) !== String(currentId));
+        if (title === 'Избранное' || same) return showError('Такое название уже занято, придумай другое');
         const coverUrl = getCover();
         errorEl.hidden = true;
 
@@ -1204,7 +1259,7 @@ function openPlaylistEditor(playlistData = null) {
             if (currentId) {
                 requireChangedRows(await window.supabaseClient
                     .from('playlists')
-                    .update({ title, cover_url: coverUrl })
+                    .update({ title, cover_url: coverUrl, is_public: publicInput.checked, ...(isAdmin && { featured: featuredInput.checked }) })
                     .eq('id', currentId)
                     .select());
             } else {
@@ -1213,7 +1268,9 @@ function openPlaylistEditor(playlistData = null) {
                     .insert({
                         title,
                         cover_url: coverUrl,
-                        created_by: currentUser?.id || null,
+                        created_by: currentUser.id,
+                        is_public: publicInput.checked,
+                        ...(isAdmin && { featured: featuredInput.checked }),
                     })
                     .select()
                     .single();
@@ -1245,8 +1302,8 @@ function openPlaylistEditor(playlistData = null) {
             }
 
             modal.classList.add('hidden');
-            renderProfilePage();
-            loadUserPlaylists(); // сразу обновляем раздел на главной
+            if (isProfilePageOpen()) renderProfilePage();
+            loadMyPlaylists().then(loadUserPlaylists); // сразу обновляем раздел на главной
         } catch (err) {
             showError(describePlaylistError(err));
         } finally {

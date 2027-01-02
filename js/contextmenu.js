@@ -11,10 +11,12 @@ function showContextMenu(x, y, target, options) {
         if (a === 'share')        btn.style.display = options.allowShare       ? '' : 'none';
         if (a === 'add-queue')    btn.style.display = options.allowAddQueue    ? '' : 'none';
         if (a === 'block')        btn.style.display = options.allowBlock       ? '' : 'none';
+        if (a === 'playlist' || a === 'dislike') btn.style.display = options.allowBlock ? '' : 'none';
         if (a === 'remove-queue') btn.style.display = options.allowRemoveQueue ? '' : 'none';
     });
 
     if (options.allowBlock) {
+        menu.querySelector('.ctx-dislike-label').textContent = isDisliked(target.dataset.file) ? 'Снять «не нравится»' : 'Не нравится';
         const lbl = menu.querySelector('.ctx-block-label');
         if (lbl) lbl.textContent = options.isBlocked ? 'Разблокировать' : 'Заблокировать';
     }
@@ -57,6 +59,9 @@ function initContextMenu() {
             if (found) addToManualQueue(found.track, found.album);
             return;
         }
+
+        if (action === 'playlist') { openAddToPlaylist(target.dataset.file); return; }
+        if (action === 'dislike') { toggleDislike(target.dataset.file); return; }
 
         if (action === 'block') {
             const file = target.dataset.file;

@@ -233,6 +233,7 @@ function seekToLyricLine(lineEl) {
 // Основной рендер текста трека
 // ────────────────────────────────────────────────────────────
 function updateLyricsPanel(track) {
+    document.dispatchEvent(new CustomEvent('fartify:track'));
     const coverFile = resolveTrackCover(track, currentAlbum);
     lyricsCover.src = resolveCoverUrl(coverFile);
 lyricsBackground.style.backgroundImage = `url(${resolveCoverUrl(coverFile)})`;

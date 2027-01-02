@@ -65,7 +65,7 @@ async function loadListening(userId) {
 
 // ---------- Подбор ----------
 // Чистая функция: каталог, история, избранное и плейлисты на входе, список треков на выходе.
-function pickRecommendations({ catalog, listening, favoriteFiles, playlists, count, now }) {
+function pickRecommendations({ catalog, listening, favoriteFiles, dislikedFiles = new Set(), playlists, count, now }) {
     const byFile = new Map(catalog.map(t => [t.file, t]));
     const heard = new Map();       // file → { liked, last, skipped }
 
@@ -86,6 +86,9 @@ function pickRecommendations({ catalog, listening, favoriteFiles, playlists, cou
         const item = heard.get(file) || { last: 0, liked: 0 };
         heard.set(file, { ...item, skipped: false, liked: item.liked + 2 });
     });
+
+    // «Не нравится» тянет вниз и сам трек, и всё похожее
+    dislikedFiles.forEach(file => { if (byFile.has(file)) heard.set(file, { last: 0, skipped: true, liked: -1.5 }); });
 
     const personal = [...heard.values()].some(h => h.liked > 0);
 
@@ -126,7 +129,7 @@ function pickRecommendations({ catalog, listening, favoriteFiles, playlists, cou
     const maxPop = Math.max(1, ...catalog.map(t => t.popularity));
     const day = Math.floor(now / REC_DAY_MS);
 
-    const scored = catalog.map(t => {
+    const scored = catalog.filter(t => !dislikedFiles.has(t.file)).map(t => {
         const popularity = Math.log1p(t.popularity) / Math.log1p(maxPop);
         if (!personal) return { t, score: popularity };
 
@@ -220,6 +223,7 @@ async function renderRecommendations() {
         catalog: buildRecCatalog(),
         listening,
         favoriteFiles: favorites.map(f => f.file),
+        dislikedFiles: dislikes,
         playlists: customPlaylists.map(p => p.tracks.map(t => t.file)),
         count: REC_COUNT,
         now: Date.now()

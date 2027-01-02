@@ -20,7 +20,8 @@ function initParty() {
             leaveParty('Ты включил своё и вышел из комнаты');
         }
     });
-    ['play', 'pause', 'seeked'].forEach(type => audio.addEventListener(type, () => {
+    // playing — ведущий догрузил трек: у остальных он мог убежать вперёд
+    ['play', 'playing', 'pause', 'seeked'].forEach(type => audio.addEventListener(type, () => {
         if (partyIsHost()) partySend();
         else if (partyIsGuest() && !party.applying) {
             if (type === 'pause' && audio.paused && !audio.ended) party.localPause = true;
@@ -84,7 +85,7 @@ function joinParty(code, asHost) {
     leaveParty();
     const me = crypto.randomUUID();
     const channel = window.supabaseClient.channel('room:' + code, { config: { presence: { key: me }, broadcast: { self: false } } });
-    const room = party = { code, me, channel, people: [], hostId: asHost ? me : null, file: null, applying: false, localPause: false, hostTimer: null };
+    const room = party = { code, me, channel, people: [], hostId: asHost ? me : null, file: null, applying: false, pending: null, localPause: false, hostTimer: null, ready: false };
     const track = () => channel.track({
         name: String(currentProfile?.username || 'Гость').slice(0, 40), avatar: currentProfile?.avatar_url || '', host: room.hostId === me,
     });
@@ -114,7 +115,8 @@ function joinParty(code, asHost) {
         .on('broadcast', { event: 'hello' }, () => { if (party === room && partyIsHost()) partySend(); })
         .subscribe((status) => {
             if (party !== room) return;
-            if (status === 'SUBSCRIBED') { track(); if (!partyIsHost()) partyAsk(); }
+            room.ready = status === 'SUBSCRIBED';
+            if (room.ready) { track(); if (!partyIsHost()) partyAsk(); }
             else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') toast('Связь с комнатой прервалась, подключаемся снова');
         });
     partyChanged();
@@ -131,10 +133,10 @@ function leaveParty(message) {
     partyChanged();
 }
 
-function partyAsk() { party?.channel.send({ type: 'broadcast', event: 'hello', payload: {} }); }
+function partyAsk() { if (party?.ready) party.channel.send({ type: 'broadcast', event: 'hello', payload: {} }); }
 
 function partySend() {
-    if (!partyIsHost() || !currentTrackMeta?.file) return;
+    if (!partyIsHost() || !party.ready || !currentTrackMeta?.file) return;
     party.channel.send({
         type: 'broadcast', event: 'state',
         payload: { from: party.me, file: currentTrackMeta.file, time: audio.currentTime, playing: !audio.paused },
@@ -147,30 +149,43 @@ function partyApply(state) {
     const { file, playing } = state;
     const time = Number(state.time);
     if (!Number.isFinite(time) || time < 0) return;
-    const received = performance.now();
+    // Ещё подстраиваемся под прошлое сообщение — это применим сразу после, иначе пауза может потеряться
+    const received = state.received ?? (state.received = performance.now());
+    if (room.applying) { room.pending = state; return; }
+    const done = () => {
+        room.applying = false;
+        const next = room.pending;
+        room.pending = null;
+        if (next && party === room) partyApply(next);
+    };
     const target = () => time + (playing ? (performance.now() - received) / 1000 + 0.15 : 0);
 
     if (currentTrackMeta?.file !== file) {
         room.applying = true;
         room.file = file;
         room.localPause = false;
-        if (!playFileFromCatalog(file)) { room.applying = false; return; }
+        if (!playFileFromCatalog(file)) { done(); return; }
+        const src = audio.src;
         const ready = () => {
-            audio.currentTime = target();
-            if (!playing) audio.pause();
-            setTimeout(() => { room.applying = false; }, 300);
+            clearTimeout(tooLong);
+            audio.removeEventListener('loadedmetadata', ready);
+            if (party === room && audio.readyState >= 1 && audio.src === src) {
+                audio.currentTime = target();
+                if (!playing) audio.pause();
+            }
+            setTimeout(done, 300);
         };
-        audio.addEventListener('loadedmetadata', ready, { once: true });
-        setTimeout(() => { room.applying = false; }, 8000);
+        const tooLong = setTimeout(ready, 8000);
+        audio.addEventListener('loadedmetadata', ready);
         return;
     }
     room.file = file;
-    if (room.applying || audio.readyState < 1) return;
+    if (audio.readyState < 1) return;
     room.applying = true;
     if (playing && audio.paused && !room.localPause) audio.play().catch(() => { room.localPause = true; toast('Нажми «играть», чтобы включить звук'); });
     if (!playing && !audio.paused) audio.pause();
     if (!room.localPause && Math.abs(audio.currentTime - target()) > (playing ? 1.2 : 0.5)) audio.currentTime = Math.min(target(), audio.duration || Infinity);
-    setTimeout(() => { room.applying = false; }, 200);
+    setTimeout(done, 200);
 }
 
 function partyChanged() {

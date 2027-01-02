@@ -76,6 +76,7 @@ function loadCatalog() {
             const lyricsBefore = getTrackExtrasKey(currentTrackMeta);
             applyDbData(fresh);
             await renderCatalog(changed);
+            refreshOpenChart();
             if (currentTrackMeta && getTrackExtrasKey(currentTrackMeta) !== lyricsBefore) {
                 updateLyricsPanel(currentTrackMeta);
             }
@@ -91,6 +92,13 @@ function loadCatalog() {
         }
     })
     .catch(err => console.error('КРИТИЧЕСКАЯ ОШИБКА ЗАГРУЗКИ ДАННЫХ:', err));
+}
+
+// Чарт открыли раньше, чем база прислала новый месяц: показываем этот месяц
+function refreshOpenChart() {
+    const chart = autoPlaylists.find(p => p.id === 'chart');
+    const isOpen = openedPlaylistPeriod && openedPlaylistTitle === chart?.title && !playlistModal.classList.contains('hidden');
+    if (isOpen && openedPlaylistPeriod !== chart.period) openAutoPlaylistModal(chart);
 }
 
 // ---------- База ----------
